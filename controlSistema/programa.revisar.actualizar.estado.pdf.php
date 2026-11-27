@@ -87,8 +87,18 @@ if ($rol === 'Director de Departamento') {
 $mailLib = '../lib/notificacionesMail/notificacionCircuitoTraza.php';
 
 if (isset($_POST["guardarComentarioAvanzado"])) {
-    $comentario = $_POST["comentario"];
-    $accionEstado = $_POST["accionEstado"]; // 'observacion', 'aprobar', 'desaprobar'
+    // Exclusivo para Escuela y Vinculación Académica (o Administrador)
+    if (!in_array($rol, ['Director de Escuela', 'Secretario de Escuela', 'Vinculación Académica', 'Administrador'], true)) {
+        http_response_code(403);
+        die("Acceso denegado: Solo Escuela y Vinculación Académica pueden registrar comentarios sin cambio de estado.");
+    }
+    $comentario = trim($_POST["comentario"] ?? '');
+    if ($comentario === '') {
+        $_SESSION['mensajeRevisarPrograma'] = '<div class="alert alert-warning alert-dismissible fade show text-center" role="alert">Debe ingresar un comentario antes de guardar.<button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button></div>';
+        header("location: ../vista/revisar.programa.pdf.php?id={$idProgramaPDF}");
+        exit;
+    }
+    $accionEstado = $_POST["accionEstado"] ?? 'observacion'; // 'observacion', 'aprobar', 'desaprobar'
     $habilitarReentrega = isset($_POST["habilitarReentrega"]) ? 1 : 0;
     
     $idUsuario = intval($Usuario->id);
@@ -181,7 +191,8 @@ if (isset($_POST["aprobarPrograma"])) {
     $esFirmaFinal = ($rol == 'Vinculación Académica' || $rol == 'Administrador') && ($programaPDF->getAprobadoDepto() == 1);
     
     if ($programaPDF->aprobar($rol)) {
-        $comentarioAprobacion = trim($_POST["comentarioAprobacion"] ?? '');
+        $puedeComentarRol = in_array($rol, ['Director de Escuela', 'Secretario de Escuela', 'Vinculación Académica', 'Administrador'], true);
+        $comentarioAprobacion = $puedeComentarRol ? trim($_POST["comentarioAprobacion"] ?? '') : '';
         if ($comentarioAprobacion !== '') {
             $db = BDConexionSistema::getInstancia();
             $idUsuario = intval($Usuario->id ?? 0);
@@ -223,7 +234,7 @@ if (isset($_POST["aprobarPrograma"])) {
         $mailEdDistTxt = (defined('MAIL_EDUCACION_DISTANCIA') && MAIL_EDUCACION_DISTANCIA !== '') ? e(MAIL_EDUCACION_DISTANCIA) : 'rfarias@unpa.edu.ar';
         $mailBiblioTxt = (defined('MAIL_BIBLIOTECA') && MAIL_BIBLIOTECA !== '') ? e(MAIL_BIBLIOTECA) : 'biblioteca@uarg.unpa.edu.ar';
         $_SESSION['mensajeRevisarPrograma'] = '<div class="alert alert-success alert-dismissible fade show text-center" role="alert">
-            El programa de '.$datosAsig.' <b>fue Aprobado</b>' . ($esFirmaFinal ? ' y enviado por correo al docente responsable, Educación a Distancia / Rectorado (<code>' . $mailEdDistTxt . '</code>) y Biblioteca (<code>' . $mailBiblioTxt . '</code>)' : '') . '.
+            El programa de '.$datosAsig.' <b>fue Aprobado</b>' . ($esFirmaFinal ? ' y enviado por correo al docente responsable, Secretaría Académica / Vinculación Académica, Educación a Distancia UARG / Rectorado (<code>' . $mailEdDistTxt . '</code>) y Biblioteca (<code>' . $mailBiblioTxt . '</code>)' : '') . '.
             <button type="button" class="close" data-dismiss="alert" aria-label="Close">
                 <span aria-hidden="true">&times;</span>
             </button>

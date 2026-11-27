@@ -4,6 +4,32 @@ Todos los cambios relevantes realizados en este proyecto (remediaciones de segur
 
 ---
 
+## [2026-11-27] — Alineación Integral de los 7 Requerimientos Funcionales y Actualización Documental Completa (`ADR-028`)
+
+### Modificado
+- **Independencia de Planes de Estudio en el Circuito (Req. 1)**:
+  - `modeloSistema/Profesor.Class.php`: Eliminado el filtro por vigencia de plan (`anio_inicio`/`anio_fin`) en `obtenerAsignaturasDePlanVigente()` para mostrar todas las asignaturas activas del profesor sin que un plan vencido o ausente bloquee el circuito.
+  - `vista/asignaturasDeProfesor.php`: Actualizado aviso de estado vacío y agregada visualización directa de la última observación pendiente registrada por Escuela o Vinculación Académica.
+- **Reporte Histórico de 5 Años por Escuela, Carrera y Docente (Req. 2)**:
+  - `vista/informeGerencial.programas.php`: Agregado selector de **Escuela** (`#escuelaHist`) junto a Carrera, Plan (opcional) y Profesor Responsable en la pestaña *Historial de Presentaciones (5 Años)*, reflejado también en encabezados de exportación Excel y PDF.
+  - `lib/consultaAjax/informeGerencial/reporteHistorial5Anios.php`: Incorporado filtro SQL por `a.idEscuela`, `LEFT JOIN escuela` y columna **Escuela** en la matriz de los últimos 5 años.
+- **Comentarios en los 3 Estados Exclusivos para Escuela y Vinculación Académica (Req. 4)**:
+  - `vista/revisar.programa.pdf.php`: Incorporado el botón y modal `#modalSoloComentario` (*Dejar Comentario — Sin aprobar ni desaprobar*) exclusivo para Escuela y Vinculación Académica con casilla opcional *«Permitir al profesor volver a cargar el PDF»* (`habilitarReentrega`) y envío de correo automático al docente; ocultado el campo de comentario opcional en `#modalSubirFirmado` para el rol Director de Departamento.
+  - `controlSistema/programa.actualizar.pdf.php` y `controlSistema/programa.revisar.actualizar.estado.pdf.php`: Reforzada en backend la restricción de comentarios (en aprobación y sin cambio de estado) exclusivamente para Escuela, Vinculación Académica y Administrador.
+- **Envío Final Completo y Acceso Público Seguro para Entidades Externas (Req. 5 y Req. 6)**:
+  - `lib/notificacionesMail/notificacionCircuitoTraza.php`: Incluidos los correos del rol unificado **Secretaría Académica / Vinculación Académica** (`obtenerDestinatariosVA()`) en `obtenerDestinatariosFinales()` junto a Educación a Distancia UARG / Rectorado (`rfarias@unpa.edu.ar`) y Biblioteca (`biblioteca@uarg.unpa.edu.ar`); corregido el enlace `$downloadUrl` incorporando `&tipo=pdf` y ajustada la redacción de `notificarComentarioDocente()`.
+  - `vista/programa.descargarPDF.php`: Habilitada la descarga pública directa sin login exclusivamente para programas PDF con aprobación definitiva (`aprobado_va_firma = 1`), manteniendo bloqueo RBAC para borradores y programas en revisión.
+  - `controlSistema/ManejadorProgramaPDF.php`: Actualizada la consulta de portada pública para listar todo programa con aprobación definitiva (`aprobado_va_firma = 1`), corrigiendo la visibilidad de asignaturas institucionales y en vacancia de Escuela.
+- **Pruebas E2E y Documentación Viva**:
+  - `tests/e2e/specs/07-circuito-programas.spec.js` y `08-monitoreo-reportes.spec.js`: Agregadas aserciones para visor PDF embebido, botón/modal de comentario sin aprobar/desaprobar con recarga opcional y reporte histórico de 5 años filtrado por Escuela.
+  - Actualizados `README.md`, `DOCUMENTACION_TECNICA.md`, `DECISIONES.md` (`ADR-028`), `MEMORIA_TRABAJO.md`, `docs/Manual de Uso_TRAZA_UNPA UARG.docx` y los PDFs oficiales en `docs/` (`Especificación de requerimientos funcionales.pdf` ampliado a `RF-01`..`RF-27` y 14 Reglas de Negocio, `TRAZA - Sistema de Trazabilidad de Programas Analiticos.pdf`, `Guia para personal administrativo - TRAZA.pdf` y `Modelo de Casos de Uso.pdf`).
+
+### Verificación
+- **Sintaxis PHP (`php -l`)**: 10/10 archivos modificados sin errores de sintaxis.
+- **Suite E2E Playwright (`npx playwright test`)**: 41/41 pruebas aprobadas en `http://localhost/traza/`.
+
+---
+
 ## [2026-11-27] — Guía de Traspaso para Futuro Becario, Recomendación Segura de `rclone` y Cierre Verificado CI 4/4
 
 ### Creado / Actualizado

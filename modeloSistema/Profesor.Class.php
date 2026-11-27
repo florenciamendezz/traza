@@ -174,40 +174,21 @@ class Profesor {
         // Importamos la clase Asignatura
         include_once __DIR__.'/Asignatura.Class.php';
 
-        $anioActual = date("Y"); // Año actual tomado del servidor
-
-        // Obtenemos las asignaturas del profesor junto con el plan al que pertenecen.
-        // Se usa asignatura_responsable para respetar la relación profesor-asignatura actual.
-        // LEFT JOIN con plan_asignatura y plan para permitir asignaturas sin plan aún asignado.
-        // No se usa DISTINCT porque una misma asignatura puede pertenecer a más de un plan vigente.
-        $this->query = "SELECT a.*,
-                               pl.id          AS idPlan,
-                               pl.anio_inicio AS anioInicioPlan,
-                               pl.anio_fin    AS anioFinPlan
+        // Los planes de estudio NO influyen ni restringen el circuito de aprobación de programas.
+        // Se obtienen todas las asignaturas activas asignadas al profesor (sin filtrar por vigencia del plan),
+        // garantizando que ninguna materia quede oculta por vencimiento o ausencia de plan de estudio.
+        $idProfesorInt = intval($this->id);
+        $this->query = "SELECT DISTINCT a.*
                         FROM profesor p
                         INNER JOIN asignatura_responsable ar
                             ON p.id = ar.idProfesor
                         INNER JOIN asignatura a
                             ON ar.idAsignatura = a.id
-                        INNER JOIN carrera_asignatura ca
+                        LEFT JOIN carrera_asignatura ca
                             ON a.id = ca.idAsignatura
-                            AND ca.activo = 1
-                        LEFT JOIN plan_asignatura pa
-                            ON a.id = pa.idAsignatura
-                        LEFT JOIN plan pl
-                            ON pa.idPlan = pl.id
-                        WHERE p.id = '{$this->id}'
-                          AND (
-                              pl.id IS NULL
-                              OR (
-                                  pl.anio_inicio <= '{$anioActual}'
-                                  AND (
-                                      pl.anio_fin >= '{$anioActual}'
-                                      OR pl.anio_fin IS NULL
-                                  )
-                              )
-                          )
-                        ORDER BY a.nombre ASC, pl.id ASC";
+                        WHERE p.id = {$idProfesorInt}
+                          AND (ca.activo = 1 OR ca.idAsignatura IS NULL OR a.es_institucional = 1)
+                        ORDER BY a.nombre ASC";
 
         $this->datos = BDConexionSistema::getInstancia()->query($this->query);
 
@@ -222,16 +203,7 @@ class Profesor {
 
         if ($this->datos->num_rows > 0) {
             while ($row = $this->datos->fetch_assoc()) {
-                // Instanciamos el objeto Asignatura
                 $asigObj = new Asignatura($row['id']);
-
-                // Guardamos la información del plan si existe
-                if (!empty($row['idPlan'])) {
-                    $asigObj->setIdPlan($row['idPlan']);
-                    $asigObj->setAnioInicioPlan($row['anioInicioPlan']);
-                    $asigObj->setAnioFinPlan($row['anioFinPlan']);
-                }
-
                 $asignaturas[] = $asigObj;
             }
         }

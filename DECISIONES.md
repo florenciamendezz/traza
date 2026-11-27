@@ -380,11 +380,14 @@ Este documento registra las decisiones arquitectónicas, de seguridad y de calid
   2. Corregir la capitalización en `vista/subir.programa.procesar.php` a `BDConexionSistema.Class.php`.
 - **Consecuencias:** **TRAZA** es 100% compatible con servidores Linux LAMP, Docker y MariaDB/MySQL con `lower_case_table_names = 0` sin requerir excepciones de configuración en el motor de base de datos.
 
-
-
-
-
-
-
-
-
+## ADR-028: Alineación Integral de los 7 Requerimientos Funcionales del Circuito, Reporte 5 Años por Escuela y Acceso Público Seguro de Programas Aprobados
+- **Fecha:** 2026-11-27
+- **Estado:** Implementada
+- **Contexto:** Al auditar el sistema y su documentación frente a los 7 requerimientos funcionales definidos con Vinculación Académica, se identificaron cinco brechas puntuales: (1) `Profesor::obtenerAsignaturasDePlanVigente()` filtraba materias por año de vigencia del plan de estudio, pudiendo ocultar asignaturas cuyos planes estuvieran vencidos; (2) la pestaña *Historial de Presentaciones (5 Años)* filtraba por Carrera y Docente pero carecía de selector y columna por **Escuela**; (3) la pantalla `vista/revisar.programa.pdf.php` había retirado el botón de comentario **sin aprobar ni desaprobar** y exhibía el comentario de aprobación también al Director de Departamento; (4) el envío final de cierre despachaba a Profesor, `rfarias@unpa.edu.ar` (EaD UARG / Rectorado) y `biblioteca@uarg.unpa.edu.ar` sin copiar a los correos del rol unificado **Secretaría Académica / Vinculación Académica**; y (5) el botón de descarga incluido en el correo apuntaba a `vista/programa.descargarPDF.php` sin `&tipo=pdf` y exigiendo login (impidiendo el acceso directo de Biblioteca y EaD/Rectorado), mientras que `ManejadorProgramaPDF` exigía `aprobado_escuela = 1` omitiendo materias institucionales o en vacancia en la portada pública.
+- **Decisión:**
+  1. **Independencia de Planes de Estudio:** Modificar `modeloSistema/Profesor.Class.php` para retornar todas las asignaturas activas del profesor sin filtrar por fechas de plan de estudio, reafirmando que los planes no influyen en el circuito.
+  2. **Reporte de 5 Años por Escuela, Carrera y Docente:** Incorporar selector `#escuelaHist` (tabla `escuela`) en `vista/informeGerencial.programas.php` y filtro `a.idEscuela` + columna **Escuela** en `lib/consultaAjax/informeGerencial/reporteHistorial5Anios.php` y exportaciones Excel/PDF.
+  3. **Comentarios en los 3 Estados (Exclusivo Escuela y VA):** Reincorporar en `vista/revisar.programa.pdf.php` el modal `#modalSoloComentario` (*Sin aprobar ni desaprobar*) exclusivamente para Escuela y Vinculación Académica con casilla opcional `habilitarReentrega` (Opción A) y notificación por correo al profesor; ocultar y bloquear en backend (`programa.actualizar.pdf.php`, `programa.revisar.actualizar.estado.pdf.php`) los comentarios de aprobación y sin cambio de estado para el rol Director de Departamento; mostrar las observaciones recientes al docente en `vista/asignaturasDeProfesor.php`.
+  4. **Cierre y Distribución Final Completa:** Incluir `obtenerDestinatariosVA()` (Secretaría Académica + Vinculación) junto con `rfarias@unpa.edu.ar` (EaD UARG / Rectorado) y `biblioteca@uarg.unpa.edu.ar` en `notificacionCircuitoTraza::obtenerDestinatariosFinales()`.
+  5. **Almacenamiento y Acceso Público Seguro para Entidades Externas:** Habilitar en `vista/programa.descargarPDF.php` la descarga pública sin login **exclusivamente** para programas PDF con aprobación definitiva (`aprobado_va_firma = 1` o triple aprobación histórica), manteniendo `verificaLogin()` y RBAC para borradores/en revisión; corregir `$downloadUrl` agregando `&tipo=pdf`; y actualizar `controlSistema/ManejadorProgramaPDF.php` para publicar en portada todo programa con `aprobado_va_firma = 1` (incluyendo institucionales y vacantes).
+- **Consecuencias:** Los 7 requerimientos quedan 100% cubiertos tanto en el código ejecutable (con validación en pruebas E2E) como en toda la documentación oficial (`README.md`, `DOCUMENTACION_TECNICA.md`, `Especificación de requerimientos funcionales.pdf`, `Manual de Uso` y PDFs institucionales).

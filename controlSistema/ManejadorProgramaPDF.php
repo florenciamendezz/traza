@@ -27,14 +27,15 @@ class ManejadorProgramaPDF {
     }
     
     function setColeccion($codCarrera, $anio) {
-        // Modificado para usar programa_pdf_detalle, verificar triple aprobación y soportar multivigencia
+        // Verificar aprobación definitiva (incluyendo materias institucionales y vacancia de Escuela) y multivigencia
         $anioInt = intval($anio);
         $this->query = "SELECT * FROM programa_pdf_detalle 
                         WHERE anio <= '{$anioInt}' 
                         AND (anio + CAST(vigencia AS UNSIGNED) - 1) >= '{$anioInt}' 
-                        AND aprobado_va = 1 
-                        AND aprobado_depto = 1 
-                        AND aprobado_escuela = 1
+                        AND (
+                            aprobado_va_firma = 1
+                            OR (aprobado_va = 1 AND aprobado_depto = 1 AND aprobado_escuela = 1)
+                        )
                         ORDER BY anio DESC";
                         
         $this->datos = BDConexionSistema::getInstancia()->query($this->query);

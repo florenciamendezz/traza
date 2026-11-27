@@ -8,6 +8,7 @@ include_once '../../../modeloSistema/Asignatura.Class.php';
 
 if (isset($_POST['codCarrera']) && isset($_POST['idProfesor'])) {
     $codCarrera = $_POST['codCarrera'];
+    $idEscuela = $_POST['idEscuela'] ?? 'todas';
     $idProfesor = $_POST['idProfesor'];
     
     $conexion = BDConexionSistema::getInstancia();
@@ -22,6 +23,11 @@ if (isset($_POST['codCarrera']) && isset($_POST['idProfesor'])) {
     // Armar condiciones del filtro
     $where = " 1 = 1 ";
     $joinPlan = "";
+    
+    if ($idEscuela !== 'todas' && is_numeric($idEscuela)) {
+        $idEscuelaInt = intval($idEscuela);
+        $where .= " AND a.idEscuela = {$idEscuelaInt} ";
+    }
     
     if ($codCarrera !== 'todas') {
         $codCarreraEscaped = $conexion->real_escape_string($codCarrera);
@@ -40,16 +46,19 @@ if (isset($_POST['codCarrera']) && isset($_POST['idProfesor'])) {
         $where .= " AND ar.idProfesor = {$idProfesorEscaped} ";
     }
     
-    // Consulta para obtener las asignaturas únicas de acuerdo al filtro
+    // Consulta para obtener las asignaturas únicas de acuerdo al filtro (incluyendo Escuela)
     $sqlAsignaturas = "
-        SELECT DISTINCT a.id as idAsignatura, a.nombre as nombreAsignatura, c.nombre as nombreCarrera, ca.idCarrera
+        SELECT DISTINCT a.id as idAsignatura, a.nombre as nombreAsignatura,
+               COALESCE(e.nombre, 'Sin Escuela') as nombreEscuela,
+               c.nombre as nombreCarrera, ca.idCarrera
         FROM asignatura a
+        LEFT JOIN escuela e ON a.idEscuela = e.id
         JOIN carrera_asignatura ca ON a.id = ca.idAsignatura
         JOIN carrera c ON ca.idCarrera = c.id
         {$joinPlan}
         LEFT JOIN asignatura_responsable ar ON a.id = ar.idAsignatura
         WHERE {$where}
-        ORDER BY c.nombre ASC, a.nombre ASC
+        ORDER BY nombreEscuela ASC, c.nombre ASC, a.nombre ASC
     ";
     
     $resAsignaturas = $conexion->query($sqlAsignaturas);
@@ -64,6 +73,7 @@ if (isset($_POST['codCarrera']) && isset($_POST['idProfesor'])) {
     $html .= '<table class="table table-premium table-striped" id="tablaReporte5AniosTable">';
     $html .= '<thead>';
     $html .= '<tr>';
+    $html .= '<th>Escuela</th>';
     $html .= '<th>Carrera</th>';
     $html .= '<th>Asignatura</th>';
     $html .= '<th>Docente(s) Responsable(s)</th>';
@@ -78,6 +88,7 @@ if (isset($_POST['codCarrera']) && isset($_POST['idProfesor'])) {
         while ($row = $resAsignaturas->fetch_assoc()) {
             $idAsig = $row['idAsignatura'];
             $nombreAsig = $row['nombreAsignatura'];
+            $nombreEscuela = $row['nombreEscuela'];
             $nombreCarrera = $row['nombreCarrera'];
             $idCarrera = $row['idCarrera'];
             
@@ -93,12 +104,13 @@ if (isset($_POST['codCarrera']) && isset($_POST['idProfesor'])) {
                     $docentesArr[] = $d['nombreCompleto'];
                 }
             }
-            $docentesText = !empty($docentesArr) ? implode('; ', $docentesArr) : '<span class="text-muted italic">No asignado</span>';
+            $docentesText = !empty($docentesArr) ? htmlspecialchars(implode('; ', $docentesArr)) : '<span class="text-muted font-italic">No asignado</span>';
             
             $html .= '<tr>';
-            $html .= '<td><span class="small font-weight-bold">[' . $idCarrera . ']</span> ' . htmlspecialchars($nombreCarrera) . '</td>';
-            $html .= '<td><span class="small font-weight-bold">[' . $idAsig . ']</span> ' . htmlspecialchars($nombreAsig) . '</td>';
-            $html .= '<td>' . htmlspecialchars($docentesText) . '</td>';
+            $html .= '<td>' . htmlspecialchars($nombreEscuela) . '</td>';
+            $html .= '<td><span class="small font-weight-bold">[' . htmlspecialchars($idCarrera) . ']</span> ' . htmlspecialchars($nombreCarrera) . '</td>';
+            $html .= '<td><span class="small font-weight-bold">[' . htmlspecialchars($idAsig) . ']</span> ' . htmlspecialchars($nombreAsig) . '</td>';
+            $html .= '<td>' . $docentesText . '</td>';
             
             // Evaluar estado para cada uno de los últimos 5 años
             foreach ($anios as $a) {
@@ -150,7 +162,7 @@ if (isset($_POST['codCarrera']) && isset($_POST['idProfesor'])) {
             $html .= '</tr>';
         }
     } else {
-        $html .= '<tr><td colspan="' . (3 + count($anios)) . '" class="text-center text-muted">No se encontraron asignaturas asociadas para los filtros seleccionados.</td></tr>';
+        $html .= '<tr><td colspan="' . (4 + count($anios)) . '" class="text-center text-muted">No se encontraron asignaturas asociadas para los filtros seleccionados.</td></tr>';
     }
     
     $html .= '</tbody>';

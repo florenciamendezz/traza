@@ -146,7 +146,7 @@ if (!$mostrarError){
                     } else {
                         if (empty($asignaturas)){ ?>
                             <div class="alert alert-warning text-center" role="alert">
-                                No tienes asignaturas asignadas en planes de estudio vigentes.
+                                No tienes asignaturas asignadas actualmente.
                             </div>
                         <?php    
                         } else { ?>
@@ -187,7 +187,17 @@ if (!$mostrarError){
                                         <strong>Observaciones de devolución:</strong><br>
                                         <?= nl2br(htmlspecialchars($programaDetalle->getComentarioDesaprobacion())); ?>
                                     </div>
-                                <?php } ?>
+                                <?php } elseif ($programaDetalle) {
+                                    $idPdfObs = intval($programaDetalle->getId());
+                                    $resUltObs = BDConexionSistema::getInstancia()->query("SELECT rol_revisor, comentario, fecha FROM programa_devoluciones WHERE id_programa_pdf = {$idPdfObs} AND resuelto = 0 ORDER BY fecha DESC LIMIT 1");
+                                    if ($resUltObs && $resUltObs->num_rows > 0) {
+                                        $ultObs = $resUltObs->fetch_assoc(); ?>
+                                        <div class="alert alert-info mt-1 p-2" style="font-size: 0.85em; border-left: 4px solid #0284c7;">
+                                            <strong>Observación de <?= htmlspecialchars($ultObs['rol_revisor']); ?> (<?= date('d/m/Y H:i', strtotime($ultObs['fecha'])); ?>):</strong><br>
+                                            <?= nl2br(htmlspecialchars($ultObs['comentario'])); ?>
+                                        </div>
+                                    <?php }
+                                } ?>
                             </td>
                             <td>
                                 <?php

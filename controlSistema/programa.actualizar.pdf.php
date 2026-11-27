@@ -96,7 +96,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['idPrograma']) && isset
         $res = $programa->revisorSubePdfFirmado($rolNombre, $nombreArchivo);
         
         if ($res) {
-            $comentarioAprobacion = trim($_POST['comentarioAprobacion'] ?? '');
+            // Comentarios opcionales al aprobar permitidos exclusivamente para Escuela y Vinculación Académica (o Admin)
+            $puedeComentarRol = in_array($rolNombre, ['Director de Escuela', 'Secretario de Escuela', 'Vinculación Académica', 'Administrador'], true);
+            $comentarioAprobacion = $puedeComentarRol ? trim($_POST['comentarioAprobacion'] ?? '') : '';
             if ($comentarioAprobacion !== '') {
                 require_once __DIR__ . '/../modeloSistema/BDConexionSistema.Class.php';
                 $db = BDConexionSistema::getInstancia();

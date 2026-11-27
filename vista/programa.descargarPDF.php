@@ -1,5 +1,52 @@
 <?php
 require_once __DIR__ . '/../lib/ControlAcceso.Class.php';
+require_once __DIR__ . '/../modeloSistema/BDConexionSistema.Class.php';
+require_once __DIR__ . '/../modeloSistema/Programa.Class.php';
+
+// Validación estricta y casteo seguro de ID
+if (!isset($_GET['id']) || !is_numeric($_GET['id']) || intval($_GET['id']) <= 0) {
+    http_response_code(400);
+    die('Parámetro de identificación de programa inválido.');
+}
+
+$idPrograma = intval($_GET['id']);
+$tipo = isset($_GET['tipo']) && $_GET['tipo'] === 'pdf' ? 'pdf' : 'legacy';
+
+$db = BDConexionSistema::getInstancia();
+$baseDir = realpath(__DIR__ . '/../archivos/programas');
+
+// Acceso público permitido EXCLUSIVAMENTE para programas PDF con aprobación definitiva
+// (permite que entidades externas como Biblioteca y EaD/Rectorado descarguen desde el enlace del correo sin cuenta en TRAZA)
+$tieneSesion = isset($_SESSION['usuario']) && is_object($_SESSION['usuario']) && !empty($_SESSION['usuario']->roles);
+if (!$tieneSesion && $tipo === 'pdf') {
+    $stmtPub = $db->prepare("SELECT ruta_archivo FROM programa_pdf_detalle WHERE id = ? AND (aprobado_va_firma = 1 OR (aprobado_va = 1 AND aprobado_depto = 1 AND aprobado_escuela = 1)) LIMIT 1");
+    if ($stmtPub) {
+        $stmtPub->bind_param("i", $idPrograma);
+        $stmtPub->execute();
+        $resPub = $stmtPub->get_result();
+        $stmtPub->close();
+        if ($resPub && $resPub->num_rows > 0) {
+            $pdfDataPub = $resPub->fetch_assoc();
+            $nombreLimpio = basename($pdfDataPub['ruta_archivo']);
+            $rutaCompleta = realpath(__DIR__ . '/../archivos/programas/' . $nombreLimpio);
+            if ($rutaCompleta !== false && $baseDir !== false && strpos($rutaCompleta, $baseDir) === 0 && file_exists($rutaCompleta)) {
+                header('Content-Description: File Transfer');
+                header('Content-Type: application/pdf');
+                header('Content-Disposition: inline; filename="' . $nombreLimpio . '"');
+                header('Expires: 0');
+                header('Cache-Control: must-revalidate');
+                header('Pragma: public');
+                header('Content-Length: ' . filesize($rutaCompleta));
+                readfile($rutaCompleta);
+                exit;
+            }
+            http_response_code(404);
+            die('El archivo PDF físico no se encuentra disponible.');
+        }
+    }
+}
+
+// Para borradores, programas en revisión o modo legacy se exige autenticación y rol autorizado
 ControlAcceso::verificaLogin();
 
 // Validación de Autorización por Roles autorizados a consultar documentos en circuito
@@ -18,21 +65,6 @@ if (!$autorizado) {
     http_response_code(403);
     die('Acceso denegado: Su rol no posee privilegios para descargar programas analíticos.');
 }
-
-require_once __DIR__ . '/../modeloSistema/BDConexionSistema.Class.php';
-require_once __DIR__ . '/../modeloSistema/Programa.Class.php';
-
-// Validación estricta y casteo seguro de ID
-if (!isset($_GET['id']) || !is_numeric($_GET['id']) || intval($_GET['id']) <= 0) {
-    http_response_code(400);
-    die('Parámetro de identificación de programa inválido.');
-}
-
-$idPrograma = intval($_GET['id']);
-$tipo = isset($_GET['tipo']) && $_GET['tipo'] === 'pdf' ? 'pdf' : 'legacy';
-
-$db = BDConexionSistema::getInstancia();
-$baseDir = realpath(__DIR__ . '/../archivos/programas');
 
 if ($tipo === 'pdf') {
     $stmt = $db->prepare("SELECT ruta_archivo FROM programa_pdf_detalle WHERE id = ?");

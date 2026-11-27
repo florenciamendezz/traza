@@ -87,7 +87,8 @@
 ---
 
 ## 3. Notas Operativas Importantes
-- **Ejecución de pruebas E2E**: Para validar que ninguna corrección rompa los flujos funcionales, ejecutar desde `c:\xampp\htdocs\vaspa\tests\e2e`:
+- **Requerimientos Funcionales Consolidados (`ADR-028`)**: Cubiertos al 100% en código y documentación los 7 requerimientos clave (independencia de planes de estudio en el circuito, reporte de 5 años por Escuela/Carrera/Docente, visor PDF previo a descarga, comentarios en los 3 estados exclusivos para Escuela y VA con correo y recarga opcional, envío final a Profesor + Sec. Académica/VA + EaD UARG/Rectorado + Biblioteca, almacenamiento en `archivos/programas/` con descarga pública segura para aprobados, y rol VA con mínimo 2 correos institucionales).
+- **Ejecución de pruebas E2E**: Para validar que ninguna corrección rompa los flujos funcionales, ejecutar desde `c:\xampp\htdocs\traza\tests\e2e`:
   ```powershell
   npx playwright test
   ```

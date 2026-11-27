@@ -96,6 +96,23 @@ test.describe('Módulo 08: Monitoreo, Filtros Dinámicos e Informes Gerenciales'
     await expect(page.locator('#profile-tab')).toBeVisible();
     await expect(page.locator('#historial-tab')).toBeVisible();
 
+    // Abrir pestaña Historial de 5 Años y verificar filtros por Escuela, Carrera y Docente
+    await page.click('#historial-tab');
+    await expect(page.locator('#escuelaHist')).toHaveCount(1);
+    await expect(page.locator('#carreraHist')).toHaveCount(1);
+    await expect(page.locator('#profesorHist')).toHaveCount(1);
+
+    // Disparar consulta por Escuela y verificar tabla con columna Escuela
+    await page.evaluate(() => {
+      const sel = document.getElementById('escuelaHist');
+      if (sel && sel.options.length > 1) {
+        sel.selectedIndex = 1;
+        window.jQuery(sel).trigger('change');
+      }
+    });
+    await expect(page.locator('#tablaReporte5AniosTable')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('#tablaReporte5AniosTable thead')).toContainText('Escuela');
+
     // Verificar contenedor de presentación
     const contenedorReporte = page.locator('#tablaProgramasAsignaturas, .card-premium');
     await expect(contenedorReporte.first()).toBeVisible();

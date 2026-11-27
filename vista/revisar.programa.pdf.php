@@ -47,6 +47,8 @@ $esAdmin = ($rol == 'Administrador');
 $esEscuela = ($rol == 'Director de Escuela' || $rol == 'Secretario de Escuela' || $esAdmin);
 $esVA = ($rol == 'Vinculación Académica' || $esAdmin);
 $esDepto = ($rol == 'Director de Departamento' || $esAdmin);
+// Los comentarios (en aprobado, desaprobado o sin aprobar/desaprobar) corresponden exclusivamente a Escuela y Vinculación Académica
+$puedeComentar = ($rol == 'Director de Escuela' || $rol == 'Secretario de Escuela' || $rol == 'Vinculación Académica' || $esAdmin);
 
 $mostrarAcciones = false;
 $accionTipo = ''; // 'subir_o_desaprobar', 'enviar_o_reemplazar', 'firma_final'
@@ -246,6 +248,11 @@ if ($circuito == 'estandar') {
                                         <button type="button" class="btn btn-success btn-lg mx-2 my-1 shadow-sm" data-toggle="modal" data-target="#modalSubirFirmado">
                                             <span class="oi oi-cloud-upload"></span> Subir PDF Firmado
                                         </button>
+                                        <?php if ($puedeComentar) { ?>
+                                            <button type="button" class="btn btn-warning btn-lg mx-2 my-1 shadow-sm text-dark" data-toggle="modal" data-target="#modalSoloComentario">
+                                                <span class="oi oi-comment-square"></span> Dejar Comentario (Sin aprobar/desaprobar)
+                                            </button>
+                                        <?php } ?>
                                         <button type="button" class="btn btn-danger btn-lg mx-2 my-1 shadow-sm" data-toggle="modal" data-target="#modalDesaprobar">
                                             <span class="oi oi-circle-x"></span> Desaprobar y Devolver
                                         </button>
@@ -256,6 +263,11 @@ if ($circuito == 'estandar') {
                                         <button type="button" class="btn btn-outline-secondary btn-lg mx-2 my-1 shadow-sm" data-toggle="modal" data-target="#modalSubirFirmado">
                                             <span class="oi oi-loop-circular"></span> Reemplazar PDF Firmado
                                         </button>
+                                        <?php if ($puedeComentar) { ?>
+                                            <button type="button" class="btn btn-warning btn-lg mx-2 my-1 shadow-sm text-dark" data-toggle="modal" data-target="#modalSoloComentario">
+                                                <span class="oi oi-comment-square"></span> Dejar Comentario (Sin aprobar/desaprobar)
+                                            </button>
+                                        <?php } ?>
                                         <button type="button" class="btn btn-danger btn-lg mx-2 my-1 shadow-sm" data-toggle="modal" data-target="#modalDesaprobar">
                                             <span class="oi oi-circle-x"></span> Desaprobar y Devolver
                                         </button>
@@ -263,11 +275,23 @@ if ($circuito == 'estandar') {
                                         <button type="button" class="btn btn-success btn-lg mx-2 my-1 shadow-sm" data-toggle="modal" data-target="#modalAprobarFinal">
                                             <span class="oi oi-circle-check"></span> Confirmar Aprobación Final
                                         </button>
+                                        <?php if ($puedeComentar) { ?>
+                                            <button type="button" class="btn btn-warning btn-lg mx-2 my-1 shadow-sm text-dark" data-toggle="modal" data-target="#modalSoloComentario">
+                                                <span class="oi oi-comment-square"></span> Dejar Comentario (Sin aprobar/desaprobar)
+                                            </button>
+                                        <?php } ?>
                                     <?php } ?>
                                 <?php } else { ?>
-                                    <div class="alert alert-info d-inline-block px-5 py-3 mb-0 shadow-sm" role="alert">
+                                    <div class="alert alert-info d-inline-block px-5 py-3 mb-2 shadow-sm" role="alert">
                                         <span class="oi oi-info mr-2"></span> El programa está actualmente en la etapa: <strong><?= $responsableText ?></strong>.
                                     </div>
+                                    <?php if ($puedeComentar && $aprobado_va_firma != 1) { ?>
+                                        <div class="mt-2">
+                                            <button type="button" class="btn btn-warning mx-2 my-1 shadow-sm text-dark" data-toggle="modal" data-target="#modalSoloComentario">
+                                                <span class="oi oi-comment-square"></span> Dejar Comentario al Docente (Sin aprobar/desaprobar)
+                                            </button>
+                                        </div>
+                                    <?php } ?>
                                 <?php } ?>
                             </div>
 
@@ -308,8 +332,8 @@ if ($circuito == 'estandar') {
                                         $comentariosEncontrados = true;
                                         $fechaFormat = date('d/m/Y H:i', strtotime($dev['fecha']));
                                         $badgeComentario = ($programaPDF->getFueDesaprobado() == 1)
-                                            ? '<span class="badge badge-danger float-right"><span class="oi oi-warning"></span> Pendiente</span>'
-                                            : '<span class="badge badge-success float-right"><span class="oi oi-comment-square"></span> Nota de Aprobación</span>';
+                                            ? '<span class="badge badge-danger float-right"><span class="oi oi-warning"></span> Pendiente de Corrección</span>'
+                                            : '<span class="badge badge-info float-right"><span class="oi oi-comment-square"></span> Comentario / Observación</span>';
                                         echo '<div class="card-body">
                                                 ' . $badgeComentario . '
                                                 <h5 class="card-title font-weight-bold text-primary">' . htmlspecialchars($dev['rol_revisor']) . ' <small class="text-muted">(' . $fechaFormat . ')</small></h5>
@@ -403,11 +427,13 @@ if ($circuito == 'estandar') {
                                 <input type="file" class="form-control-file" id="archivoPdf" name="archivoPdf" accept=".pdf" required>
                                 <small class="form-text text-muted">Subí el PDF que cuenta con tu firma digital o escaneada.</small>
                             </div>
+                            <?php if ($puedeComentar) { ?>
                             <div class="form-group mb-0">
                                 <label for="comentarioAprobacion" class="font-weight-bold">Comentario u observación (opcional):</label>
                                 <textarea class="form-control" id="comentarioAprobacion" name="comentarioAprobacion" rows="3" placeholder="Podés dejar un comentario u observación opcional al aprobar esta etapa..."></textarea>
-                                <small class="form-text text-muted">Si escribís un comentario, quedará registrado en el historial y se notificará al docente.</small>
+                                <small class="form-text text-muted">Si escribís un comentario, quedará registrado en el historial y se notificará al docente por correo.</small>
                             </div>
+                            <?php } ?>
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
@@ -417,6 +443,47 @@ if ($circuito == 'estandar') {
                 </div>
             </div>
         </div>
+
+        <?php if ($puedeComentar) { ?>
+        <!-- Modal Solo Comentario (Sin aprobar ni desaprobar — exclusivo Escuela y Vinculación Académica) -->
+        <div class="modal fade" id="modalSoloComentario" tabindex="-1" role="dialog" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content shadow-lg">
+                    <div class="modal-header bg-warning text-dark">
+                        <h5 class="modal-title font-weight-bold"><span class="oi oi-comment-square"></span> Dejar Comentario / Observación (Sin aprobar ni desaprobar)</h5>
+                        <button type="button" class="close text-dark" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <form action="../controlSistema/programa.revisar.actualizar.estado.pdf.php" method="POST">
+                        <?= ControlAcceso::campoCsrf(); ?>
+                        <input type="hidden" name="idPrograma" value="<?= $programaPDF->getId();?>">
+                        <input type="hidden" name="accionEstado" value="observacion">
+                        <div class="modal-body text-left">
+                            <div class="form-group">
+                                <label for="comentarioObservacion" class="font-weight-bold">Comentario u observación para el docente:</label>
+                                <textarea class="form-control" id="comentarioObservacion" rows="4" name="comentario" placeholder="Escribí las observaciones o sugerencias para el profesor responsable..." required></textarea>
+                                <small class="form-text text-muted">El comentario quedará guardado en el historial y se enviará automáticamente por correo al profesor responsable.</small>
+                            </div>
+                            <div class="custom-control custom-checkbox mt-3 p-3 bg-light border rounded">
+                                <input type="checkbox" class="custom-control-input" id="habilitarReentregaObs" name="habilitarReentrega" value="1">
+                                <label class="custom-control-label font-weight-bold text-dark" for="habilitarReentregaObs" style="cursor: pointer;">
+                                    Permitir al profesor volver a cargar el PDF (habilitar recarga)
+                                </label>
+                                <small class="form-text text-muted ml-1">
+                                    Si tildás esta casilla, el docente podrá subir una nueva versión corregida del programa desde «Mis Asignaturas». Si la dejás destildada, el estado del circuito se mantiene sin cambios.
+                                </small>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-warning font-weight-bold text-dark" name="guardarComentarioAvanzado" value="1">Guardar y Notificar al Docente</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <?php } ?>
 
         <!-- Modal Desaprobar -->
         <div class="modal fade" id="modalDesaprobar" tabindex="-1" role="dialog" aria-hidden="true">
@@ -468,7 +535,7 @@ if ($circuito == 'estandar') {
                             $mailBiblioMostrar = defined('MAIL_BIBLIOTECA') && MAIL_BIBLIOTECA !== '' ? MAIL_BIBLIOTECA : 'biblioteca@uarg.unpa.edu.ar';
                             ?>
                             <p class="text-muted small">
-                                Se enviará automáticamente el programa aprobado por correo electrónico al profesor responsable, a <b>Educación a Distancia / Rectorado</b> (<code><?= e($mailEdDistMostrar); ?></code>) y a <b>Biblioteca</b> (<code><?= e($mailBiblioMostrar); ?></code>).
+                                Se enviará automáticamente el programa aprobado (con PDF adjunto y enlace directo público) al <b>Profesor responsable</b>, a <b>Secretaría Académica / Vinculación Académica</b>, a <b>Educación a Distancia UARG / Rectorado</b> (<code><?= e($mailEdDistMostrar); ?></code>) y a <b>Biblioteca</b> (<code><?= e($mailBiblioMostrar); ?></code>).
                             </p>
                             <div class="form-group mt-3 mb-0">
                                 <label for="comentarioAprobacionFinal" class="font-weight-bold">Comentario u observación final (opcional):</label>

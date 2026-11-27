@@ -89,6 +89,11 @@ test.describe('Módulo 07: Circuito Funcional de Aprobación de Programas Analí
       await linkRevisar.first().click();
       await page.waitForURL(/revisar\.programa\.pdf\.php/);
 
+      // Verificar visor PDF embebido previo a descarga y botón de comentario sin aprobar/desaprobar (exclusivo Escuela y VA)
+      await expect(page.locator('iframe.embed-responsive-item')).toBeVisible();
+      await expect(page.locator('button[data-target="#modalSoloComentario"]').first()).toBeVisible();
+      await expect(page.locator('#modalSoloComentario input#habilitarReentregaObs')).toHaveCount(1);
+
       // Subir archivo firmado con comentario opcional si el botón está visible
       const btnModalFirmado = page.locator('button[data-target="#modalSubirFirmado"]');
       if (await btnModalFirmado.count() > 0) {

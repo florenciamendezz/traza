@@ -193,7 +193,7 @@ El sistema implementa un control de acceso basado en roles definido en [`lib/Con
 | Rol | Descripción | Permisos Principales |
 | :--- | :--- | :--- |
 | **Administrador** | Control total de la plataforma | Acceso irrestricto a todos los módulos y configuraciones |
-| **Vinculación Académica** | Gestión académica, acreditación y archivo | Monitoreo, Vigencias, Informe Gerencial, Validación y Firma de Programas, ABM Carreras/Planes |
+| **Vinculación Académica** | Rol unificado con **Secretaría Académica** (exige y acepta al menos **2 correos institucionales** `@uarg.unpa.edu.ar`, con login y notificaciones para todos) | Monitoreo, Vigencias, Informe Gerencial, Validación y Firma de Programas, comentarios en los 3 estados, ABM Carreras/Planes/Materias/Profesores |
 | **Director de Escuela** | Validación de programas de su escuela | Revisión y Aprobación de programas en Etapa 1 |
 | **Director de Departamento**| Validación disciplinar | Revisión y Aprobación de programas en Etapa 3 |
 | **Profesor** | Responsable de cátedra | Carga de programas analíticos PDF y consulta de sus asignaturas |
@@ -242,18 +242,21 @@ stateDiagram-v2
     ProgramaAprobado --> [*]
 ```
 
-### Casos Especiales del Circuito:
-1. **Vacancia de Escuela:** Si la configuración `vacancia_escuela = 1` está activa, los programas saltan automáticamente la Etapa 1 y van directo a Vinculación Académica.
-2. **Materias Institucionales:** Asignaturas transversales (`es_institucional = 1`) omiten la revisión de Escuela.
-3. **Reentrega Habilitada:** Vinculación Académica puede reiniciar el circuito de una materia para permitir que el docente presente una nueva versión.
+### Reglas y Casos Especiales del Circuito:
+1. **Independencia de los Planes de Estudio:** Los planes de estudio no influyen ni restringen el circuito de aprobación. El circuito opera por `asignatura + año` y `Profesor::obtenerAsignaturasDePlanVigente()` retorna todas las asignaturas activas del docente sin filtrar por vencimiento de plan.
+2. **Comentarios en los 3 Estados (Exclusivo Escuela y Vinculación):** Escuela y Vinculación Académica pueden registrar comentarios al **aprobar**, al **desaprobar** y **sin aprobar ni desaprobar** (con casilla opcional `habilitarReentrega` para habilitar al docente a volver a cargar el PDF), siempre notificando por correo al profesor. El Director de Departamento no dispone de comentarios de aprobación al docente.
+3. **Vacancia de Escuela:** Si la configuración `vacancia_escuela = 1` está activa, los programas saltan automáticamente la etapa de Escuela y van directo a Vinculación Académica.
+4. **Materias Institucionales:** Asignaturas transversales (`es_institucional = 1`) omiten la revisión de Escuela.
+5. **Reentrega Habilitada:** Vinculación Académica (o Escuela al dejar comentario) puede habilitar al docente a presentar una nueva versión corregida.
 
 ---
 
 ## 9. Principales Funcionalidades
 
-### A. Revisión de Programas (`vista/revisar.programas.php`)
-- Bandeja dinámica filtrada por Carrera y **Plan de Estudio**.
-- Visor PDF embebido en modal con panel lateral de acciones: *Aprobar*, *Desaprobar (con feedback obligatorio)* y *Historial de Devoluciones*.
+### A. Revisión de Programas (`vista/revisar.programas.php` y `vista/revisar.programa.pdf.php`)
+- Bandeja dinámica filtrada por Carrera y Plan de Estudio (opcional, sin influir en el circuito).
+- **Visualización previa embebida** (`<iframe>`) del documento PDF antes de descargar para Escuelas, Vinculación Académica y Departamentos.
+- Acciones contextuales por rol: *Subir PDF Firmado*, *Dejar Comentario sin aprobar/desaprobar* (exclusivo Escuela y VA, con opción de recarga de PDF), *Desaprobar y Devolver*, *Confirmar Aprobación Final* e *Historial de Comentarios*.
 
 ### B. Monitoreo del Circuito (`vista/monitoreo.circuito.php`)
 - Panel de control en tiempo real del estado de todas las asignaturas para el año lectivo.
@@ -265,7 +268,7 @@ stateDiagram-v2
 - **KPIs Ejecutivos:** Total de asignaturas, porcentaje de avance, programas aprobados, en revisión, devueltos y retrasados.
 - **Gráficos de Distribución:** Gráficos de torta y barras interactivos.
 - **Exportación Enriquecida:** Generación de planillas Excel (`xlsx`) y reportes PDF con cabeceras institucionales y resumen de KPIs incorporados.
-- **Historial Quinquenal:** Matriz de presentaciones de los últimos 5 años por carrera, plan y docente.
+- **Historial Quinquenal (Últimos 5 Años):** Matriz de presentaciones de los últimos 5 años filtrable por **Escuela**, **Carrera**, Plan de Estudio (opcional) y **Profesor Responsable (Docente)**, exportable a Excel y PDF.
 
 ### D. Gestión de Carreras, Materias y Planes
 - **Clonación de Planes:** Copia completa de la estructura de materias y reglas de correlatividad desde un plan origen a uno nuevo en un solo paso.
@@ -275,21 +278,23 @@ stateDiagram-v2
 
 ---
 
-## 10. Gestión de Documentos PDF
-- **Almacenamiento Seguro:** Los archivos subidos se almacenan en el directorio protegido `uploads/` con nombres normalizados (`programa_{idAsignatura}_{anio}_{timestamp}.pdf`).
-- **Validación de Archivos:** Verificación estricta en backend del tipo MIME (`application/pdf`) y tamaño máximo permitido.
-- **Visualización Segura:** Apertura a través de controladores para evitar la exposición directa de rutas físicas en el servidor.
+## 10. Gestión de Documentos PDF y Accesibilidad para Entidades Externas
+- **Almacenamiento Seguro:** Los archivos PDF se almacenan en `archivos/programas/` con nombres sanitizados (`prg_{idAsignatura}_{anio}_firmado-{Rol}_{timestamp}.pdf`) y protección `.htaccess` contra ejecución de scripts (`php_flag engine off`, `Options -Indexes`).
+- **Validación de Archivos:** Verificación estricta de extensión `.pdf`, Magic Bytes reales mediante `finfo(FILEINFO_MIME_TYPE) === 'application/pdf'` y límite de 10 MB.
+- **Visualización Previa Segura:** Visor PDF embebido en `vista/revisar.programa.pdf.php` antes de la descarga para Escuelas, Vinculación y Departamentos.
+- **Acceso para Entidades Externas (Biblioteca, EaD UARG / Rectorado y Comunidad):** Los programas con **aprobación definitiva (`aprobado_va_firma = 1`)** quedan accesibles sin cuenta en TRAZA por tres vías: (1) **archivo PDF adjunto** en el correo de cierre, (2) **descarga pública directa** mediante `vista/programa.descargarPDF.php?id={id}&tipo=pdf` (habilitada sin login solo para programas aprobados definitivamente, bloqueando borradores y trámites en revisión), y (3) **buscador público en `app/index.php`** (`ManejadorProgramaPDF`), que abarca materias estándar, institucionales y en vacancia.
 
 ---
 
 ## 11. Sistema de Notificaciones por Correo
-Ubicado en [`lib/notificacionesMail/`](file:///c:/xampp/htdocs/traza/lib/notificacionesMail/):
+Ubicado en [`lib/notificacionesMail/notificacionCircuitoTraza.php`](file:///c:/xampp/htdocs/traza/lib/notificacionesMail/notificacionCircuitoTraza.php):
+- **Soporte Multi-Correo en Vinculación Académica:** `obtenerDestinatariosVA()` reúne todos los correos institucionales del rol 11 (Secretaría Académica + Vinculación Académica).
 - **Disparadores Automáticos:**
   - Envío de email al siguiente revisor cuando un programa avanza de etapa.
-  - Envío de correo con el detalle de observaciones al profesor cuando un programa es devuelto.
-  - Notificación de recordatorio de carga a docentes responsables.
-  - Aviso de retraso generado desde el Panel de Monitoreo.
-- **Plantillas HTML:** Formato responsive con isotipo institucional de la universidad y enlace directo a la bandeja de revisión.
+  - Envío de correo al Profesor ante comentarios registrados por Escuela o VA en cualquiera de los 3 estados (aprobado, desaprobado o sin aprobar/desaprobar, indicando si se habilitó recarga del PDF).
+  - **Cierre y distribución final (`notificarAprobacionFinal`)**: Envía el PDF aprobado adjunto y el enlace de descarga pública directa al **Profesor responsable**, a **Secretaría Académica / Vinculación Académica**, a **Educación a Distancia UARG / Rectorado (`rfarias@unpa.edu.ar`)** y a **Biblioteca UARG (`biblioteca@uarg.unpa.edu.ar`)**.
+  - Aviso automático diario CLI (+15 días sin movimiento) y avisos manuales desde Monitoreo.
+- **Plantillas HTML:** Formato institucional responsive con datos de la asignatura y botones de acción directa.
 
 ---
 

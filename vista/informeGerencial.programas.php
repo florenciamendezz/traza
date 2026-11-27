@@ -12,6 +12,14 @@ $carreras = $manejadorCarrera->getColeccion();
 $manejadorProfesor = new ManejadorProfesor();
 $profesores = $manejadorProfesor->getProfesoresResponsables();
 
+$escuelas = [];
+$resEscuelas = BDConexionSistema::getInstancia()->query("SELECT id, nombre FROM escuela ORDER BY nombre ASC");
+if ($resEscuelas && $resEscuelas->num_rows > 0) {
+    while ($filaEsc = $resEscuelas->fetch_assoc()) {
+        $escuelas[] = $filaEsc;
+    }
+}
+
 // Obtenemos el nombre del usuario de la sesion
 $Usuario = $_SESSION['usuario'];
 $nombreUsuario = $Usuario->nombre;
@@ -513,10 +521,23 @@ $nombreUsuario = $Usuario->nombre;
                         <div class="tab-pane fade" id="historial" role="tabpanel" aria-labelledby="historial-tab">
                             <br>
                             <div class="row justify-content-md-center">
-                                <div class="col-sm-4">
-                                    <label for="carreraHist" class="font-weight-bold">Carrera / Escuela</label>
+                                <div class="col-sm-3">
+                                    <label for="escuelaHist" class="font-weight-bold">Escuela</label>
+                                    <select id="escuelaHist" name="escuelaHist" class="selectpicker" data-width="100%" data-live-search="true" title="Todas las escuelas" data-none-results-text="No se encontraron resultados" data-size="7">
+                                        <option value="todas" selected>Todas las escuelas</option>
+                                        <?php
+                                        if (!empty($escuelas)) {
+                                                foreach ($escuelas as $escuela) {
+                                                    echo '<option value="' . intval($escuela['id']) . '">'.htmlspecialchars($escuela['nombre']).'</option>';
+                                                }
+                                        }
+                                        ?>
+                                    </select>
+                                </div>
+                                <div class="col-sm-3">
+                                    <label for="carreraHist" class="font-weight-bold">Carrera</label>
                                     <select id="carreraHist" name="carreraHist" class="selectpicker" data-width="100%" data-live-search="true" required="" title="Seleccione carrera" data-none-results-text="No se encontraron resultados" data-size="7">
-                                        <option value="todas">Todas las carreras</option>
+                                        <option value="todas" selected>Todas las carreras</option>
                                         <?php
                                         if (!empty($carreras)) {
                                                 foreach ($carreras as $carrera) {
@@ -526,16 +547,16 @@ $nombreUsuario = $Usuario->nombre;
                                         ?>
                                     </select>
                                 </div>
-                                <div class="col-sm-4">
-                                    <label for="planHist" class="font-weight-bold">Plan de Estudio</label>
+                                <div class="col-sm-3">
+                                    <label for="planHist" class="font-weight-bold">Plan de Estudio (Opcional)</label>
                                     <select id="planHist" name="planHist" class="selectpicker" data-width="100%" data-live-search="true" title="Todos los planes" data-none-results-text="No se encontraron resultados" data-size="7">
                                         <option value="todos">Todos los planes</option>
                                     </select>
                                 </div>
-                                <div class="col-sm-4">
+                                <div class="col-sm-3">
                                     <label for="profesorHist" class="font-weight-bold">Profesor Responsable</label>
                                     <select id="profesorHist" name="profesorHist" class="selectpicker" data-width="100%" data-live-search="true" required="" title="Seleccione profesor" data-none-results-text="No se encontraron resultados" data-size="7">
-                                        <option value="todos">Todos los profesores</option>
+                                        <option value="todos" selected>Todos los profesores</option>
                                         <?php
                                         if (!empty($profesores)) {
                                                 foreach ($profesores as $profesor) {
@@ -549,7 +570,7 @@ $nombreUsuario = $Usuario->nombre;
                             <br>
                             <div id="tablaReporte5Anios">
                                 <div class="alert alert-info" role="alert">
-                                    Seleccione una carrera, plan y/o un profesor responsable para obtener el <b>informe del historial de los últimos 5 años</b> de presentaciones de programas.
+                                    Seleccione una <b>Escuela</b>, una <b>Carrera</b> y/o un <b>Profesor responsable</b> para obtener el <b>informe del historial de los últimos 5 años</b> de presentaciones de programas.
                                 </div>
                             </div>
                         </div>
@@ -1440,11 +1461,10 @@ $nombreUsuario = $Usuario->nombre;
                   
                   // REPORTE HISTORIAL 5 AÑOS
                   function cargarReporteHistorial() {
-                      var codCarrera = $('#carreraHist').val();
-                      var idProfesor = $('#profesorHist').val();
+                      var idEscuela = $('#escuelaHist').val() || 'todas';
+                      var codCarrera = $('#carreraHist').val() || 'todas';
+                      var idProfesor = $('#profesorHist').val() || 'todos';
                       var codPlan = $('#planHist').val() || 'todos';
-                      
-                      if (!codCarrera || !idProfesor) return;
                       
                       $('#tablaReporte5Anios').html('<div class="text-center py-4"><div class="spinner-border text-primary" role="status"><span class="sr-only">Cargando...</span></div><p class="mt-2 text-muted">Generando reporte histórico de los últimos 5 años...</p></div>');
                       
@@ -1452,6 +1472,7 @@ $nombreUsuario = $Usuario->nombre;
                           type: 'POST',
                           url: '../lib/consultaAjax/informeGerencial/reporteHistorial5Anios.php',
                           data: {
+                              'idEscuela': idEscuela,
                               'codCarrera': codCarrera,
                               'codPlan': codPlan,
                               'idProfesor': idProfesor
@@ -1459,6 +1480,7 @@ $nombreUsuario = $Usuario->nombre;
                       })
                       .done(function(reporteHtml) {
                           $('#tablaReporte5Anios').html(reporteHtml);
+                          var escuelaTxt = $('#escuelaHist option:selected').text().trim();
                           var carreraTxt = $('#carreraHist option:selected').text().trim();
                           var profTxt = $('#profesorHist option:selected').text().trim();
                           var now = new Date();
@@ -1480,7 +1502,7 @@ $nombreUsuario = $Usuario->nombre;
                                       customize: function(xlsx) {
                                           personalizarExcelEjecutivo(xlsx, {
                                               tituloReporte: 'MATRIZ HISTÓRICA DE PRESENTACIONES (ÚLTIMOS 5 AÑOS) - SISTEMA TRAZA',
-                                              filtroInfo: 'Carrera: ' + carreraTxt + '   |   Profesor: ' + profTxt,
+                                              filtroInfo: 'Escuela: ' + escuelaTxt + '   |   Carrera: ' + carreraTxt + '   |   Profesor: ' + profTxt,
                                               emisor: emisor,
                                               fecha: jsDate,
                                               kpis: null
@@ -1496,7 +1518,7 @@ $nombreUsuario = $Usuario->nombre;
                                       className: 'btn-export-pdf',
                                       customize: function(doc) {
                                           personalizarPdfEjecutivo(doc, {
-                                              subtitulo: 'Matriz Histórica 5 Años  |  Carrera: ' + carreraTxt + '  |  Profesor: ' + profTxt,
+                                              subtitulo: 'Matriz Histórica 5 Años  |  Escuela: ' + escuelaTxt + '  |  Carrera: ' + carreraTxt + '  |  Profesor: ' + profTxt,
                                               emisor: emisor,
                                               fecha: jsDate,
                                               kpis: null,
@@ -1538,6 +1560,7 @@ $nombreUsuario = $Usuario->nombre;
                       }
                   });
 
+                  $('#escuelaHist').change(cargarReporteHistorial);
                   $('#planHist').change(cargarReporteHistorial);
                   $('#profesorHist').change(cargarReporteHistorial);
                   

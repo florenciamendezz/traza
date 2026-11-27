@@ -211,29 +211,34 @@ class notificacionCircuitoTraza {
     }
 
     /**
-     * Obtiene los correos de Educación a Distancia / Rectorado y Biblioteca para el envío en el último paso del circuito.
+     * Obtiene los correos institucionales de cierre de circuito:
+     * Secretaría Académica / Vinculación Académica (todos los correos del rol 11),
+     * Educación a Distancia UARG / Rectorado (rfarias@unpa.edu.ar) y Biblioteca UARG (biblioteca@uarg.unpa.edu.ar).
      *
      * @return string Lista de correos separados por coma.
      */
     public static function obtenerDestinatariosFinales(): string {
         $correos = [];
+        $correosVA = self::obtenerDestinatariosVA();
         $mailEdDistancia = defined('MAIL_EDUCACION_DISTANCIA') && MAIL_EDUCACION_DISTANCIA !== '' ? MAIL_EDUCACION_DISTANCIA : 'rfarias@unpa.edu.ar';
         $mailBiblioteca = defined('MAIL_BIBLIOTECA') && MAIL_BIBLIOTECA !== '' ? MAIL_BIBLIOTECA : 'biblioteca@uarg.unpa.edu.ar';
 
+        $correos = array_merge($correos, self::normalizarDestinatarios($correosVA));
         $correos = array_merge($correos, self::normalizarDestinatarios($mailEdDistancia));
         $correos = array_merge($correos, self::normalizarDestinatarios($mailBiblioteca));
         return implode(', ', array_values(array_unique($correos)));
     }
 
     /**
-     * M11.4 - VA firma final -> Notificar a Profesor (Aprobación final con link de descarga)
-     * y enviar el programa aprobado a Educación a Distancia / Rectorado (rfarias@unpa.edu.ar) y Biblioteca (biblioteca@uarg.unpa.edu.ar).
+     * M11.4 - VA firma final -> Notificar a Profesor (Aprobación final con PDF adjunto y link público de descarga)
+     * y enviar el programa aprobado a Secretaría Académica / Vinculación Académica,
+     * Educación a Distancia UARG / Rectorado (rfarias@unpa.edu.ar) y Biblioteca (biblioteca@uarg.unpa.edu.ar).
      */
     public static function notificarAprobacionFinal($idAsignatura, $anio, $emailDocente, $idProgramaPDF) {
         $asunto = "TRAZA: ¡Su programa analítico ha sido aprobado definitivamente!";
         $saludo = "Estimado/a Profesor/a,";
         $introduccion = "Nos complace informarle que el circuito de revisión para su asignatura ha concluido exitosamente. El programa analítico ha recibido la aprobación definitiva de Vinculación Académica.";
-        $cuerpo = "Puede descargar el PDF final firmado a través del siguiente botón o desde su panel de asignaturas en el sistema.";
+        $cuerpo = "Se adjunta el PDF final firmado. También puede descargarlo directamente mediante el siguiente botón o desde su panel en el sistema.";
         
         // Obtener ruta física del PDF aprobado si existe para adjuntarlo
         $rutaFisicaPDF = "";
@@ -248,8 +253,8 @@ class notificacionCircuitoTraza {
             }
         }
 
-        // Link de descarga
-        $downloadUrl = Constantes::APPURL . "/vista/programa.descargarPDF.php?id=" . $idProgramaPDF;
+        // Link de descarga directa pública (habilitada para programas con aprobación definitiva, sin requerir login)
+        $downloadUrl = Constantes::APPURL . "/vista/programa.descargarPDF.php?id=" . intval($idProgramaPDF) . "&tipo=pdf";
         $botonHTML = '<div class="button-container"><a href="' . $downloadUrl . '" class="btn">Descargar Programa Aprobado (PDF)</a></div>';
         
         $envioDocente = true;
@@ -257,12 +262,12 @@ class notificacionCircuitoTraza {
             $envioDocente = self::enviarCorreo($emailDocente, $asunto, $saludo, $introduccion, $cuerpo, $idAsignatura, $anio, $botonHTML, $rutaFisicaPDF);
         }
 
-        // Enviar el programa aprobado a Educación a Distancia / Rectorado (rfarias@unpa.edu.ar) y Biblioteca (biblioteca@uarg.unpa.edu.ar)
+        // Enviar el programa aprobado a Secretaría Académica / VA, Educación a Distancia UARG / Rectorado y Biblioteca
         $destinatariosAreas = self::obtenerDestinatariosFinales();
         $asuntoAreas = "TRAZA: Programa analítico aprobado disponible ({$idAsignatura} - Año {$anio})";
-        $saludoAreas = "Estimados/as referentes de Educación a Distancia / Rectorado y Biblioteca,";
-        $introduccionAreas = "Le informamos que el programa analítico de la asignatura indicada ha completado el circuito de revisión y cuenta con la aprobación y firma definitiva de Vinculación Académica.";
-        $cuerpoAreas = "Se adjunta el documento PDF aprobado del programa analítico (y también puede consultarse o descargarse mediante el enlace inferior).";
+        $saludoAreas = "Estimados/as referentes de Secretaría Académica / Vinculación Académica, Educación a Distancia (UARG / Rectorado) y Biblioteca,";
+        $introduccionAreas = "Le informamos que el programa analítico de la asignatura indicada ha completado el circuito de revisión y cuenta con la aprobación y firma definitiva.";
+        $cuerpoAreas = "Se adjunta el documento PDF aprobado del programa analítico. Además, puede descargarlo en cualquier momento sin necesidad de iniciar sesión mediante el botón inferior o consultarlo desde la portada pública de TRAZA.";
         $envioAreas = self::enviarCorreo($destinatariosAreas, $asuntoAreas, $saludoAreas, $introduccionAreas, $cuerpoAreas, $idAsignatura, $anio, $botonHTML, $rutaFisicaPDF);
 
         return $envioDocente && $envioAreas;
@@ -294,7 +299,11 @@ class notificacionCircuitoTraza {
         } elseif ($estado == 'desaprobar') {
             $estadoTexto = "El programa analítico ha sido Desaprobado/Devuelto por la etapa: {$revisor}.";
         } else {
-            $estadoTexto = "Se han registrado observaciones en su programa analítico por parte de la etapa: {$revisor}. El estado general del circuito se mantiene.";
+            if ($puedeReentregar) {
+                $estadoTexto = "Se han registrado observaciones en su programa analítico por parte de la etapa: {$revisor}, sin aprobarlo ni desaprobarlo, y se habilitó la recarga para que pueda subir una nueva versión corregida.";
+            } else {
+                $estadoTexto = "Se han registrado observaciones en su programa analítico por parte de la etapa: {$revisor}. El estado general del circuito se mantiene sin cambios.";
+            }
         }
         
         $reentregaTexto = "";
