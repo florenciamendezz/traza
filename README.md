@@ -1,7 +1,7 @@
 # TRAZA — Sistema de Trazabilidad de Programas Analíticos (UNPA-UARG)
 
 > **Documento Maestro de Roles, Pantallas Activas y Flujos del Sistema**  
-> **Unidad Académica Río Gallegos — Universidad Nacional de la Patagonia Austral (`SIT UNPA-UARG`)**  
+> **Unidad Académica Río Gallegos — Universidad Nacional de la Patagonia Austral
 > **Última actualización:** 2026-11-27
 
 ---
