@@ -4,6 +4,19 @@ Todos los cambios relevantes realizados en este proyecto (remediaciones de segur
 
 ---
 
+## [2026-11-27] — Guía de Traspaso para Futuro Becario, Recomendación Segura de `rclone` y Cierre Verificado CI 4/4
+
+### Creado / Actualizado
+- **`docs/GUIA_TRASPASO_Y_RECOMENDACIONES_BECARIO.md` (Creado en repositorio y publicado como Google Doc en `01_Documentacion/` de Drive)**:
+  - Documenta la línea base verificada de TRAZA (`4/4` checks en verde en GitHub Actions Run #6, `41/41` pruebas E2E aprobadas en Linux Apache + MariaDB, `299/299` archivos PHP sin errores).
+  - Incluye checklist del Día 1 para el próximo becario (accesos GitHub/Drive, puesta en marcha local XAMPP/Docker y pruebas), pendientes antes de producción (afectaciones docentes de CNE y CS + requerimiento adicional) y guía de recomendaciones seguras para evaluar la automatización opcional con `rclone copy` usando una cuenta institucional/dedicada (evitando cuentas personales de Gmail y prohibiendo `rclone sync`).
+- **`TRAZA_Repositorio_Completo_2025-2026.zip` (Actualizado en Google Drive)**: Regenerado incluyendo la normalización SQL Linux (`ADR-027`), la reparación del pipeline CI/CD (`ADR-026`) y la nueva Guía de Traspaso en `docs/`.
+
+### Verificación
+- **GitHub Actions Run #6 (`TRAZA CI/CD Pipeline`, commit `683d6e1`)**: 4/4 checks aprobados (`Verificación de Secretos y Reglas Perimetrales`, `Linting PHP y Composer`, `Construcción Dockerfile` y `41/41 Pruebas E2E Playwright`).
+
+---
+
 ## [2026-11-27] — Compatibilidad Total con Linux / Docker: Normalización SQL a Minúsculas y Case-Sensitivity PHP (`ADR-027`)
 
 ### Corregido
