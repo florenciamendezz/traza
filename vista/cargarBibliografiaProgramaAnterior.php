@@ -9,7 +9,7 @@ ControlAcceso::requierePermiso(PermisosSistema::PERMISO_GESTIONAR_BIBLIOGRAFIA);
 $idPrograma = $_GET["id"];
 //echo "El ID del programa es: " . $idPrograma;
 //Se consulta a que asignatura pertenece el Programa
-$queryIDAsignatura = "SELECT idAsignatura FROM PROGRAMA WHERE id = {$idPrograma}";
+$queryIDAsignatura = "SELECT idAsignatura FROM programa WHERE id = {$idPrograma}";
 $datosIDAsignatura = BDConexionSistema::getInstancia()->query($queryIDAsignatura);
 $resultadoIDAsignatura = $datosIDAsignatura->fetch_assoc();
 $idAsignatura = $resultadoIDAsignatura['idAsignatura'];

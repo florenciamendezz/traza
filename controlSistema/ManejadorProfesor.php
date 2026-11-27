@@ -30,7 +30,7 @@ class ManejadorProfesor {
 
     //Metodo que crea la coleccion Profesores
     function setColeccion() {
-        $this->query = "SELECT * FROM PROFESOR";
+        $this->query = "SELECT * FROM profesor";
         $this->datos = BDConexionSistema::getInstancia()->query($this->query);
 
         for ($x = 0; $x < $this->datos->num_rows; $x++) {
@@ -58,7 +58,7 @@ class ManejadorProfesor {
         $db = BDConexionSistema::getInstancia();
 
         if ($this->chequearEmail($Profesor->getEmail())) {
-            $stmt = $db->prepare("INSERT INTO PROFESOR (dni, nombre, apellido, email, categoria, preferencias, idDepartamento) VALUES ('0', ?, ?, ?, ?, ?, ?)");
+            $stmt = $db->prepare("INSERT INTO profesor (dni, nombre, apellido, email, categoria, preferencias, idDepartamento) VALUES ('0', ?, ?, ?, ?, ?, ?)");
             if (!$stmt) {
                 return false;
             }
@@ -88,7 +88,7 @@ class ManejadorProfesor {
             $Profesor = new Profesor(null, $datos);
 
             if ($this->chequearEmail($Profesor->getEmail())) {
-                $stmtProf = $db->prepare("INSERT INTO PROFESOR (dni, nombre, apellido, email, categoria, preferencias, idDepartamento) VALUES ('0', ?, ?, ?, ?, ?, ?)");
+                $stmtProf = $db->prepare("INSERT INTO profesor (dni, nombre, apellido, email, categoria, preferencias, idDepartamento) VALUES ('0', ?, ?, ?, ?, ?, ?)");
                 if (!$stmtProf) {
                     $db->rollback();
                     throw new Exception("Error al preparar alta de profesor.");
@@ -155,7 +155,7 @@ class ManejadorProfesor {
     function baja($id_) {
         $db = BDConexionSistema::getInstancia();
         $idInt = intval($id_);
-        $stmt = $db->prepare("DELETE FROM PROFESOR WHERE id = ?");
+        $stmt = $db->prepare("DELETE FROM profesor WHERE id = ?");
         if (!$stmt) {
             return false;
         }
@@ -199,7 +199,7 @@ class ManejadorProfesor {
             }
             $stmtUsr->close();
 
-            $stmtProf = $db->prepare("DELETE FROM PROFESOR WHERE id = ?");
+            $stmtProf = $db->prepare("DELETE FROM profesor WHERE id = ?");
             if (!$stmtProf) {
                 $db->rollback();
                 throw new Exception("No se pudo preparar borrado de profesor.");
@@ -234,7 +234,7 @@ class ManejadorProfesor {
 
         if ($profesorAntes->getEmail() != $Profesor->getEmail()) {
             if ($this->chequearEmail($mail)) {
-                $stmt = $db->prepare("UPDATE PROFESOR SET dni = '0', nombre = ?, apellido = ?, email = ?, idDepartamento = ? WHERE id = ?");
+                $stmt = $db->prepare("UPDATE profesor SET dni = '0', nombre = ?, apellido = ?, email = ?, idDepartamento = ? WHERE id = ?");
                 if (!$stmt) {
                     return false;
                 }
@@ -246,7 +246,7 @@ class ManejadorProfesor {
                 throw new Exception("El email:  <b>" . $mail . "</b> ya corresponde a un profesor en la Base de Datos");
             }
         } else {
-            $stmt = $db->prepare("UPDATE PROFESOR SET dni = '0', nombre = ?, apellido = ?, idDepartamento = ? WHERE id = ?");
+            $stmt = $db->prepare("UPDATE profesor SET dni = '0', nombre = ?, apellido = ?, idDepartamento = ? WHERE id = ?");
             if (!$stmt) {
                 return false;
             }
@@ -277,7 +277,7 @@ class ManejadorProfesor {
                 $db->begin_transaction();
 
                 // actualizamos datos del profesor
-                $stmtProf = $db->prepare("UPDATE PROFESOR SET dni = '0', nombre = ?, apellido = ?, email = ?, idDepartamento = ? WHERE id = ?");
+                $stmtProf = $db->prepare("UPDATE profesor SET dni = '0', nombre = ?, apellido = ?, email = ?, idDepartamento = ? WHERE id = ?");
                 if (!$stmtProf) {
                     $db->rollback();
                     throw new Exception("No se pudo preparar modificación de profesor.");
@@ -312,7 +312,7 @@ class ManejadorProfesor {
                 throw new Exception("El email:  <b>" . $mail . "</b> ya corresponde a un profesor en la Base de Datos");
             }
         } else {
-            $stmt = $db->prepare("UPDATE PROFESOR SET dni = '0', nombre = ?, apellido = ?, idDepartamento = ? WHERE id = ?");
+            $stmt = $db->prepare("UPDATE profesor SET dni = '0', nombre = ?, apellido = ?, idDepartamento = ? WHERE id = ?");
             if (!$stmt) {
                 return false;
             }
@@ -325,7 +325,7 @@ class ManejadorProfesor {
 
     function chequearEmail($email_) {
         $db = BDConexionSistema::getInstancia();
-        $stmt = $db->prepare("SELECT 1 FROM PROFESOR WHERE email = ? LIMIT 1");
+        $stmt = $db->prepare("SELECT 1 FROM profesor WHERE email = ? LIMIT 1");
         if (!$stmt) {
             return false;
         }

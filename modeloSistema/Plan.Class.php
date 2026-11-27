@@ -45,7 +45,7 @@ class Plan {
     function recuperaObjeto($id) {
         $this->id = $id;
 
-        $this->query = "SELECT * FROM PLAN WHERE id = '{$this->id}'";
+        $this->query = "SELECT * FROM plan WHERE id = '{$this->id}'";
 
         $this->datos = BDConexionSistema::getInstancia()->query($this->query);
         
@@ -113,8 +113,8 @@ class Plan {
         $asignaturas = NULL;
         
         $this->query = "SELECT B.* "
-                . "FROM PLAN_ASIGNATURA A JOIN "
-                . "ASIGNATURA B "
+                . "FROM plan_asignatura A JOIN "
+                . "asignatura B "
                 . "ON idAsignatura = id "
                 . "WHERE idPlan = '{$this->id}'";
         
@@ -136,7 +136,7 @@ class Plan {
     function getAsignaturasArrayAsociativo(){
         $asignaturas = NULL;
         
-        $this->query = "SELECT B.* FROM PLAN_ASIGNATURA A JOIN ASIGNATURA B ON idAsignatura = id WHERE idPlan = '{$this->id}'";
+        $this->query = "SELECT B.* FROM plan_asignatura A JOIN asignatura B ON idAsignatura = id WHERE idPlan = '{$this->id}'";
         
         $this->datos = BDConexionSistema::getInstancia()->query($this->query);
        

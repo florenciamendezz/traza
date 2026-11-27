@@ -14,7 +14,7 @@ function getAsignaturas() {
     //$codCarrera = "016";
     //$anio = 2012;
     
-    //$consulta = "SELECT nombre, id FROM PLAN_ASIGNATURA JOIN ASIGNATURA 
+    //$consulta = "SELECT nombre, id FROM plan_asignatura JOIN asignatura 
     //WHERE PLAN_ASIGNATURA.codAsignatura = id AND codPlan LIKE '$codPlan'";
     
     $consulta = "SELECT asignatura.nombre, asignatura.id FROM carrera JOIN plan JOIN plan_asignatura JOIN asignatura".

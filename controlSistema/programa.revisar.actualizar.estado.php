@@ -57,37 +57,37 @@ if (isset($_POST["guardarComentarioAvanzado"])) {
     
     if ($accionEstado == 'aprobar') {
         if ($rol == PermisosSistema::ROL_ADMIN || $rol == PermisosSistema::ROL_VINCULACION_ACADEMICA || $rol == 'VA'){
-            $sqlUp = "UPDATE PROGRAMA SET aprobadoVa = 1 WHERE id = '{$idPrograma}'";
+            $sqlUp = "UPDATE programa SET aprobadoVa = 1 WHERE id = '{$idPrograma}'";
             BDConexionSistema::getInstancia()->query($sqlUp);
         } elseif ($rol == PermisosSistema::ROL_DIRECTOR_DEPARTAMENTO) {
-            $sqlUp = "UPDATE PROGRAMA SET aprobadoDepto = 1 WHERE id = '{$idPrograma}'";
+            $sqlUp = "UPDATE programa SET aprobadoDepto = 1 WHERE id = '{$idPrograma}'";
             BDConexionSistema::getInstancia()->query($sqlUp);
         } elseif ($rol == PermisosSistema::ROL_DIRECTOR_ESCUELA) {
-            $sqlUp = "UPDATE PROGRAMA SET aprobadoEscuela = 1 WHERE id = '{$idPrograma}'";
+            $sqlUp = "UPDATE programa SET aprobadoEscuela = 1 WHERE id = '{$idPrograma}'";
             BDConexionSistema::getInstancia()->query($sqlUp);
         }
     } elseif ($accionEstado == 'desaprobar') {
         if ($rol == PermisosSistema::ROL_ADMIN || $rol == PermisosSistema::ROL_VINCULACION_ACADEMICA || $rol == 'VA'){
-            $sqlUp = "UPDATE PROGRAMA SET aprobadoVa = 0, fueDesaprobado = 1, comentarioVa = '{$comentarioEscaped}' WHERE id = '{$idPrograma}'";
+            $sqlUp = "UPDATE programa SET aprobadoVa = 0, fueDesaprobado = 1, comentarioVa = '{$comentarioEscaped}' WHERE id = '{$idPrograma}'";
             BDConexionSistema::getInstancia()->query($sqlUp);
         } elseif ($rol == PermisosSistema::ROL_DIRECTOR_DEPARTAMENTO) {
-            $sqlUp = "UPDATE PROGRAMA SET aprobadoDepto = 0, fueDesaprobado = 1, comentarioDepto = '{$comentarioEscaped}' WHERE id = '{$idPrograma}'";
+            $sqlUp = "UPDATE programa SET aprobadoDepto = 0, fueDesaprobado = 1, comentarioDepto = '{$comentarioEscaped}' WHERE id = '{$idPrograma}'";
             BDConexionSistema::getInstancia()->query($sqlUp);
         } elseif ($rol == PermisosSistema::ROL_DIRECTOR_ESCUELA) {
-            $sqlUp = "UPDATE PROGRAMA SET aprobadoEscuela = 0, fueDesaprobado = 1, comentarioEscuela = '{$comentarioEscaped}' WHERE id = '{$idPrograma}'";
+            $sqlUp = "UPDATE programa SET aprobadoEscuela = 0, fueDesaprobado = 1, comentarioEscuela = '{$comentarioEscaped}' WHERE id = '{$idPrograma}'";
             BDConexionSistema::getInstancia()->query($sqlUp);
         }
         $habilitarReentrega = 1; // Obligatorio al desaprobar
     } else {
         // Solo registrar comentario (observacion)
         if ($rol == PermisosSistema::ROL_ADMIN || $rol == PermisosSistema::ROL_VINCULACION_ACADEMICA || $rol == 'VA'){
-            $sqlUp = "UPDATE PROGRAMA SET comentarioVa = '{$comentarioEscaped}' WHERE id = '{$idPrograma}'";
+            $sqlUp = "UPDATE programa SET comentarioVa = '{$comentarioEscaped}' WHERE id = '{$idPrograma}'";
             BDConexionSistema::getInstancia()->query($sqlUp);
         } elseif ($rol == PermisosSistema::ROL_DIRECTOR_DEPARTAMENTO) {
-            $sqlUp = "UPDATE PROGRAMA SET comentarioDepto = '{$comentarioEscaped}' WHERE id = '{$idPrograma}'";
+            $sqlUp = "UPDATE programa SET comentarioDepto = '{$comentarioEscaped}' WHERE id = '{$idPrograma}'";
             BDConexionSistema::getInstancia()->query($sqlUp);
         } elseif ($rol == PermisosSistema::ROL_DIRECTOR_ESCUELA) {
-            $sqlUp = "UPDATE PROGRAMA SET comentarioEscuela = '{$comentarioEscaped}' WHERE id = '{$idPrograma}'";
+            $sqlUp = "UPDATE programa SET comentarioEscuela = '{$comentarioEscaped}' WHERE id = '{$idPrograma}'";
             BDConexionSistema::getInstancia()->query($sqlUp);
         }
     }
@@ -160,7 +160,7 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST"){
         }else {
             $desa = "";
         }
-        $query = "UPDATE PROGRAMA "
+        $query = "UPDATE programa "
                         . "SET aprobadoVa = 1 "
                         . $desa 
                         . "WHERE id = '{$idPrograma}'";
@@ -171,7 +171,7 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST"){
         }else {
             $desa = "";
         }
-        $query = "UPDATE PROGRAMA "
+        $query = "UPDATE programa "
                         . "SET aprobadoDepto = 1 "
                         . $desa 
                         . "WHERE id = '{$idPrograma}'";
@@ -182,7 +182,7 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST"){
         }else {
             $desa = "";
         }
-        $query = "UPDATE PROGRAMA "
+        $query = "UPDATE programa "
                         . "SET aprobadoEscuela = 1 "
                         . $desa 
                         . "WHERE id = '{$idPrograma}'";
@@ -251,7 +251,7 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST"){
     if ($rol == PermisosSistema::ROL_ADMIN || $rol == PermisosSistema::ROL_VINCULACION_ACADEMICA){
         // comprobamos si depto todavia no califico el programa
         $desa = 1;
-        $query = "UPDATE PROGRAMA "
+        $query = "UPDATE programa "
                         . "SET aprobadoVa = 0, "
                         . "fueDesaprobado = {$desa}, "
                         . "comentarioVa = '{$comentario}' "
@@ -259,14 +259,14 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST"){
     } elseif ($rol == PermisosSistema::ROL_DIRECTOR_DEPARTAMENTO) {
         // comprobamos si depto todavia no califico el programa
         $desa = 1;
-        $query = "UPDATE PROGRAMA "
+        $query = "UPDATE programa "
                         . "SET aprobadoDepto = 0, "
                         . "fueDesaprobado = {$desa}, "
                         . "comentarioDepto = '{$comentario}' "
                         . "WHERE id = '{$idPrograma}'";
     } elseif ($rol == PermisosSistema::ROL_DIRECTOR_ESCUELA) {
         $desa = 1;
-        $query = "UPDATE PROGRAMA "
+        $query = "UPDATE programa "
                         . "SET aprobadoEscuela = 0, "
                         . "fueDesaprobado = {$desa}, "
                         . "comentarioEscuela = '{$comentario}' "

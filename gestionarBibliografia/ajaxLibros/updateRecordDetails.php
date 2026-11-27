@@ -24,7 +24,7 @@ if (isset($_POST)) {
 
 
     // Consulta a la BD para actualizar
-    $query = "UPDATE LIBRO SET "
+    $query = "UPDATE libro SET "
             . "referencia = '{$referencia}' , "
             . "apellido = '{$apellido}' , "
             . "nombre = '{$nombre}' , "

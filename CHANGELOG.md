@@ -4,6 +4,19 @@ Todos los cambios relevantes realizados en este proyecto (remediaciones de segur
 
 ---
 
+## [2026-11-27] — Compatibilidad Total con Linux / Docker: Normalización SQL a Minúsculas y Case-Sensitivity PHP (`ADR-027`)
+
+### Corregido
+- **37 archivos PHP (`modeloSistema/`, `controlSistema/`, `vista/`, `lib/consultaAjax/`, `gestionarBibliografia/`)**: Normalizadas 96 referencias de nombres de tablas SQL en MAYÚSCULAS (`ASIGNATURA`, `CARRERA`, `PLAN`, `DEPARTAMENTO`, `PROFESOR`, `PROGRAMA`, `PLAN_ASIGNATURA`, `LIBRO`, `REVISTA`, `RECURSO`, `OTRO_MATERIAL`) a minúsculas para compatibilidad estricta con MariaDB/MySQL en Linux (`lower_case_table_names = 0`).
+- **`vista/subir.programa.procesar.php`**: Corregida ruta case-sensitive `BDconexionSistema.Class.php` → `BDConexionSistema.Class.php`.
+- **`DECISIONES.md`**: Agregado `ADR-027`.
+
+### Verificación
+- **Linting PHP (`php scripts/lint.php`)**: 299/299 archivos PHP validados sin errores de sintaxis.
+- **Auditoría automatizada**: 0 nombres de tablas SQL en mayúsculas y 0 discrepancias de capitalización en `require/include`.
+
+---
+
 ## [2026-11-27] — Reparación de Pipeline CI/CD (`e2e-playwright-tests`), Consolidación SQL Compatible MariaDB y Publicación en GitHub (`ADR-026`)
 
 ### Modificado

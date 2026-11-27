@@ -26,7 +26,7 @@ if (!isset($aResult['error'])) {
         var_dump($_POST['arguments']);
 
         $query = "SELECT * "
-                . "FROM PROGRAMA "
+                . "FROM programa "
                 . "WHERE anio < 2019 AND idAsignatura LIKE '1668' "
                 . "ORDER BY anio DESC "
                 . "LIMIT 1";

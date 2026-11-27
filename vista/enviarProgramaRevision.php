@@ -21,7 +21,7 @@ if (empty($DatosFormulario) && !isset($_GET['idPrograma'])) {
         }
     }
     try {
-        $queryProgramaRevision = "UPDATE PROGRAMA SET enRevision = 1 WHERE id = {$idPrograma}";
+        $queryProgramaRevision = "UPDATE programa SET enRevision = 1 WHERE id = {$idPrograma}";
         $consulta = BDConexionSistema::getInstancia()->query($queryProgramaRevision);
     } catch (Exception $e) {
         $error = $e->getMessage();

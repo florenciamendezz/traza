@@ -14,7 +14,7 @@ if (isset($_POST['id']) && isset($_POST['id']) != "") {
     $id = $_POST['id'];
     //$id = 1;
     // Recupero datos de LIBRO
-    $query = "SELECT * FROM LIBRO WHERE id = $id";
+    $query = "SELECT * FROM libro WHERE id = $id";
 
     $datos = BDConexionSistema::getInstancia()->query($query);
 

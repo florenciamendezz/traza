@@ -36,7 +36,7 @@ class Departamento {
     function recuperaObjeto($id) {
         $this->id = $id;
 
-        $this->query = "SELECT * FROM DEPARTAMENTO WHERE id = '{$this->id}'";
+        $this->query = "SELECT * FROM departamento WHERE id = '{$this->id}'";
 
         $this->datos = BDConexionSistema::getInstancia()->query($this->query);
 

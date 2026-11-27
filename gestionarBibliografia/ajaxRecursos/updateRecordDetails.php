@@ -15,7 +15,7 @@ if(isset($_POST))
     $disponibilidad = $_POST['disponibilidad'];  
 
     // Consulta a la BD para actualizar
-    $query = "UPDATE RECURSO SET"
+    $query = "UPDATE recurso SET"
             . " titulo = '$titulo',"
             . " apellido = '$apellido',"
             . " nombre = '$nombre',"

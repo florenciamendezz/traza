@@ -33,7 +33,7 @@ class Revista {
         if (isset($id_)) {
             $this->id = $id_;
             
-            $this->query = "SELECT * FROM REVISTA WHERE id = {$this->id}";
+            $this->query = "SELECT * FROM revista WHERE id = {$this->id}";
            
             $this->datos = BDConexionSistema::getInstancia()->query($this->query);
            

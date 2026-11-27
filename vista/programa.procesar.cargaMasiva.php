@@ -9,7 +9,7 @@ include_once '../modeloSistema/BDConexionSistema.Class.php';
 define("TAMANIO_MAXIMO", 4194304); // expresada en bytes --> MB 4
 
 //obtenemos los codigos de todas las carreras y lo guardamos en un array
-$query = "SELECT * FROM CARRERA ORDER BY id ASC";
+$query = "SELECT * FROM carrera ORDER BY id ASC";
 $datos = BDConexionSistema::getInstancia()->query($query);
 
 while ($fila = $datos->fetch_assoc()){
@@ -17,7 +17,7 @@ while ($fila = $datos->fetch_assoc()){
 }
 
 //obtenemos los codigos de todas las asignaturas y lo guardamos en un array
-$query = "SELECT * FROM ASIGNATURA ORDER BY id ASC";
+$query = "SELECT * FROM asignatura ORDER BY id ASC";
 $datos = BDConexionSistema::getInstancia()->query($query);
 
 while ($fila = $datos->fetch_assoc()){

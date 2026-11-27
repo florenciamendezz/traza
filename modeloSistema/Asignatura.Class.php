@@ -51,7 +51,7 @@ class Asignatura {
         }
         $this->id = $id;
 
-        $this->query = "SELECT * FROM ASIGNATURA WHERE id = '{$this->id}'";
+        $this->query = "SELECT * FROM asignatura WHERE id = '{$this->id}'";
 
         $this->datos = BDConexionSistema::getInstancia()->query($this->query);
 

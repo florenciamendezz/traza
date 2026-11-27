@@ -22,7 +22,7 @@ if (isset($_POST['nuevo_apellido']) && isset($_POST['nuevo_nombre'])) {
     $nuevo_otro = $_POST['nuevo_otro'];
 
 
-    $query = "INSERT INTO REVISTA "
+    $query = "INSERT INTO revista "
             . "VALUES ("
             . " null,"
             . " '{$nuevo_apellido}' , "

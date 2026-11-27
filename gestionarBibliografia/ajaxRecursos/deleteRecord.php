@@ -8,7 +8,7 @@ if (isset($_POST['id']) && isset($_POST['id']) != "") {
  
     $id = $_POST['id'];
     var_dump($id);
-    $query = "DELETE FROM RECURSO WHERE id = {$id}";
+    $query = "DELETE FROM recurso WHERE id = {$id}";
     $consulta = BDConexionSistema::getInstancia()->query($query);
     
 }

@@ -31,7 +31,7 @@ class ManejadorPlan {
 
     //Metodo que crea la coleccion Planes
     function setColeccion() {
-        $this->query = "SELECT * FROM PLAN";
+        $this->query = "SELECT * FROM plan";
         $this->datos = BDConexionSistema::getInstancia()->query($this->query);
 
         for ($x = 0; $x < $this->datos->num_rows; $x++) {
@@ -66,7 +66,7 @@ class ManejadorPlan {
                 // validamos los anios del programa a agregar
                 if ($carrera->esValidoAniodelPlan($Plan->getAnio_inicio(), $Plan->getAnio_fin())){
                     // es valido podemos insertar el plan 
-                    $this->query = "INSERT INTO PLAN "
+                    $this->query = "INSERT INTO plan "
                         . "VALUES ('{$Plan->getId()}',{$Plan->getAnio_inicio()},'{$Plan->getIdCarrera()}',{$Plan->getAnio_fin()} )";
                 } else {
                     throw new Exception("Ya hay un Plan de Estudio que contiene los años <b>['{$Plan->getAnio_inicio()}' - '{$Plan->getAnio_fin()}']</b>."
@@ -90,7 +90,7 @@ class ManejadorPlan {
                     
                     if ($carrera->esValidoAniodelPlan($Plan->getAnio_inicio(), NULL)){
                         // es valido podemos insertar el plan 
-                        $this->query = "INSERT INTO PLAN "
+                        $this->query = "INSERT INTO plan "
                         . "VALUES ('{$Plan->getId()}',{$Plan->getAnio_inicio()},'{$Plan->getIdCarrera()}', null )";
                     } else {
                         $anioActual = date("Y");
@@ -122,7 +122,7 @@ class ManejadorPlan {
             //return "";
         }
         
-        $this->query = "DELETE FROM PLAN WHERE id = '{$id_}'";
+        $this->query = "DELETE FROM plan WHERE id = '{$id_}'";
         $consulta = BDConexionSistema::getInstancia()->query($this->query);
         if ($consulta) {
             return true;
@@ -152,7 +152,7 @@ class ManejadorPlan {
             // validamos los anios del programa a agregar
             if ($carrera->esValidoAniodelPlan($Plan->getAnio_inicio(), $Plan->getAnio_fin(), $planModificar->getAnio_inicio(), $planModificar->getAnio_fin())) {
                 // es valido podemos modificar el plan 
-                $this->query = "UPDATE PLAN "
+                $this->query = "UPDATE plan "
                     . "SET id = '{$Plan->getId()}' ,"
                     . " anio_inicio = {$Plan->getAnio_inicio()}, "
                     . "idCarrera = '{$Plan->getIdCarrera()}' ,"
@@ -180,7 +180,7 @@ class ManejadorPlan {
                     
                         if ($carrera->esValidoAniodelPlan($Plan->getAnio_inicio(), NULL, $planModificar->getAnio_inicio(), $planModificar->getAnio_fin())){
                             // es valido podemos modificar el plan 
-                            $this->query = "UPDATE PLAN "
+                            $this->query = "UPDATE plan "
                             . "SET id = '{$Plan->getId()}' ,"
                             . " anio_inicio = {$Plan->getAnio_inicio()}, "
                             . " anio_fin = NULL, "
@@ -201,7 +201,7 @@ class ManejadorPlan {
                     if ($carrera->esValidoAniodelPlan($Plan->getAnio_inicio(), NULL, $planModificar->getAnio_inicio(), $planModificar->getAnio_fin())){
                         // es valido podemos insertar el plan 
                         // no tiene plan vigente, se puede puede poner el anio_fin como null
-                        $this->query = "UPDATE PLAN "
+                        $this->query = "UPDATE plan "
                         . "SET id = '{$Plan->getId()}' ,"
                         . " anio_inicio = {$Plan->getAnio_inicio()}, "
                         . " anio_fin = NULL, "
@@ -232,8 +232,8 @@ class ManejadorPlan {
 
       function buscarCarrera($idPlan) {
       $this->query = "SELECT plan.idCarrera as idCarrera "
-      . "FROM CARRERA carrera "
-      . "INNER JOIN PLAN plan "
+      . "FROM carrera carrera "
+      . "INNER JOIN plan plan "
       . "ON carrera.id = plan.idCarrera "
       . "WHERE plan.id = '{$idPlan}'";
       $this->datos = BDConexionSistema::getInstancia()->query($this->query);
@@ -245,7 +245,7 @@ class ManejadorPlan {
      */
     
     function chequearExistencia($idPlan_) {
-        $this->query = "SELECT * FROM PLAN WHERE id = '{$idPlan_}'";
+        $this->query = "SELECT * FROM plan WHERE id = '{$idPlan_}'";
         $this->datos = BDConexionSistema::getInstancia()->query($this->query);
         if ($this->datos->num_rows == 1) {
             //El registro existe en la BD. No se puede insertar
@@ -275,7 +275,7 @@ class ManejadorPlan {
         // obtenemos los planes de la carrera mandada por parametro cuyo anio de
         // de fin no esta seteado, --> esto nos inidica que el plan esta vigente
         // si esta seteado es porque el plan ya no se encuentra vigente
-        $this->query = "SELECT * FROM PLAN WHERE idCarrera = '{$codCarrera}' AND "
+        $this->query = "SELECT * FROM plan WHERE idCarrera = '{$codCarrera}' AND "
         . "anio_fin IS NULL";
         $this->datos = BDConexionSistema::getInstancia()->query($this->query);
         // verificamos la cantidad de registros devueltos

@@ -25,7 +25,7 @@ if (isset($_POST['nuevo_apellido']) && isset($_POST['nuevo_nombre'])) {
     $nuevo_otro = $_POST['nuevo_otro'];
     $nuevo_tipoBibliografia = $_POST['nuevo_tipoBibliografia'];
 
-    $query = "INSERT INTO LIBRO "
+    $query = "INSERT INTO libro "
             . "VALUES ("
             . " null,"
             . "'{$nuevo_referencia}' , "

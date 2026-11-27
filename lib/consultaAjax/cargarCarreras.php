@@ -5,7 +5,7 @@ ControlAcceso::verificaLogin();
 include_once '../../modeloSistema/BDConexionSistema.Class.php';
 
 function getCarreras() {
-    $consulta = "SELECT * FROM CARRERA ORDER BY nombre ASC";
+    $consulta = "SELECT * FROM carrera ORDER BY nombre ASC";
     $result = BDConexionSistema::getInstancia()->query($consulta);
     //$listas = '<option value="0">Seleccione una Carrera</option>';
     $listas = '';

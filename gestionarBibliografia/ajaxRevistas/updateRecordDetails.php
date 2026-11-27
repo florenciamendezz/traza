@@ -23,7 +23,7 @@ if (isset($_POST)) {
 
 
     // Consulta a la BD para actualizar
-    $query = "UPDATE REVISTA SET"
+    $query = "UPDATE revista SET"
             . " apellido = '$apellido',"
             . " nombre = '$nombre',"
             . " tituloArticulo = '$tituloArticulo',"

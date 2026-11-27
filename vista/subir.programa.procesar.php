@@ -5,7 +5,7 @@
 include_once '../lib/ControlAcceso.Class.php';
 ControlAcceso::requierePermiso(PermisosSistema::PERMISO_SUBIR_PROGRAMA_FIRMADO);
 ControlAcceso::requiereCsrf();
-include_once '../modeloSistema/BDconexionSistema.Class.php';
+include_once '../modeloSistema/BDConexionSistema.Class.php';
 
 //Obtenemos los datos del archivo a traves del array global _FILES y del Formulario
 // $_FILES['programa']['tmp_name'] --> El nombre temporal del fichero en el cual se almacena el fichero subido en el servidor.

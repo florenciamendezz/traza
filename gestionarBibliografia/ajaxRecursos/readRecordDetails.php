@@ -13,7 +13,7 @@ if (isset($_POST['id']) && isset($_POST['id']) != "") {
     $id = $_POST['id'];
     //$id = 1;
 // Recupero datos de Recurso
-    $query = "SELECT * FROM RECURSO WHERE id = $id";
+    $query = "SELECT * FROM recurso WHERE id = $id";
 
     $datos = BDConexionSistema::getInstancia()->query($query);
 

@@ -369,6 +369,18 @@ Este documento registra las decisiones arquitectónicas, de seguridad y de calid
   3. Actualizar `.github/workflows/ci.yml` para instalar dependencias Composer, quitar el cache de `package-lock.json` ausente y ejecutar Apache 2.4 + PHP 8.2 real vía Docker en `http://localhost/traza/` (`--network host`) para validar todas las reglas `.htaccess` y las 41 pruebas Playwright.
 - **Consecuencias:** Los 4 jobs del pipeline CI/CD de GitHub Actions (`php-lint-and-composer`, `security-audit`, `docker-build` y `e2e-playwright-tests`) reproducen fielmente el entorno real de producción y permiten instalación limpia desde `scriptBD/`.
 
+---
+
+## ADR-027: Normalización de Identificadores de Tablas SQL a Minúsculas y Rutas `require/include` Case-Sensitive para Compatibilidad Linux / Docker
+- **Fecha:** 2026-11-27
+- **Estado:** Implementada
+- **Contexto:** Al ejecutarse la suite E2E sobre MariaDB 10.6 en Ubuntu (GitHub Actions Run #5, donde `lower_case_table_names = 0` por defecto), 12 de las 41 pruebas fallaron porque 37 archivos PHP heredados de 2018 ejecutaban consultas SQL con nombres de tablas en MAYÚSCULAS (`SELECT * FROM ASIGNATURA`, `CARRERA`, `PLAN`, `DEPARTAMENTO`, `PROFESOR`, `PROGRAMA`, `PLAN_ASIGNATURA`, `LIBRO`, `REVISTA`, `RECURSO`, `OTRO_MATERIAL`), mientras que las tablas físicas en `bdgef_traza` están definidas en minúsculas. Adicionalmente se detectó un `require` con discrepancia de capitalización (`BDconexionSistema.Class.php` en `vista/subir.programa.procesar.php`).
+- **Decisión:**
+  1. Normalizar las 96 referencias de nombres de tablas SQL en los 37 archivos PHP (`modeloSistema/`, `controlSistema/`, `vista/`, `lib/consultaAjax/`, `gestionarBibliografia/`) estrictamente a minúsculas para coincidir con el esquema real `bdgef_traza`.
+  2. Corregir la capitalización en `vista/subir.programa.procesar.php` a `BDConexionSistema.Class.php`.
+- **Consecuencias:** **TRAZA** es 100% compatible con servidores Linux LAMP, Docker y MariaDB/MySQL con `lower_case_table_names = 0` sin requerir excepciones de configuración en el motor de base de datos.
+
+
 
 
 

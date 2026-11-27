@@ -12,7 +12,7 @@ if (isset($_POST['id']) && isset($_POST['id']) != "") {
 
     // delete User
 
-    $query = "DELETE FROM REVISTA WHERE id = {$id}";
+    $query = "DELETE FROM revista WHERE id = {$id}";
     $consulta = BDConexionSistema::getInstancia()->query($query);
     
 }

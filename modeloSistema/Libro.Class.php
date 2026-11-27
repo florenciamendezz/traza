@@ -65,7 +65,7 @@ class Libro {
     function recuperaObjeto($id) {
         $this->id = $id;
 
-        $this->query = "SELECT * FROM LIBRO WHERE id = {$this->id}";
+        $this->query = "SELECT * FROM libro WHERE id = {$this->id}";
 
         $this->datos = BDConexionSistema::getInstancia()->query($this->query);
 

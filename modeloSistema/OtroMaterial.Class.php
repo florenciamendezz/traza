@@ -24,7 +24,7 @@ class OtroMaterial {
         if (isset($id_)) {
             $this->id = $id_;
             
-            $this->query = "SELECT * FROM OTRO_MATERIAL WHERE id = {$this->id}";
+            $this->query = "SELECT * FROM otro_material WHERE id = {$this->id}";
            
             $this->datos = BDConexionSistema::getInstancia()->query($this->query);
            

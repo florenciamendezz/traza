@@ -28,7 +28,7 @@ class Recurso {
         if (isset($id_)) {
             $this->id = $id_;
             
-            $this->query = "SELECT * FROM RECURSO WHERE id = {$this->id}";
+            $this->query = "SELECT * FROM recurso WHERE id = {$this->id}";
            
             $this->datos = BDConexionSistema::getInstancia()->query($this->query);
            

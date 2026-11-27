@@ -30,7 +30,7 @@ class ManejadorAsignatura {
     }
 
     function setColeccion() {
-        $this->query = "SELECT * FROM ASIGNATURA";
+        $this->query = "SELECT * FROM asignatura";
         $this->datos = BDConexionSistema::getInstancia()->query($this->query);
 
         for ($x = 0; $x < $this->datos->num_rows; $x++) {
@@ -59,7 +59,7 @@ class ManejadorAsignatura {
         $Asignatura->setId($this->completaConCeros($Asignatura->getId()));
         if ($this->validaEspaciosEnBlanco($Asignatura->getNombre())) {
             if ($this->chequearInexistencia($Asignatura->getId())) {
-                $this->query = "INSERT INTO ASIGNATURA (id, nombre, idDepartamento, idEscuela) "
+                $this->query = "INSERT INTO asignatura (id, nombre, idDepartamento, idEscuela) "
                         . "VALUES ('{$Asignatura->getId()}', '{$Asignatura->getNombre()}', '{$Asignatura->getIdDepartamento()}', '{$Asignatura->getIdEscuela()}')";
                 $consulta = BDConexionSistema::getInstancia()->query($this->query);
                 if ($consulta) {
@@ -95,7 +95,7 @@ class ManejadorAsignatura {
             . "tiene asignaturas correlativas.");
         }
         
-        $this->query = "DELETE FROM ASIGNATURA WHERE id = '{$id_}'";
+        $this->query = "DELETE FROM asignatura WHERE id = '{$id_}'";
         $consulta = BDConexionSistema::getInstancia()->query($this->query);
         if ($consulta) {
             return true;
@@ -111,14 +111,14 @@ class ManejadorAsignatura {
         $Asignatura->setId($this->completaConCeros($Asignatura->getId()));
         if ($this->validaEspaciosEnBlanco($Asignatura->getNombre())) {
             if ($Asignatura->getId() == $id_) {
-                $this->query = "UPDATE ASIGNATURA "
+                $this->query = "UPDATE asignatura "
                         . "SET nombre = '{$Asignatura->getNombre()}', "
                         . "idDepartamento = '{$Asignatura->getIdDepartamento()}' , "
                         . "idEscuela = '{$Asignatura->getIdEscuela()}' "
                         . "WHERE id = '{$id_}'";
             } else {
                 if ($this->chequearInexistencia($Asignatura->getId())) {
-                    $this->query = "UPDATE ASIGNATURA "
+                    $this->query = "UPDATE asignatura "
                             . "SET id = '{$Asignatura->getId()}', "
                             . "nombre = '{$Asignatura->getNombre()}', "
                             . "idDepartamento = '{$Asignatura->getIdDepartamento()}' , "
@@ -181,7 +181,7 @@ class ManejadorAsignatura {
     }
 
     function chequearInexistencia($idAsignatura_) {
-        $this->resultado = BDConexionSistema::getInstancia()->query("SELECT 1 FROM ASIGNATURA WHERE id = {$idAsignatura_} LIMIT 1");
+        $this->resultado = BDConexionSistema::getInstancia()->query("SELECT 1 FROM asignatura WHERE id = {$idAsignatura_} LIMIT 1");
         if ($this->resultado->num_rows == 1) {
             //El registro existe en la BD. No se puede insertar
             return false;

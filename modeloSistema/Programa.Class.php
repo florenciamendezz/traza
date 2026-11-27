@@ -101,7 +101,7 @@ class Programa {
     function recuperaObjeto($id) {
         $this->id = $id;
         
-        $this->query = "SELECT * FROM PROGRAMA WHERE id = {$this->id}";
+        $this->query = "SELECT * FROM programa WHERE id = {$this->id}";
         $this->datos = BDConexionSistema::getInstancia()->query($this->query);
         
         //validamos que devuelva un registro para setaear los atributos del objeto
@@ -393,7 +393,7 @@ class Programa {
 
     function getAsignatura() {
         //Consulta para obtener los datos de la asigantura correspondiente al programa
-        $this->query = "SELECT asignatura.id FROM ASIGNATURA JOIN PROGRAMA WHERE asignatura.id = programa.idAsignatura AND programa.id = '{$this->id}';";
+        $this->query = "SELECT asignatura.id FROM asignatura JOIN programa WHERE asignatura.id = programa.idAsignatura AND programa.id = '{$this->id}';";
         $this->datos = BDConexionSistema::getInstancia()->query($this->query);
         $Asignatura = new Asignatura(null, null);
 

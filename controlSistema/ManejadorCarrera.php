@@ -30,7 +30,7 @@ class ManejadorCarrera {
 
     //Metodo que crea la coleccion Carreras
     function setColeccion() {
-        $this->query = "SELECT * FROM CARRERA";
+        $this->query = "SELECT * FROM carrera";
         $this->datos = BDConexionSistema::getInstancia()->query($this->query);
 
         for ($x = 0; $x < $this->datos->num_rows; $x++) {
@@ -60,7 +60,7 @@ class ManejadorCarrera {
                 //Seteo el nuevo ID como el ID que viene del formulario, completado con 0 a la izquierda
                 $Carrera->setId($this->completaConCeros($Carrera->getId()));
                 $db = BDConexionSistema::getInstancia();
-                $stmt = $db->prepare("INSERT INTO CARRERA (id, nombre) VALUES (?, ?)");
+                $stmt = $db->prepare("INSERT INTO carrera (id, nombre) VALUES (?, ?)");
                 if (!$stmt) {
                     return false;
                 }
@@ -80,7 +80,7 @@ class ManejadorCarrera {
 
     function baja($id_) {
         $db = BDConexionSistema::getInstancia();
-        $stmt = $db->prepare("DELETE FROM CARRERA WHERE id = ?");
+        $stmt = $db->prepare("DELETE FROM carrera WHERE id = ?");
         if (!$stmt) {
             return false;
         }
@@ -102,7 +102,7 @@ class ManejadorCarrera {
             $idCar = $Carrera->getId();
 
             if ($idCar == $id_) {
-                $stmt = $db->prepare("UPDATE CARRERA SET nombre = ? WHERE id = ?");
+                $stmt = $db->prepare("UPDATE carrera SET nombre = ? WHERE id = ?");
                 if (!$stmt) {
                     return false;
                 }
@@ -112,7 +112,7 @@ class ManejadorCarrera {
                 return $consulta;
             } else {
                 if ($this->chequearExistencia($idCar)) {
-                    $stmt = $db->prepare("UPDATE CARRERA SET id = ?, nombre = ? WHERE id = ?");
+                    $stmt = $db->prepare("UPDATE carrera SET id = ?, nombre = ? WHERE id = ?");
                     if (!$stmt) {
                         return false;
                     }
@@ -149,7 +149,7 @@ class ManejadorCarrera {
     function chequearExistencia($idCarrera_) {
         $db = BDConexionSistema::getInstancia();
         $idCarStr = (string) $idCarrera_;
-        $stmt = $db->prepare("SELECT 1 FROM CARRERA WHERE id = ? LIMIT 1");
+        $stmt = $db->prepare("SELECT 1 FROM carrera WHERE id = ? LIMIT 1");
         if (!$stmt) {
             return false;
         }

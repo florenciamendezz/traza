@@ -30,7 +30,7 @@ class ManejadorPrograma {
     }
 
     function setColeccion() {
-        /*  $this->query = "SELECT * FROM PROGRAMA";
+        /*  $this->query = "SELECT * FROM programa";
           $this->datos = BDConexionSistema::getInstancia()->query($this->query);
 
           for ($x = 0; $x < $this->datos->num_rows; $x++) {
@@ -108,7 +108,7 @@ class ManejadorPrograma {
 
         //aniocarrera 1,2,3,4,5
         //regimen A,1,2, O
-        $this->query = "INSERT INTO PROGRAMA "
+        $this->query = "INSERT INTO programa "
                 . "VALUES (null,{$Programa->getAnio()}, '{$Programa->getAnioCarrera()}', "
                 . " '{$Programa->getHorasTeoria()}', '{$Programa->getHorasPractica()}', '{$Programa->getHorasOtros()}', "
                 . " '{$Programa->getRegimenCursada()}', '{$Programa->getObservacionesHoras()}', '{$Programa->getObservacionesCursada()}', "
@@ -148,7 +148,7 @@ class ManejadorPrograma {
         $aprobacionLibre = sanearStringHTML($datos['aprobacionLibre']);
         
         
-        $this->query = "UPDATE PROGRAMA "
+        $this->query = "UPDATE programa "
                 . "SET  "
                 . "anio = {$datos['anio']}, "
                 . "anioCarrera = '{$datos['anioCarrera']}', "
@@ -191,7 +191,7 @@ class ManejadorPrograma {
      */
     function getUltimoPrograma($anioActual, $idAsignatura) {
         $this->query = "SELECT id, anio "
-                . "FROM PROGRAMA "
+                . "FROM programa "
                 . "WHERE anio < {$anioActual} AND idAsignatura LIKE '{$idAsignatura}' "
                 . "ORDER BY anio DESC "
                 . "LIMIT 1";
@@ -203,7 +203,7 @@ class ManejadorPrograma {
 
     function modificarUbicacion($ubicacion, $id) {
 
-        $this->query = "UPDATE PROGRAMA "
+        $this->query = "UPDATE programa "
                 . "SET ubicacion = '{$ubicacion}'"
                 . "WHERE id = '{$id}'";
         $consulta = BDConexionSistema::getInstancia()->query($this->query);
@@ -217,7 +217,7 @@ class ManejadorPrograma {
     function getUltimoID1($anio, $idAsignatura, $fechaCarga) {
 
         $this->query = "SELECT id "
-                . "FROM PROGRAMA "
+                . "FROM programa "
                 . "WHERE idAsignatura = {$idAsignatura} "
                 . "AND anio = {$anio} "
                 . "AND fechaCarga = '{$fechaCarga}' "
@@ -237,7 +237,7 @@ class ManejadorPrograma {
 
     function getIDProgramaActual($anioActual, $idAsignatura) {
         $this->query = "SELECT id "
-                . "FROM PROGRAMA "
+                . "FROM programa "
                 . "WHERE anio = {$anioActual} AND idAsignatura LIKE '{$idAsignatura}' "
                 . "ORDER BY anio DESC "
                 . "LIMIT 1";

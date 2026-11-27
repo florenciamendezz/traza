@@ -29,7 +29,7 @@ class ManejadorLibro {
     }
 
     function setColeccion() {
-        $this->query = "SELECT * FROM LIBRO";
+        $this->query = "SELECT * FROM libro";
         $this->datos = BDConexionSistema::getInstancia()->query($this->query);
 
         for ($x = 0; $x < $this->datos->num_rows; $x++) {
@@ -55,7 +55,7 @@ class ManejadorLibro {
         //Creo objeto sin enviar ID y enviando todos los datos del formulario
         $Libro = new Libro(null, $datos);
 
-        $this->query = "INSERT INTO LIBRO "
+        $this->query = "INSERT INTO libro "
                 . "VALUES "
                 . "(null, "
                 . "'{$Libro->getReferencia()}', " //ref
@@ -83,7 +83,7 @@ class ManejadorLibro {
     }
 
     function baja($id_) {
-        $this->query = "DELETE FROM LIBRO WHERE id = {$id_}";
+        $this->query = "DELETE FROM libro WHERE id = {$id_}";
         $consulta = BDConexionSistema::getInstancia()->query($this->query);
         if ($consulta) {
             return true;
@@ -96,7 +96,7 @@ class ManejadorLibro {
     function modificacion($datos, $id_) {
 
         $Libro = new Libro(null, $datos);
-        $this->query = "UPDATE LIBRO "
+        $this->query = "UPDATE libro "
                 . "SET id = {$Libro->getId()}, "
                 . "referencia = '{$Libro->getReferencia()}', "
                 . "apellido = '{$Libro->getApellido()}', "

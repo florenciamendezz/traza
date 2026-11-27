@@ -16,7 +16,7 @@ if (isset($_POST['nuevo_apellido']) && isset($_POST['nuevo_nombre']) && isset($_
     $nuevo_titulo = $_POST['nuevo_titulo'];
     $nuevo_datos_adicionales = $_POST['nuevo_datos_adicionales'];
     $nuevo_disponibilidad = $_POST['nuevo_disponibilidad'];
-    $query = "INSERT INTO RECURSO "
+    $query = "INSERT INTO recurso "
             . "VALUES ("
             . " null,"
             . " '{$nuevo_apellido}' , "

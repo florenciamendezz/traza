@@ -52,7 +52,7 @@ class Profesor {
     
     function recuperaObjeto($id) {
         $this->id = $id;
-        $this->query = "SELECT * FROM PROFESOR WHERE id = '{$this->id}'";
+        $this->query = "SELECT * FROM profesor WHERE id = '{$this->id}'";
         
         $this->datos = BDConexionSistema::getInstancia()->query($this->query);
         $this->datos = $this->datos->fetch_assoc();

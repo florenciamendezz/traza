@@ -9,7 +9,7 @@ if (isset($_POST['id']) && isset($_POST['id']) != "") {
     $id = $_POST['id'];
 
     // Borrar Libro
-    $query = "DELETE FROM LIBRO WHERE id = {$id}";
+    $query = "DELETE FROM libro WHERE id = {$id}";
     $consulta = BDConexionSistema::getInstancia()->query($query);
     
 }

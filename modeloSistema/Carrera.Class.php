@@ -38,7 +38,7 @@ class Carrera {
     function recuperaObjeto($id) {
         $this->id = $id;
 
-        $this->query = "SELECT * FROM CARRERA WHERE id = '{$this->id}'";
+        $this->query = "SELECT * FROM carrera WHERE id = '{$this->id}'";
 
         $this->datos = BDConexionSistema::getInstancia()->query($this->query);
         

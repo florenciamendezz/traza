@@ -29,7 +29,7 @@ class ManejadorDepartamento {
 
     //Metodo que crea la coleccion Departamentos
     function setColeccion() {
-        $this->query = "SELECT * FROM DEPARTAMENTO";
+        $this->query = "SELECT * FROM departamento";
         $this->datos = BDConexionSistema::getInstancia()->query($this->query);
 
         for ($x = 0; $x < $this->datos->num_rows; $x++) {
