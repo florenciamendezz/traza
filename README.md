@@ -1,0 +1,146 @@
+# TRAZA — Sistema de Trazabilidad de Programas Analíticos (UNPA-UARG)
+
+> **Documento Maestro de Roles, Pantallas Activas y Flujos del Sistema**  
+> **Unidad Académica Río Gallegos — Universidad Nacional de la Patagonia Austral (`SIT UNPA-UARG`)**  
+> **Última actualización:** 2026-11-27
+
+---
+
+## 1. Descripción General del Sistema
+
+**TRAZA** (*Sistema de Trazabilidad de Programas Analíticos*, evolución integral del proyecto base histórico VASPA) es la plataforma institucional de la **UNPA-UARG** destinada a la carga, trazabilidad, revisión secuencial con firma digital/escaneada, aprobación, publicación comunitaria y monitoreo gerencial de los **Programas Analíticos de Asignaturas** de las carreras de la Unidad Académica.
+
+> **Regla de Mantenimiento Documental (`AGENTS.md`)**:  
+> Este archivo (`README.md`) constituye la **fuente única de verdad sobre los roles, pantallas activas y flujos funcionales del sistema**. Cualquier modificación en un flujo de negocio, rol, permiso o pantalla del sistema **debe actualizar obligatoriamente este documento**, además de [`CHANGELOG.md`](./CHANGELOG.md), [`DECISIONES.md`](./DECISIONES.md) y [`MEMORIA_TRABAJO.md`](./MEMORIA_TRABAJO.md).
+
+---
+
+## 2. Roles del Sistema y Matriz de Permisos y Jurisdicción
+
+El sistema cuenta actualmente con **5 roles autenticados** (definidos en `PermisosSistema` dentro de [`lib/ControlAcceso.Class.php`](./lib/ControlAcceso.Class.php)) más el **acceso público comunitario** (sin necesidad de iniciar sesión).
+
+| Rol | Alcance / Jurisdicción | Responsabilidades Principales |
+| :--- | :--- | :--- |
+| **Comunidad / Público (Sin Login)** | Público general | Consultar asignaturas por Departamento y Carrera en la portada (`app/index.php`) y descargar en PDF los programas analíticos oficialmente aprobados y vigentes. |
+| **1. Profesor** (`ROL_PROFESOR`) | Exclusivamente las asignaturas donde figura como docente asignado/responsable (`profesor_asignatura` / `asignatura_responsable`). | • Ver sus asignaturas pendientes y vigentes en `vista/inicio.php` y en el menú **«Mis Asignaturas»** (`vista/asignaturasDeProfesor.php`).<br>• Subir el archivo PDF del programa analítico (`programa.crear.php`).<br>• Modificar/reemplazar el PDF mientras esté en borrador o cuando haya sido devuelto (`programa.modificar.pdf.php`).<br>• Enviar el programa a revisión (`programa.enviar.revision.php`).<br>• Consultar el seguimiento y las observaciones de devolución o notas de aprobación (`programa.seguirPdf.php`). |
+| **2. Director de Escuela** (`ROL_DIRECTOR_ESCUELA`) | Asignaturas pertenecientes a su **Escuela** (`idEscuela`), excluyendo asignaturas institucionales (`es_institucional = 0`). | • **Etapa 2 del Circuito Estándar**: Revisar los programas enviados por los profesores de su Escuela (`vista/revisar.programas.php` y `vista/revisar.programa.pdf.php`).<br>• **Aprobar etapa**: Subir el PDF con su firma digital/escaneada (con opción de incluir un comentario/nota de aprobación) y enviarlo al siguiente paso (Vinculación Académica).<br>• **Desaprobar / Devolver**: Rechazar el programa con observaciones obligatorias para que vuelva al Profesor.<br>• Consultar el **Informe Gerencial** (`vista/informeGerencial.programas.php`). |
+| **3. Vinculación Académica** (`ROL_VINCULACION_ACADEMICA`) | **Rol único transversal** que representa y unifica a **Vinculación Académica y Secretaría Académica** sobre todas las Escuelas y Departamentos de la UARG (soporta múltiples correos separados por coma en `MAIL_VINCULACION_ACADEMICA`). | • **Etapa 3 del Circuito (Acreditación)**: Revisar programas aprobados por Director de Escuela (o enviados directamente en asignaturas institucionales/vacantes), subir PDF firmado por VA (con comentario opcional) y enviar a Departamento.<br>• **Etapa 5 del Circuito (Firma Final y Cierre)**: Confirmar la aprobación definitiva del programa (`aprobado_va_firma = 1`) con comentario final opcional, disparando el envío automático del PDF aprobado al Profesor, a **Educación a Distancia / Rectorado (`MAIL_EDUCACION_DISTANCIA`)** y a **Biblioteca (`MAIL_BIBLIOTECA`)**.<br>• **Carga en Vacancia / Institucionales**: Subir programas desde el **Panel de Vigencias** (`vista/panelVA.php`) en asignaturas sin docente responsable o institucionales.<br>• Acceder a **Vigencias** (`panelVA.php`), **Monitoreo del Circuito** (`monitoreo.circuito.php`), **Informe Gerencial** (`informeGerencial.programas.php`) y gestión académica (**Carreras, Materias, Planes y Profesores**). |
+| **4. Director de Departamento** (`ROL_DIRECTOR_DEPARTAMENTO`) | Exclusivamente las asignaturas de su **Departamento Académico**:<br>• `1`: Ciencias Exactas y Naturales (`MAIL_DEPTO_CNE`)<br>• `2`: Ciencias Sociales (`MAIL_DEPTO_CS`) | • **Etapa 4 del Circuito**: Revisar los programas acreditados por Vinculación Académica correspondientes a su Departamento.<br>• **Aprobar etapa**: Subir el PDF con su firma de Departamento (con comentario opcional) y enviarlo al paso final (VA Firma Final).<br>• **Desaprobar / Devolver**: Devolver el programa con observaciones obligatorias.<br>• Consultar el **Informe Gerencial** (`vista/informeGerencial.programas.php`). |
+| **5. Administrador** (`ROL_ADMIN`) | Acceso total al sistema (Superusuario). | • Administración de seguridad: **Usuarios** (`app/usuarios.php`), **Roles** (`app/roles.php`) y **Permisos** (`app/permisos.php`).<br>• Administración académica completa: **Carreras**, **Materias**, **Planes de Estudio** y **Profesores**.<br>• Acceso total a revisión de programas, **Vigencias**, **Monitoreo del Circuito** y **Dashboard / Informe Gerencial**. |
+
+---
+
+## 3. Catálogo de Pantallas Activas del Sistema (`app/` y `vista/`)
+
+A continuación se listan las pantallas vigentes del sistema actual (accesibles desde la barra de navegación [`gui/navbar.php`](./gui/navbar.php) y los flujos activos).
+
+### 3.1. Módulo de Acceso Público, Autenticación y Sesión (`app/`)
+| Pantalla / Archivo | Roles con Acceso | Función Principal |
+| :--- | :--- | :--- |
+| [`app/index.php`](./app/index.php) | Público / Todos | Portada institucional `SIT UNPA-UARG`, buscador comunitario de programas vigentes por Departamento y Carrera, acceso al Manual de Uso e inicio de sesión con cuenta institucional Google (`@uarg.unpa.edu.ar`). |
+| [`app/salir.php`](./app/salir.php) | Todos los autenticados | Cierre seguro de sesión, purga de variables `$_SESSION` y expiración de cookie `PHPSESSID`. |
+
+### 3.2. Módulo de Seguridad: Usuarios, Roles y Permisos (`app/`)
+| Pantalla / Archivo | Roles con Acceso | Función Principal |
+| :--- | :--- | :--- |
+| [`app/usuarios.php`](./app/usuarios.php) | Administrador | Menú **«Usuarios → Usuarios»**: Listado general y buscador de usuarios registrados en el sistema. |
+| [`app/usuario.crear.php`](./app/usuario.crear.php) / [`app/usuario.modificar.php`](./app/usuario.modificar.php) / [`app/usuario.ver.php`](./app/usuario.ver.php) / [`app/usuario.eliminar.php`](./app/usuario.eliminar.php) | Administrador | Alta, modificación (incluyendo rol y Escuela asociada), consulta y baja de usuarios. |
+| [`app/roles.php`](./app/roles.php) | Administrador | Menú **«Usuarios → Roles»**: Listado de los 5 roles del sistema. |
+| [`app/rol.crear.php`](./app/rol.crear.php) / [`app/rol.modificar.php`](./app/rol.modificar.php) / [`app/rol.ver.php`](./app/rol.ver.php) / [`app/rol.eliminar.php`](./app/rol.eliminar.php) | Administrador | ABM de roles y asignación de permisos a cada rol. |
+| [`app/permisos.php`](./app/permisos.php) | Administrador | Menú **«Usuarios → Permisos»**: Listado de permisos del sistema. |
+| [`app/permiso.crear.php`](./app/permiso.crear.php) / [`app/permiso.modificar.php`](./app/permiso.modificar.php) / [`app/permiso.ver.php`](./app/permiso.ver.php) / [`app/permiso.eliminar.php`](./app/permiso.eliminar.php) | Administrador | ABM de permisos individuales. |
+
+### 3.3. Módulo Principal y Circuito de Programas Analíticos (`vista/`)
+| Pantalla / Archivo | Roles con Acceso | Función Principal |
+| :--- | :--- | :--- |
+| [`vista/inicio.php`](./vista/inicio.php) | Todos los autenticados | **Panel Principal personalizado según el rol**:<br>• **Profesor**: Tarjetas de sus asignaturas con programas pendientes de carga, en borrador o devueltos con observaciones, más buscador de programas.<br>• **Director de Escuela / VA / Director de Depto / Admin**: Bandeja rápida con programas pendientes de su firma/revisión y buscador general. |
+| [`vista/asignaturasDeProfesor.php`](./vista/asignaturasDeProfesor.php) | Profesor | Menú **«Mis Asignaturas»**: Listado de todas las asignaturas del docente, estado actual del programa del año en curso y accesos directos para subir PDF, modificar borrador, enviar a revisión o descargar PDF. |
+| [`vista/programa.crear.php`](./vista/programa.crear.php) y [`vista/subir.programa.formulario.php`](./vista/subir.programa.formulario.php) | Profesor, VA, Admin | Formulario de carga del archivo PDF del programa analítico de una asignatura (valida formato `.pdf`, Magic Bytes reales `%PDF-` y tamaño máximo 10 MB). |
+| [`vista/programa.modificar.pdf.php`](./vista/programa.modificar.pdf.php) | Profesor, VA, Admin | Reemplazo del archivo PDF cuando el programa está en estado Borrador o fue Devuelto al Profesor para corrección. |
+| [`vista/programa.seguirPdf.php`](./vista/programa.seguirPdf.php) | Profesor, Revisores | Seguimiento visual del estado de avance del programa PDF e historial de devoluciones/observaciones. |
+| [`vista/revisar.programas.php`](./vista/revisar.programas.php) | Director de Escuela, VA, Director de Depto, Admin | Menú **«Programas → Revisar Programa»**: Bandeja general de revisión filtrada por Carrera/Plan y por la jurisdicción del revisor conectado. |
+| [`vista/revisar.programa.pdf.php`](./vista/revisar.programa.pdf.php) | Director de Escuela, VA, Director de Depto, Admin | **Pantalla de Evaluación y Firma del Programa PDF**:<br>• Muestra barra de progreso de las 5 etapas del circuito.<br>• Visor PDF embebido.<br>• Botones de acción según etapa: **`Subir PDF Firmado`** (con campo de **comentario u observación opcional**), **`Enviar al Siguiente Paso`**, **`Reemplazar PDF Firmado`**, **`Desaprobar y Devolver`** (con motivo obligatorio) y **`Confirmar Aprobación Final`** (con comentario final opcional).<br>• **Historial de Comentarios** con insignias diferenciadas: **`Nota de Aprobación`** (verde), **`Pendiente`** (rojo) y **`Resuelto`** (colapsable). |
+| [`vista/programa.descargarPDF.php`](./vista/programa.descargarPDF.php) | Público (si aprobado) / Autenticados | Descarga segura del documento PDF validando permisos RBAC y protección contra *Path Traversal*. |
+
+### 3.4. Módulo de Vigencias, Monitoreo y Dashboard Gerencial (`vista/`)
+| Pantalla / Archivo | Roles con Acceso | Función Principal |
+| :--- | :--- | :--- |
+| [`vista/panelVA.php`](./vista/panelVA.php) | VA, Admin | Menú **«Vigencias»**: Panel de control de vigencia de programas analíticos, filtros por estado/escuela y carga directa de programas en asignaturas vacantes o institucionales. |
+| [`vista/monitoreo.circuito.php`](./vista/monitoreo.circuito.php) | VA, Admin | Menú **«Programas → Monitoreo del Circuito»**: Tablero de seguimiento en tiempo real de programas en revisión, detección de demoras (+15 días) y bitácora de auditoría de correos enviados (`log_correos`). |
+| [`vista/informeGerencial.programas.php`](./vista/informeGerencial.programas.php) | Director de Escuela, VA, Director de Depto, Admin | Menú **«Programas → Informe Gerencial»**: **Dashboard Ejecutivo** con 3 pestañas:<br>1. **Programas por Carrera**: 8 tarjetas KPI anchas sin recorte de texto, gráfico de Dona, gráfico de Barras Comparativas y tabla detallada.<br>2. **Programas por Profesor Responsable**: KPIs, gráficos y tabla por docente.<br>3. **Historial de Presentaciones (Últimos 5 Años)**: Matriz histórica de cumplimiento.<br>• Incluye exportación avanzada a **Excel (`.xlsx` estilo *"Dashboard Academy"* con barra Azul Marino `#1B4965`, Verde Salvia `#9BC586` y Salmón `#F2A679`)** y **PDF Ejecutivo (`.pdf` con gráficos en Alta Definición `1200x780 px` ~350 DPI)**. |
+
+### 3.5. Módulo de Gestión Académica: Carreras, Materias, Planes y Profesores (`vista/`)
+| Pantalla / Archivo | Roles con Acceso | Función Principal |
+| :--- | :--- | :--- |
+| [`vista/carreras.php`](./vista/carreras.php) | VA, Admin | Menú **«Carreras»**: Listado general de carreras de la Unidad Académica y acceso a sus planes y asignaturas (`carrera.verPlanes.php`, `carrera.verAsignaturas.php`, y ABM `carrera.crear.php`, `carrera.modificar.php`, `carrera.eliminar.php`). |
+| [`vista/carreras.materias.php`](./vista/carreras.materias.php) | VA, Admin | Menú **«Materias»**: Gestión integral de asignaturas por carrera y plan: creación y edición rápida de materias en modal, asignación de Departamento, Escuela, **Profesor Responsable**, marca de asignatura institucional (`es_institucional`) y vigencia. |
+| [`vista/planes.php`](./vista/planes.php) | VA, Admin | Menú **«Planes»**: Listado y ABM de planes de estudio (`plan.crear.php`, `plan.modificar.php`, `plan.eliminar.php`), vinculación de asignaturas al plan (`plan.asignaturas.php`) y revisión de vigencia (`plan.revisiones.php`). |
+| [`vista/profesores.php`](./vista/profesores.php) | VA, Admin | Menú **«Profesores»**: Padrón de docentes de la Unidad Académica, ABM de profesores (`profesor.crear.php`, `profesor.modificar.php`, `profesor.eliminar.php`) y vinculación de asignaturas a cargo de cada profesor (`profesor.asignaturas.php`). |
+
+> **Nota sobre archivos heredados del VASPA viejo (en desuso / fuera del menú actual)**:  
+> En la carpeta `vista/` existen archivos remanentes de la versión antigua del sistema que **ya no forman parte del flujo actual ni están enlazados en la navegación**, tales como: `programa.formulario.cargaMasiva.php` / `programa.procesar.cargaMasiva.php` (carga masiva vieja), `asignatura.equipoCatedra.php` (reemplazado por la asignación de profesor en *Materias* y *Profesores*), `programa.modificar.php`, `revisar.programa.php`, `cargarBibliografia.php`, `cargarBibliografiaProgramaAnterior.php`, `programa.crear.datosUltimoPrograma.php` y `programa.generarPDF.php`.
+
+---
+
+## 4. Flujos Funcionales Detallados del Circuito de Programas Analíticos
+
+```mermaid
+flowchart TD
+    P["1. Profesor (o VA en Vacancia)<br/>Sube PDF Borrador y Envía a Revisión"] --> C{"¿Asignatura Estándar o<br/>Institucional / Vacante?"}
+    C -- "Estándar" --> E["2. Director de Escuela<br/>Evalúa PDF"]
+    C -- "Institucional o Vacante<br/>(Salta Escuela)" --> VA1["3. Vinculación Académica (Acreditación)<br/>Evalúa PDF"]
+    
+    E -- "Aprueba: Sube PDF Firmado<br/>(+ Comentario Opcional) y Envía" --> VA1
+    E -- "Desaprueba con Comentario" --> DEV["Devuelto al Profesor<br/>(fue_desaprobado = 1)"]
+    
+    VA1 -- "Aprueba: Sube PDF Firmado<br/>(+ Comentario Opcional) y Envía" --> D["4. Director de Departamento (CNE / CS)<br/>Evalúa PDF"]
+    VA1 -- "Desaprueba con Comentario" --> DEV
+    
+    D -- "Aprueba: Sube PDF Firmado<br/>(+ Comentario Opcional) y Envía" --> VA2["5. Vinculación Académica (Firma Final)<br/>Confirmar Aprobación Final (+ Comentario Opcional)"]
+    D -- "Desaprueba con Comentario" --> DEV
+    
+    VA2 -- "Confirma Aprobación Final" --> OK["PROGRAMA APROBADO Y PUBLICADO<br/>Notifica con PDF adjunto a:<br/>1. Profesor Responsable<br/>2. Educación a Distancia / Rectorado<br/>3. Biblioteca UARG"]
+    DEV -- "Profesor corrige PDF y reenvía<br/>(Comentarios previos pasan a 'Resuelto')" --> C
+```
+
+### Detalle de los 3 Caminos del Circuito:
+
+1. **Camino 1 — Circuito Estándar Completo (5 Etapas, Con o Sin Comentarios de Aprobación)**:
+   - **Etapa 1 (`Profesor`)**: Sube el PDF en borrador (`en_revision = 0`) y presiona **`Enviar a Revisión`** (`en_revision = 1`). Se envía email automático al Director de la Escuela correspondiente.
+   - **Etapa 2 (`Director de Escuela`)**: Abre `vista/revisar.programa.pdf.php`, hace clic en **`Subir PDF Firmado`**, selecciona el PDF con su firma y opcionalmente escribe una observación en **`Comentario u observación (opcional)`** (`aprobado_escuela = 1, en_revision = 0`). Luego hace clic en **`Enviar al Siguiente Paso`** (`en_revision = 1`), notificando a todos los correos configurados en `MAIL_VINCULACION_ACADEMICA`.
+   - **Etapa 3 (`Vinculación Académica` — Acreditación)**: Sube el PDF con la firma de acreditación de VA (con comentario opcional) (`aprobado_va = 1, en_revision = 0`) y presiona **`Enviar al Siguiente Paso`** (`en_revision = 1`), notificando al Director del Departamento correspondiente (`MAIL_DEPTO_CNE` o `MAIL_DEPTO_CS`).
+   - **Etapa 4 (`Director de Departamento`)**: Sube el PDF con la firma del Director de Departamento (con comentario opcional) (`aprobado_depto = 1, en_revision = 0`) y presiona **`Enviar al Siguiente Paso`** (`en_revision = 1`), notificando nuevamente a Vinculación Académica para el cierre.
+   - **Etapa 5 (`Vinculación Académica` — Firma Final)**: Hace clic en **`Confirmar Aprobación Final`**, agrega un comentario final opcional y confirma (`aprobado_va_firma = 1, en_revision = 0`). El sistema envía por correo el programa aprobado (con el archivo PDF final adjunto) al **Profesor Responsable**, a **Educación a Distancia / Rectorado (`rfarias@unpa.edu.ar`)** y a **Biblioteca (`biblioteca@uarg.unpa.edu.ar`)**.
+
+2. **Camino 2 — Rechazo / Devolución con Observaciones y Reentrega**:
+   - Si en las etapas 2, 3 o 4 el revisor presiona **`Desaprobar y Devolver`**, debe ingresar obligatoriamente el motivo del rechazo.
+   - El sistema marca `fue_desaprobado = 1`, `en_revision = 0`, reinicia las aprobaciones previas (`aprobado_escuela = NULL`, `aprobado_va = NULL`, `aprobado_depto = NULL`), registra el comentario en `programa_devoluciones` con `resuelto = 0` (insignia roja **`Pendiente`**) y notifica por correo al Profesor.
+   - Cuando el Profesor sube un nuevo PDF corregido y vuelve a enviarlo a revisión, todos los comentarios pendientes pasan automáticamente a `resuelto = 1` (se archivan bajo *«Ver revisiones anteriores»* con insignia **`Resuelto`**) y el circuito comienza limpio.
+
+3. **Camino 3 — Circuito de Asignatura Institucional o en Vacancia**:
+   - Si la asignatura es institucional (`es_institucional = 1`) o no posee docente responsable y es cargada por Vinculación Académica desde el Panel de Vigencias (`panelVA.php`), el método `determinarCircuito()` selecciona el circuito `institucional_o_vacancia`, omitiendo la Etapa 2 (Director de Escuela) e iniciando la revisión directamente en la Etapa 3 (VA Acreditación).
+
+---
+
+## 5. Suite de Pruebas Automatizadas E2E (Playwright)
+
+Las pruebas de extremo a extremo se encuentran en [`tests/e2e/specs/`](./tests/e2e/specs/) y cubren todos los módulos del sistema:
+
+| Archivo de Prueba (`tests/e2e/specs/`) | Casos de Prueba | Qué Verifica |
+| :--- | :--- | :--- |
+| [`01-autenticacion.spec.js`](./tests/e2e/specs/01-autenticacion.spec.js) | `CP-E2E-01` a `CP-E2E-07` | Login por cada uno de los 5 roles, rechazo de usuario no registrado, bloqueo de usuario dado de baja. |
+| [`02-sesion-logout.spec.js`](./tests/e2e/specs/02-sesion-logout.spec.js) | `CP-E2E-08` a `CP-E2E-10` | Persistencia de sesión, cierre de sesión (`salir.php`) e invalidación tras logout. |
+| [`03-control-acceso.spec.js`](./tests/e2e/specs/03-control-acceso.spec.js) | `CP-E2E-11` a `CP-E2E-16` | RBAC por rol, bloqueo de vistas administrativas a roles no autorizados, protección de scripts CLI/cron. |
+| [`04-navegacion.spec.js`](./tests/e2e/specs/04-navegacion.spec.js) | `CP-E2E-17` a `CP-E2E-20` | Barra de navegación institucional `SIT UNPA-UARG`, enlaces del menú por rol y pie de página. |
+| [`05-busqueda-publica.spec.js`](./tests/e2e/specs/05-busqueda-publica.spec.js) | `CP-E2E-21` a `CP-E2E-23` | Portada pública, filtro AJAX Departamento → Carrera → Asignaturas y descarga comunitaria de PDFs. |
+| [`06-operaciones-crud.spec.js`](./tests/e2e/specs/06-operaciones-crud.spec.js) | `CP-E2E-24` a `CP-E2E-26` | ABM de Usuarios, consulta de Carreras/Planes/Materias y gestión de Profesores. |
+| [`07-circuito-programas.spec.js`](./tests/e2e/specs/07-circuito-programas.spec.js) | `CP-E2E-27` a `CP-E2E-30` | Subida de PDF por Profesor, envío a revisión, aprobación con firma y comentario opcional, y devolución con observaciones. |
+| [`08-monitoreo-reportes.spec.js`](./tests/e2e/specs/08-monitoreo-reportes.spec.js) | `CP-E2E-31` a `CP-E2E-33` | Monitoreo del circuito, Panel de Vigencias (`panelVA.php`) e Informe Gerencial (KPIs, gráficos HD, exportación Excel y PDF). |
+| [`09-manejo-errores.spec.js`](./tests/e2e/specs/09-manejo-errores.spec.js) | `CP-E2E-34` a `CP-E2E-35` | Rechazo de archivos no-PDF (validación MIME real) y manejo limpio de parámetros inválidos sin exponer errores fatales. |
+| [`10-seguridad-endurecimiento.spec.js`](./tests/e2e/specs/10-seguridad-endurecimiento.spec.js) | `CP-E2E-36` a `CP-E2E-41` | Cabeceras HTTP de seguridad, cookies `HttpOnly/SameSite`, bloqueo HTTP 403 en `scriptBD/`, protección Anti-CSRF y soporte multi-email en VA. |
+
+### Cómo ejecutar todas las pruebas de Playwright:
+```powershell
+cd c:\xampp\htdocs\traza\tests\e2e
+npx playwright test
+```

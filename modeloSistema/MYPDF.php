@@ -181,7 +181,7 @@ class MYPDF extends TCPDF {
 
         // seteo la info del documento
         parent::SetCreator(PDF_CREATOR);
-        parent::SetAuthor('VASPA Team');
+        parent::SetAuthor('TRAZA Team');
         $nombrePrograma = 'Programa de '.$this->asignatura->getNombre().' - '.$this->asignatura->getId();
         parent::SetTitle($nombrePrograma);
     }

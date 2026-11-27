@@ -25,9 +25,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $anio = $programaPdf->getAnio();
             
             // Intentar notificar por mail si la clase existe
-            if (file_exists('../lib/notificacionesMail/notificacionCircuitoVaspa.php')) {
-                include_once '../lib/notificacionesMail/notificacionCircuitoVaspa.php';
-                if (class_exists('notificacionCircuitoVaspa')) {
+            if (file_exists('../lib/notificacionesMail/notificacionCircuitoTraza.php')) {
+                include_once '../lib/notificacionesMail/notificacionCircuitoTraza.php';
+                if (class_exists('notificacionCircuitoTraza')) {
                     
                     // 1. Obtener emails de los profesores responsables
                     $conexion = BDConexionSistema::getInstancia();
@@ -62,7 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     } elseif ($programaPdf->getAprobadoVa() === null) {
                         // Está en manos de VA (primer paso)
                         $rolRevisor = "Vinculación Académica";
-                        $emailRevisor = notificacionCircuitoVaspa::obtenerDestinatariosVA();
+                        $emailRevisor = notificacionCircuitoTraza::obtenerDestinatariosVA();
                     } elseif ($programaPdf->getAprobadoDepto() === null) {
                         // Está en manos de Departamento.
                         // Obtener el departamento de la asignatura para saber a qué email enviar
@@ -83,13 +83,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     } elseif ($programaPdf->getAprobadoVaFirma() === null) {
                         // Está en manos de VA (firma final)
                         $rolRevisor = "Vinculación Académica (Firma Final)";
-                        $emailRevisor = notificacionCircuitoVaspa::obtenerDestinatariosVA();
+                        $emailRevisor = notificacionCircuitoTraza::obtenerDestinatariosVA();
                     }
                     
                     // Llamamos a la función de notificación para cada uno de los responsables
                     if (!empty($emailsDocentes)) {
                         foreach ($emailsDocentes as $emailDocente) {
-                            notificacionCircuitoVaspa::notificarAvisoManual($idAsignatura, $anio, $emailDocente, $emailRevisor, $rolRevisor);
+                            notificacionCircuitoTraza::notificarAvisoManual($idAsignatura, $anio, $emailDocente, $emailRevisor, $rolRevisor);
                         }
                     }
                 }

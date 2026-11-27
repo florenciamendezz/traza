@@ -1,6 +1,6 @@
 <?php
 /**
- * VASPA - Script de Validación de Sintaxis PHP (Linting)
+ * TRAZA - Script de Validación de Sintaxis PHP (Linting)
  * Recorre recursivamente el código fuente del proyecto y ejecuta php -l sobre cada archivo .php
  */
 

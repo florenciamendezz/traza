@@ -2,7 +2,7 @@
 const { expect } = require('@playwright/test');
 
 /**
- * Cuentas y roles verificados en la base de datos local bdgef_vaspa.
+ * Cuentas y roles verificados en la base de datos local bdgef_traza.
  * No se almacenan contraseñas en texto plano.
  */
 const USUARIOS_PRUEBA = {

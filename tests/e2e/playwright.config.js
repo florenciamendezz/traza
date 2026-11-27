@@ -19,7 +19,7 @@ module.exports = defineConfig({
   ],
   outputDir: 'test-results',
   use: {
-    baseURL: 'http://localhost/vaspa/',
+    baseURL: process.env.PLAYWRIGHT_BASE_URL || 'http://localhost/traza/',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',

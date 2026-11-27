@@ -1,7 +1,7 @@
-# Guía de Endurecimiento de Entorno (Hardening) — VASPA
+# Guía de Endurecimiento de Entorno (Hardening) — TRAZA
 ## Mitigación de Vulnerabilidades de Infraestructura y Servicios (SEC-012)
 
-Esta guía documenta los lineamientos, procedimientos técnicos y configuraciones requeridas para proteger el entorno de ejecución del sistema VASPA (Apache, PHP, MariaDB/MySQL) tanto en desarrollo local controlado como en servidores de prueba e implementación institucional.
+Esta guía documenta los lineamientos, procedimientos técnicos y configuraciones requeridas para proteger el entorno de ejecución del sistema TRAZA (Apache, PHP, MariaDB/MySQL) tanto en desarrollo local controlado como en servidores de prueba e implementación institucional.
 
 ---
 
@@ -25,11 +25,11 @@ Esto impide que cualquier host remoto establezca conexiones directas al puerto 3
 ### 1.2 Principio de Menor Privilegio para Usuarios de Base de Datos
 - **Eliminar cuentas anónimas** y usuarios con contraseñas vacías.
 - **No utilizar la cuenta `root`** para la conexión diaria de la aplicación.
-- Crear un usuario específico para la aplicación VASPA con permisos estrictamente limitados a las bases de datos requeridas (`bdgef_vaspa` y `bdusuarios`):
+- Crear un usuario específico para la aplicación TRAZA con permisos estrictamente limitados a las bases de datos requeridas (`bdgef_traza` y `bdusuarios`):
   ```sql
-  CREATE USER 'vaspa_app'@'127.0.0.1' IDENTIFIED BY 'STRONG_SECRET_PASSWORD_HERE';
-  GRANT SELECT, INSERT, UPDATE, DELETE ON bdgef_vaspa.* TO 'vaspa_app'@'127.0.0.1';
-  GRANT SELECT, INSERT, UPDATE, DELETE ON bdusuarios.* TO 'vaspa_app'@'127.0.0.1';
+  CREATE USER 'traza_app'@'127.0.0.1' IDENTIFIED BY 'STRONG_SECRET_PASSWORD_HERE';
+  GRANT SELECT, INSERT, UPDATE, DELETE ON bdgef_traza.* TO 'traza_app'@'127.0.0.1';
+  GRANT SELECT, INSERT, UPDATE, DELETE ON bdusuarios.* TO 'traza_app'@'127.0.0.1';
   FLUSH PRIVILEGES;
   ```
 

@@ -1,3 +1,5 @@
+> **Nota de actualización de marca (2026-11-27 — ADR-025, Identidad actual: TRAZA):** Este informe conserva su redacción histórica original de auditoría (octubre 2026) realizada bajo la denominación anterior *VASPA*. Actualmente el sistema evolucionado se denomina oficialmente **TRAZA — Sistema de Trazabilidad de Programas Analíticos** (rutas /traza, esquema dgef_traza).
+
 # Informe Integral de Auditoría de Seguridad y Verificación QA Funcional (VASPA)
 
 **Fecha de Emisión:** 2026-10-29  

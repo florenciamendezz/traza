@@ -22,7 +22,7 @@ class BDConexionSistema extends mysqli {
         $this->host = Env::get('DB_HOST', '127.0.0.1');
         $this->usuario = Env::get('DB_USER', 'root');
         $this->contrasenia = Env::get('DB_PASS', '');
-        $this->schema = Env::get('DB_NAME', 'bdgef_vaspa');
+        $this->schema = Env::get('DB_NAME', 'bdgef_traza');
         $this->puerto = (int) Env::get('DB_PORT', 3306);
 
         parent::__construct($this->host, $this->usuario, $this->contrasenia, $this->schema, $this->puerto);

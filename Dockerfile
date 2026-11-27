@@ -1,6 +1,6 @@
 # ==============================================================================
-# VASPA - Dockerfile Multi-Etapa para PHP 8.2 Apache
-# Validador y Administrador de Programas Analíticos (UARG-UNPA)
+# TRAZA - Dockerfile Multi-Etapa para PHP 8.2 Apache
+# Sistema de Trazabilidad de Programas Analíticos (UARG-UNPA)
 # ==============================================================================
 
 # ------------------------------------------------------------------------------
@@ -34,7 +34,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         opcache \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
-# Habilitación de módulos Apache esenciales para VASPA
+# Habilitación de módulos Apache esenciales para TRAZA
 RUN a2enmod rewrite headers ssl
 
 # Configuración de endurecimiento para Apache y PHP (Seguridad en Profundidad)
@@ -59,7 +59,7 @@ RUN { \
         echo 'session.use_only_cookies = 1'; \
         echo 'session.cookie_samesite = "Lax"'; \
         echo 'date.timezone = "America/Argentina/Rio_Gallegos"'; \
-    } > /usr/local/etc/php/conf.d/vaspa-security.ini
+    } > /usr/local/etc/php/conf.d/traza-security.ini
 
 # Configuración del VirtualHost para soporte completo de .htaccess
 RUN { \
@@ -71,8 +71,8 @@ RUN { \
         echo '        AllowOverride All'; \
         echo '        Require all granted'; \
         echo '    </Directory>'; \
-        echo '    ErrorLog ${APACHE_LOG_DIR}/vaspa_error.log'; \
-        echo '    CustomLog ${APACHE_LOG_DIR}/vaspa_access.log combined'; \
+        echo '    ErrorLog ${APACHE_LOG_DIR}/traza_error.log'; \
+        echo '    CustomLog ${APACHE_LOG_DIR}/traza_access.log combined'; \
         echo '</VirtualHost>'; \
     } > /etc/apache2/sites-available/000-default.conf
 

@@ -27,7 +27,7 @@ function sendemail($mail_username, $mail_userpassword, $mail_addAddress, $mail_s
 	$mail->SMTPSecure = 'tls';                  // Habilitar encriptacion, `ssl` es aceptada
 	$mail->Port = 587;                          // Puerto TCP  para conectarse 
 	//$mail->setFrom($mail_setFromEmail, $mail_setFromName);//Introduzca la dirección de la que debe aparecer el correo electrónico. Puede utilizar cualquier dirección que el servidor SMTP acepte como válida. El segundo parámetro opcional para esta función es el nombre que se mostrará como el remitente en lugar de la dirección de correo electrónico en sí.
-        $mail->FromName = "Sistema VASPA";
+        $mail->FromName = "Sistema TRAZA";
 	//$mail->addReplyTo($mail_setFromEmail, $mail_setFromName);//Introduzca la dirección de la que debe responder. El segundo parámetro opcional para esta función es el nombre que se mostrará para responder
 	$mail->addAddress($mail_addAddress);   // Agregar quien recibe el e-mail enviado
 	$message = file_get_contents($template);

@@ -99,7 +99,7 @@ include_once __DIR__ . '/../lib/ControlAcceso.Class.php';
         <nav class="navbar navbar-expand-lg navbar-dark navbar-premium">
             <div class="container align-items-center justify-content-between">
                 <a class="navbar-brand" href="#">
-                    <img src="../lib/img/VASPA_isotipo.png" width="40" height="30" class="d-inline-block align-top" alt="">
+                    <img src="../lib/img/TRAZA_isotipo.png" width="40" height="30" class="d-inline-block align-top" alt="TRAZA">
                     <span class="brand-text-wrap">
                         <span><?php echo Constantes::NOMBRE_SISTEMA; ?> UARG</span>
                         <span class="brand-sub">SIT UNPA-UARG</span>
@@ -129,9 +129,7 @@ include_once __DIR__ . '/../lib/ControlAcceso.Class.php';
                                 session_destroy();
                             }
                     ?>
-                    <p style="font-size: 1.02rem;">Estimado usuario: Bienvenido al <b>Sistema</b> para la <b>V</b>isualizaci&oacute;n,
-                        <b>A</b>dministraci&oacute;n y <b>S</b>eguimiento de <b>P</b>rogramas de 
-                        <b>A</b>signaturas <b>(VASPA)</b>,
+                    <p style="font-size: 1.02rem;">Estimado usuario: Bienvenido a <b>TRAZA</b>, el <b>Sistema de Trazabilidad de Programas Anal&iacute;ticos</b>,
                         una aplicaci&oacute;n desarrollada en la UARG - UNPA.</p>  
                     <hr>
 
@@ -262,7 +260,7 @@ include_once __DIR__ . '/../lib/ControlAcceso.Class.php';
         
         <footer class="footer footer-premium">
             <?php echo Constantes::NOMBRE_SISTEMA; ?> 
-            <img src="../lib/img/VASPA_isotipo.png" width="25" height="20" alt="">
+            <img src="../lib/img/TRAZA_isotipo.png" width="25" height="20" alt="TRAZA">
             &copy; Servicio de Inform&aacute;tica y Telecomunicaciones (SIT) - UNPA-UARG
         </footer>
         

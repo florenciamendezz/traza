@@ -12,16 +12,16 @@ function sendemailPDF($mail_username, $mail_userpassword, $mail_addAddress, $mai
 	$mail->Password = $mail_userpassword; 		
 	$mail->SMTPSecure = 'tls';                  
 	$mail->Port = 587;                          
-    $mail->FromName = "Sistema VASPA";
+    $mail->FromName = "Sistema TRAZA";
 	$mail->addAddress($mail_addAddress);   
 	
     $message = file_get_contents($template);
     $message = str_replace('{{codAsignatura}}', $codAsignatura, $message);
     $message = str_replace('{{nombreAsignatura}}', $nombreAsignatura, $message);
     $message = str_replace('{{nombreProfesor}}', $nombreProfesor, $message);
-    // Link to the file. Assuming the server is accessible via localhost/vaspa/CodigoFuente/archivos/programas/
+    // Link to the file. Assuming the server is accessible via localhost/traza/archivos/programas/
     // Ideally this domain should be configurable.
-    $link = "http://localhost/vaspa/CodigoFuente/archivos/programas/" . $rutaArchivo;
+    $link = "http://localhost/traza/archivos/programas/" . $rutaArchivo;
     $message = str_replace('{{link}}', $link, $message);
     $message = utf8_decode($message);
 	

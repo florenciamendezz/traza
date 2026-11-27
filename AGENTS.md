@@ -1,6 +1,6 @@
-# Reglas de Trabajo y Trazabilidad del Proyecto (VASPA)
+# Reglas de Trabajo y Trazabilidad del Proyecto (TRAZA)
 
-Estas reglas son obligatorias para todos los agentes y subagentes que trabajen en el repositorio `c:\xampp\htdocs\vaspa`.
+Estas reglas son obligatorias para todos los agentes y subagentes que trabajen en el repositorio de **TRAZA** (*Sistema de Trazabilidad de Programas Analíticos*, ex VASPA).
 
 ## 1. Idioma Obligatorio
 - **Todas las respuestas, mensajes, comentarios de código y archivos `.md` deben redactarse íntegramente en español.**
@@ -30,6 +30,10 @@ Estas reglas son obligatorias para todos los agentes y subagentes que trabajen e
   - Checklist detallado de los 16 hallazgos de seguridad (`SEC-001` a `SEC-016`).
   - Próximos pasos inmediatos y notas técnicas relevantes del entorno.
 
-## 5. Seguridad y No Regresión
+## 5. Documentación Viva de Flujos, Roles y Pantallas (`README.md`)
+- El archivo [`README.md`](./README.md) contiene el **catálogo oficial de roles, permisos, pantallas (`app/` y `vista/`) y flujos funcionales del circuito de programas analíticos**.
+- **Cada vez que se modifique, agregue o elimine algún flujo funcional, etapa del circuito, rol, permiso o pantalla del sistema**, es obligatorio actualizar inmediatamente [`README.md`](./README.md) (además de [`CHANGELOG.md`](./CHANGELOG.md), [`DECISIONES.md`](./DECISIONES.md) y [`MEMORIA_TRABAJO.md`](./MEMORIA_TRABAJO.md)) y sincronizar las pruebas E2E en `tests/e2e/specs/`.
+
+## 6. Seguridad y No Regresión
 - **Cero secretos en texto plano**: Nunca escribir contraseñas reales, tokens o claves en archivos versionados ni en los archivos `.md` de seguimiento (enmascarar siempre).
 - **Verificación continua**: Tras completar un bloque de cambios de código, verificar que la aplicación y la suite en `tests/e2e/` sigan funcionando correctamente sin regresiones.

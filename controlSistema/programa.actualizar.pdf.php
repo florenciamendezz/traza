@@ -96,6 +96,42 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['idPrograma']) && isset
         $res = $programa->revisorSubePdfFirmado($rolNombre, $nombreArchivo);
         
         if ($res) {
+            $comentarioAprobacion = trim($_POST['comentarioAprobacion'] ?? '');
+            if ($comentarioAprobacion !== '') {
+                require_once __DIR__ . '/../modeloSistema/BDConexionSistema.Class.php';
+                $db = BDConexionSistema::getInstancia();
+                $idUsuario = intval($Usuario->id ?? 0);
+                $idLegacyVal = $programa->getProgramaLegacyId();
+                $comentarioEscaped = $db->real_escape_string($comentarioAprobacion);
+                $rolEscaped = $db->real_escape_string($rolNombre);
+
+                $sqlDev = "INSERT INTO programa_devoluciones (id_programa, id_programa_pdf, id_usuario, rol_revisor, fecha, comentario, leido, resuelto)
+                           VALUES (" . ($idLegacyVal ? intval($idLegacyVal) : "NULL") . ", {$idPrograma}, {$idUsuario}, '{$rolEscaped}', NOW(), '{$comentarioEscaped}', 0, 0)";
+                $db->query($sqlDev);
+
+                if ($idLegacyVal) {
+                    $idLegInt = intval($idLegacyVal);
+                    if ($rolNombre === 'Director de Escuela' || $rolNombre === 'Secretario de Escuela') {
+                        $db->query("UPDATE programa SET comentarioEscuela = '{$comentarioEscaped}' WHERE id = {$idLegInt}");
+                    } elseif ($rolNombre === 'Director de Departamento') {
+                        $db->query("UPDATE programa SET comentarioDepto = '{$comentarioEscaped}' WHERE id = {$idLegInt}");
+                    } else {
+                        $db->query("UPDATE programa SET comentarioVa = '{$comentarioEscaped}' WHERE id = {$idLegInt}");
+                    }
+                }
+
+                $mailLib = __DIR__ . '/../lib/notificacionesMail/notificacionCircuitoTraza.php';
+                if (file_exists($mailLib)) {
+                    include_once $mailLib;
+                    require_once __DIR__ . '/../modeloSistema/Profesor.Class.php';
+                    if (class_exists('notificacionCircuitoTraza')) {
+                        $profesor = new Profesor($asignatura->getIdProfesor());
+                        $emailDocente = $profesor->getEmail();
+                        notificacionCircuitoTraza::notificarComentarioDocente($idAsignatura, $anio, $emailDocente, $rolNombre, 'aprobar', $comentarioAprobacion, false);
+                    }
+                }
+            }
+
             $redirectUrl = '../vista/inicio.php';
             echo "<script>alert('Programa firmado cargado correctamente como borrador de revisión. Presioná \"Enviar al siguiente\" para avanzar en el circuito.'); window.location.href = '{$redirectUrl}';</script>";
         } else {

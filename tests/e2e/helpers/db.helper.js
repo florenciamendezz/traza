@@ -2,11 +2,11 @@
 const { execSync } = require('child_process');
 const path = require('path');
 
-const PHP_BIN = 'c:\\xampp\\php\\php.exe';
+const PHP_BIN = process.env.PHP_BIN || (process.platform === 'win32' ? 'c:\\xampp\\php\\php.exe' : 'php');
 
 /**
  * Asegura la existencia de las asignaturas base 0174 y 1108 requeridas para los circuitos de prueba,
- * basándose fielmente en scriptBD/backup_bdgef_vaspa_manual.sql.
+ * basándose fielmente en scriptBD/02_ESTRUCTURA - bdgef_traza.sql y scriptBD/03_DATOS - bdgef_traza.sql.
  */
 function asegurarAsignaturasBase() {
   try {

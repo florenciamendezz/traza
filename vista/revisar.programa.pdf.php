@@ -287,65 +287,6 @@ if ($circuito == 'estandar') {
                         </div>
                         
                         <div class="card-footer bg-white pt-4">
-                            
-                            <?php if ($esEscuela || $esVA) { ?>
-                                <div class="card border border-primary shadow-sm mb-4">
-                                    <div class="card-header bg-primary text-white font-weight-bold">
-                                        <span class="oi oi-comment-square mr-2"></span> Panel de Evaluación y Comentarios (Exclusivo Escuela / Vinculación)
-                                    </div>
-                                    <div class="card-body">
-                                        <form action="../controlSistema/programa.revisar.actualizar.estado.pdf.php" method="POST">
-                                            <?= ControlAcceso::campoCsrf(); ?>
-                                            <input type="hidden" name="idPrograma" value="<?= $programaPDF->getId();?>">
-                                            <input type="hidden" name="comentarioFlexible" value="1">
-                                            
-                                            <div class="form-group">
-                                                <label for="comentario_eval" class="font-weight-bold">Escribí tu comentario u observación:</label>
-                                                <textarea class="form-control" id="comentario_eval" rows="4" name="comentario" placeholder="Escribí aquí las observaciones o comentarios sobre el programa..." required></textarea>
-                                            </div>
-                                            
-                                            <div class="row align-items-center mb-3">
-                                                <div class="col-md-6">
-                                                    <label class="font-weight-bold d-block">Acción sobre el estado:</label>
-                                                    <div class="form-check form-check-inline">
-                                                        <input class="form-check-input" type="radio" name="accionEstado" id="accionObservacion" value="observacion" checked>
-                                                        <label class="form-check-label font-weight-bold text-muted" for="accionObservacion">Solo dejar comentario (Mantener estado)</label>
-                                                    </div>
-                                                    <br>
-                                                    <div class="form-check form-check-inline mt-2">
-                                                        <input class="form-check-input" type="radio" name="accionEstado" id="accionAprobar" value="aprobar">
-                                                        <label class="form-check-label font-weight-bold text-success" for="accionAprobar">Aprobar programa</label>
-                                                    </div>
-                                                    <br>
-                                                    <div class="form-check form-check-inline mt-2">
-                                                        <input class="form-check-input" type="radio" name="accionEstado" id="accionDesaprobar" value="desaprobar">
-                                                        <label class="form-check-label font-weight-bold text-danger" for="accionDesaprobar">Desaprobar / Devolver al Profesor</label>
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-6 border-left">
-                                                    <label class="font-weight-bold d-block">Permisos de edición para el Profesor:</label>
-                                                    <div class="custom-control custom-checkbox mt-2">
-                                                        <input type="checkbox" class="custom-control-input" id="habilitarReentrega" name="habilitarReentrega" value="1">
-                                                        <label class="custom-control-label font-weight-bold text-info" for="habilitarReentrega">
-                                                            Habilitar que el profesor pueda volver a cargar el programa (Reentrega)
-                                                        </label>
-                                                    </div>
-                                                    <p class="text-muted small mt-1">
-                                                        * Si seleccionas "Desaprobar", la reentrega se habilitará automáticamente de forma obligatoria.
-                                                    </p>
-                                                </div>
-                                            </div>
-                                            
-                                            <div class="text-right">
-                                                <button type="submit" class="btn btn-primary" name="guardarComentarioAvanzado">
-                                                    <span class="oi oi-share-boxed mr-1"></span> Guardar Revisión y Notificar por Mail
-                                                </button>
-                                            </div>
-                                        </form>
-                                    </div>
-                                </div>
-                            <?php } ?>
-
                             <div class="card border shadow-sm">
                                 <div class="card-header bg-light">
                                     <h4 class="card-title mb-0 font-weight-bold text-dark"><span class="oi oi-comment-square mr-2"></span> Historial de Comentarios</h4>
@@ -366,8 +307,11 @@ if ($circuito == 'estandar') {
                                         if ($comentariosEncontrados) echo '<hr class="my-0">';
                                         $comentariosEncontrados = true;
                                         $fechaFormat = date('d/m/Y H:i', strtotime($dev['fecha']));
+                                        $badgeComentario = ($programaPDF->getFueDesaprobado() == 1)
+                                            ? '<span class="badge badge-danger float-right"><span class="oi oi-warning"></span> Pendiente</span>'
+                                            : '<span class="badge badge-success float-right"><span class="oi oi-comment-square"></span> Nota de Aprobación</span>';
                                         echo '<div class="card-body">
-                                                <span class="badge badge-danger float-right"><span class="oi oi-warning"></span> Pendiente</span>
+                                                ' . $badgeComentario . '
                                                 <h5 class="card-title font-weight-bold text-primary">' . htmlspecialchars($dev['rol_revisor']) . ' <small class="text-muted">(' . $fechaFormat . ')</small></h5>
                                                 <p class="card-text text-dark">' . nl2br(htmlspecialchars($dev['comentario'])) . '</p>
                                               </div>';
@@ -459,6 +403,11 @@ if ($circuito == 'estandar') {
                                 <input type="file" class="form-control-file" id="archivoPdf" name="archivoPdf" accept=".pdf" required>
                                 <small class="form-text text-muted">Subí el PDF que cuenta con tu firma digital o escaneada.</small>
                             </div>
+                            <div class="form-group mb-0">
+                                <label for="comentarioAprobacion" class="font-weight-bold">Comentario u observación (opcional):</label>
+                                <textarea class="form-control" id="comentarioAprobacion" name="comentarioAprobacion" rows="3" placeholder="Podés dejar un comentario u observación opcional al aprobar esta etapa..."></textarea>
+                                <small class="form-text text-muted">Si escribís un comentario, quedará registrado en el historial y se notificará al docente.</small>
+                            </div>
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
@@ -521,6 +470,10 @@ if ($circuito == 'estandar') {
                             <p class="text-muted small">
                                 Se enviará automáticamente el programa aprobado por correo electrónico al profesor responsable, a <b>Educación a Distancia / Rectorado</b> (<code><?= e($mailEdDistMostrar); ?></code>) y a <b>Biblioteca</b> (<code><?= e($mailBiblioMostrar); ?></code>).
                             </p>
+                            <div class="form-group mt-3 mb-0">
+                                <label for="comentarioAprobacionFinal" class="font-weight-bold">Comentario u observación final (opcional):</label>
+                                <textarea class="form-control" id="comentarioAprobacionFinal" name="comentarioAprobacion" rows="3" placeholder="Podés dejar un comentario u observación opcional junto con la aprobación final..."></textarea>
+                            </div>
                         </div>
                         <div class="modal-footer">
                             <input type="hidden" name="idPrograma" value="<?= $programaPDF->getId();?>">

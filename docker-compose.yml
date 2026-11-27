@@ -4,33 +4,33 @@ services:
   # ----------------------------------------------------------------------------
   db:
     image: mariadb:10.6
-    container_name: vaspa-db
+    container_name: traza-db
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: ${DB_PASS:-vaspa_db_password}
-      MYSQL_DATABASE: ${DB_NAME:-bdgef_vaspa}
+      MYSQL_ROOT_PASSWORD: ${DB_PASS:-traza_db_password}
+      MYSQL_DATABASE: ${DB_NAME:-bdgef_traza}
     ports:
       - "${DB_FORWARD_PORT:-3307}:3306"
     volumes:
-      - vaspa_db_data:/var/lib/mysql
+      - traza_db_data:/var/lib/mysql
       - ./scriptBD:/docker-entrypoint-initdb.d:ro
     networks:
-      - vaspa-net
+      - traza-net
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_PASS:-vaspa_db_password}"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_PASS:-traza_db_password}"]
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 15s
 
   # ----------------------------------------------------------------------------
-  # Servicio de Aplicación Web VASPA (PHP 8.2 + Apache)
+  # Servicio de Aplicación Web TRAZA (PHP 8.2 + Apache)
   # ----------------------------------------------------------------------------
   app:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: vaspa-app
+    container_name: traza-app
     restart: unless-stopped
     ports:
       - "${APP_PORT:-8080}:80"
@@ -41,8 +41,8 @@ services:
       DB_HOST: db
       DB_PORT: 3306
       DB_USER: root
-      DB_PASS: ${DB_PASS:-vaspa_db_password}
-      DB_NAME: ${DB_NAME:-bdgef_vaspa}
+      DB_PASS: ${DB_PASS:-traza_db_password}
+      DB_NAME: ${DB_NAME:-bdgef_traza}
       DB_CHARSET: ${DB_CHARSET:-utf8}
       MAIL_DRIVER: ${MAIL_DRIVER:-smtp}
       MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
@@ -61,22 +61,22 @@ services:
       MAIL_PROFESOR_PASS: ${MAIL_PROFESOR_PASS:-}
       MAIL_ESCUELA_USER: ${MAIL_ESCUELA_USER:-escuela@uarg.unpa.edu.ar}
     volumes:
-      - vaspa_uploads:/var/www/html/archivos
-      - vaspa_programas:/var/www/html/programas
+      - traza_uploads:/var/www/html/archivos
+      - traza_programas:/var/www/html/programas
     depends_on:
       db:
         condition: service_healthy
     networks:
-      - vaspa-net
+      - traza-net
 
 networks:
-  vaspa-net:
+  traza-net:
     driver: bridge
 
 volumes:
-  vaspa_db_data:
+  traza_db_data:
     driver: local
-  vaspa_uploads:
+  traza_uploads:
     driver: local
-  vaspa_programas:
+  traza_programas:
     driver: local

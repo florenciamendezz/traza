@@ -88,7 +88,7 @@ if (isset($_POST['codCarrera']) && isset($_POST['anio'])){
                 if ($tienePdf) {
                     $cantConPdf++;
                     
-                    // Determinar estado actual según la máquina de estados de VASPA
+                    // Determinar estado actual según la máquina de estados de TRAZA
                     if ($fila['fue_desaprobado'] == 1) {
                         $estadoVisual = "Devuelto al Profesor";
                         $cantDevueltos++;
@@ -203,70 +203,104 @@ if (isset($_POST['codCarrera']) && isset($_POST['anio'])){
             }
         }
         
-        // Calcular porcentaje de avance (programas aprobados sobre total asignaturas)
+        // Calcular porcentajes del dashboard ejecutivo
         $porcentajeAvance = $totalAsignaturas > 0 ? round(($cantAprobados / $totalAsignaturas) * 100) : 0;
+        $porcentajeCarga = $totalAsignaturas > 0 ? round(($cantConPdf / $totalAsignaturas) * 100) : 0;
+        $porcentajeSinPdf = $totalAsignaturas > 0 ? round(($cantSinPdf / $totalAsignaturas) * 100) : 0;
         
         // ----------------- MAQUETACIÓN HTML DEL DASHBOARD -----------------
         
         $print .= '<div class="dashboard-container">';
         
-        // 1. Tarjetas KPI
+        // 1. Tarjetas KPI Ejecutivas (Grilla 4x2 amplia con títulos completos visibles)
         $print .= '
             <div class="kpi-grid">
                 <!-- Total Asignaturas -->
                 <div class="kpi-card kpi-total">
-                    <div class="kpi-icon-wrapper"><i data-lucide="book-open"></i></div>
-                    <div class="kpi-details">
+                    <div class="kpi-top">
+                        <span class="kpi-title">Total de Asignaturas</span>
+                        <div class="kpi-icon-wrapper"><i data-lucide="layers"></i></div>
+                    </div>
+                    <div class="kpi-bottom">
                         <span class="kpi-value">' . $totalAsignaturas . '</span>
-                        <span class="kpi-title">Asignaturas</span>
+                        <span class="kpi-sub">100% del padr&oacute;n</span>
                     </div>
                 </div>
-                <!-- Con PDF Cargado -->
-                <div class="kpi-card kpi-cargados">
-                    <div class="kpi-icon-wrapper"><i data-lucide="file-text"></i></div>
-                    <div class="kpi-details">
-                        <span class="kpi-value">' . $cantConPdf . '</span>
-                        <span class="kpi-title">Con PDF</span>
-                    </div>
-                </div>
-                <!-- Sin PDF -->
-                <div class="kpi-card kpi-sin-pdf">
-                    <div class="kpi-icon-wrapper"><i data-lucide="file-warning"></i></div>
-                    <div class="kpi-details">
-                        <span class="kpi-value">' . $cantSinPdf . '</span>
-                        <span class="kpi-title">Sin PDF</span>
-                    </div>
-                </div>
-                <!-- Aprobados -->
+                <!-- Aprobados (Verde) -->
                 <div class="kpi-card kpi-aprobados">
-                    <div class="kpi-icon-wrapper"><i data-lucide="check-circle"></i></div>
-                    <div class="kpi-details">
+                    <div class="kpi-top">
+                        <span class="kpi-title">Programas Aprobados</span>
+                        <div class="kpi-icon-wrapper"><i data-lucide="trending-up"></i></div>
+                    </div>
+                    <div class="kpi-bottom">
                         <span class="kpi-value">' . $cantAprobados . '</span>
-                        <span class="kpi-title">Aprobados</span>
+                        <span class="kpi-sub">' . $porcentajeAvance . '% aprobaci&oacute;n vigente</span>
                     </div>
                 </div>
-                <!-- En Revisión -->
+                <!-- Sin PDF / Faltantes (Rosa/Rojo) -->
+                <div class="kpi-card kpi-sin-pdf">
+                    <div class="kpi-top">
+                        <span class="kpi-title">Sin PDF (Faltantes)</span>
+                        <div class="kpi-icon-wrapper"><i data-lucide="trending-down"></i></div>
+                    </div>
+                    <div class="kpi-bottom">
+                        <span class="kpi-value">' . $cantSinPdf . '</span>
+                        <span class="kpi-sub">' . $porcentajeSinPdf . '% pendiente de carga</span>
+                    </div>
+                </div>
+                <!-- Con PDF Cargado (Cian/Azul) -->
+                <div class="kpi-card kpi-cargados">
+                    <div class="kpi-top">
+                        <span class="kpi-title">Con PDF Cargado</span>
+                        <div class="kpi-icon-wrapper"><i data-lucide="file-check-2"></i></div>
+                    </div>
+                    <div class="kpi-bottom">
+                        <span class="kpi-value">' . $cantConPdf . '</span>
+                        <span class="kpi-sub">' . $porcentajeCarga . '% con archivo PDF</span>
+                    </div>
+                </div>
+                <!-- En Revisión (Azul) -->
                 <div class="kpi-card kpi-revision">
-                    <div class="kpi-icon-wrapper"><i data-lucide="refresh-cw"></i></div>
-                    <div class="kpi-details">
+                    <div class="kpi-top">
+                        <span class="kpi-title">En Revisi&oacute;n Activa</span>
+                        <div class="kpi-icon-wrapper"><i data-lucide="refresh-cw"></i></div>
+                    </div>
+                    <div class="kpi-bottom">
                         <span class="kpi-value">' . $cantEnRevision . '</span>
-                        <span class="kpi-title">En Revisión</span>
+                        <span class="kpi-sub">En circuito de evaluaci&oacute;n</span>
                     </div>
                 </div>
-                <!-- Devueltos -->
+                <!-- Devueltos (Amarillo/Ámbar) -->
                 <div class="kpi-card kpi-devueltos">
-                    <div class="kpi-icon-wrapper"><i data-lucide="corner-up-left"></i></div>
-                    <div class="kpi-details">
+                    <div class="kpi-top">
+                        <span class="kpi-title">Devueltos al Docente</span>
+                        <div class="kpi-icon-wrapper"><i data-lucide="corner-up-left"></i></div>
+                    </div>
+                    <div class="kpi-bottom">
                         <span class="kpi-value">' . $cantDevueltos . '</span>
-                        <span class="kpi-title">Devueltos</span>
+                        <span class="kpi-sub">Con observaciones</span>
                     </div>
                 </div>
-                <!-- Retrasados -->
+                <!-- Retrasados (Rojo Alerta) -->
                 <div class="kpi-card kpi-retrasados">
-                    <div class="kpi-icon-wrapper"><i data-lucide="alert-circle"></i></div>
-                    <div class="kpi-details">
+                    <div class="kpi-top">
+                        <span class="kpi-title">En Atraso (+15 D&iacute;as)</span>
+                        <div class="kpi-icon-wrapper"><i data-lucide="clock"></i></div>
+                    </div>
+                    <div class="kpi-bottom">
                         <span class="kpi-value">' . $cantRetrasados . '</span>
-                        <span class="kpi-title">Retrasados</span>
+                        <span class="kpi-sub">Demora mayor a 15 d&iacute;as</span>
+                    </div>
+                </div>
+                <!-- Cobertura Global (Institucional UNPA) -->
+                <div class="kpi-card kpi-cobertura">
+                    <div class="kpi-top">
+                        <span class="kpi-title">Avance de Aprobaci&oacute;n</span>
+                        <div class="kpi-icon-wrapper"><i data-lucide="award"></i></div>
+                    </div>
+                    <div class="kpi-bottom">
+                        <span class="kpi-value">' . $porcentajeAvance . '%</span>
+                        <span class="kpi-sub">' . $cantAprobados . ' de ' . $totalAsignaturas . ' vigentes</span>
                     </div>
                 </div>
             </div>
@@ -445,9 +479,13 @@ if (typeof google !== 'undefined' && google.charts) {
 }
 
 function drawDashboardCharts() {
+    window.trazaChartDonaURI = null;
+    window.trazaChartBarrasURI = null;
+
     // 1. Gráfico de Dona: Distribución de Estados
     var dataDona = google.visualization.arrayToDataTable([
         ['Estado', 'Cantidad'],
+        ['Sin PDF / Faltante', <?php echo $cantSinPdf; ?>],
         ['Borrador', <?php echo $cantBorrador; ?>],
         ['En revisión', <?php echo $cantEnRevision; ?>],
         ['Devuelto al Profesor', <?php echo $cantDevueltos; ?>],
@@ -455,17 +493,17 @@ function drawDashboardCharts() {
     ]);
     
     var optionsDona = {
-        pieHole: 0.45,
-        chartArea: { left: '5%', top: '10%', width: '90%', height: '80%' },
-        colors: ['#cbd5e1', '#3b82f6', '#f59e0b', '#10b981'], // Slate, Blue, Amber, Emerald
+        pieHole: 0.48,
+        chartArea: { left: '5%', top: '8%', width: '90%', height: '84%' },
+        colors: ['#fb7185', '#94a3b8', '#0284c7', '#f59e0b', '#10b981'],
         legend: { 
             position: 'right', 
-            textStyle: { fontName: 'Outfit', fontSize: 11, color: '#4b5563' } 
+            textStyle: { fontName: 'Roboto', fontSize: 12, color: '#334155', bold: true } 
         },
-        pieSliceText: 'value',
-        pieSliceTextStyle: { fontName: 'Outfit', fontSize: 12, fontWeight: 'bold' },
-        tooltip: { textStyle: { fontName: 'Outfit', fontSize: 12 } },
-        backgroundColor: 'transparent'
+        pieSliceText: 'percentage',
+        pieSliceTextStyle: { fontName: 'Roboto', fontSize: 12, bold: true, color: '#ffffff' },
+        tooltip: { textStyle: { fontName: 'Roboto', fontSize: 12 } },
+        backgroundColor: '#ffffff'
     };
     
     var chartDona = new google.visualization.PieChart(document.getElementById('chartDonaEstados'));
@@ -473,34 +511,101 @@ function drawDashboardCharts() {
         chartDona.draw(dataDona, optionsDona);
     }
     
-    // 2. Gráfico de Barras: Etapas del Circuito
+    // 2. Gráfico de Barras: Etapas del Circuito y Comparativa
     var dataBarras = google.visualization.arrayToDataTable([
-        ['Etapa', 'Programas', { role: 'style' }],
-        ['Escuela', <?php echo $etapaEscuela; ?>, '#3b82f6'],
-        ['VA Acred.', <?php echo $etapaVaAcred; ?>, '#06b6d4'],
-        ['Depto.', <?php echo $etapaDepto; ?>, '#6366f1'],
-        ['VA Firma', <?php echo $etapaVaFirma; ?>, '#fd7e14']
+        ['Etapa', 'Programas', { role: 'style' }, { role: 'annotation' }],
+        ['Aprobados', <?php echo $cantAprobados; ?>, '#10b981', '<?php echo $cantAprobados; ?>'],
+        ['Escuela', <?php echo $etapaEscuela; ?>, '#0284c7', '<?php echo $etapaEscuela; ?>'],
+        ['VA Acred.', <?php echo $etapaVaAcred; ?>, '#06b6d4', '<?php echo $etapaVaAcred; ?>'],
+        ['Depto.', <?php echo $etapaDepto; ?>, '#6366f1', '<?php echo $etapaDepto; ?>'],
+        ['VA Firma', <?php echo $etapaVaFirma; ?>, '#f59e0b', '<?php echo $etapaVaFirma; ?>'],
+        ['Sin PDF', <?php echo $cantSinPdf; ?>, '#fb7185', '<?php echo $cantSinPdf; ?>']
     ]);
     
     var optionsBarras = {
-        chartArea: { left: '10%', top: '10%', width: '80%', height: '70%' },
+        chartArea: { left: '10%', top: '12%', width: '85%', height: '72%' },
         legend: { position: 'none' },
+        annotations: {
+            alwaysOutside: false,
+            textStyle: { fontName: 'Roboto', fontSize: 11, bold: true, color: '#1e293b' }
+        },
         hAxis: {
-            textStyle: { fontName: 'Outfit', fontSize: 10, color: '#64748b' }
+            textStyle: { fontName: 'Roboto', fontSize: 11, color: '#334155', bold: true }
         },
         vAxis: {
             minValue: 0,
             format: '#',
-            textStyle: { fontName: 'Outfit', fontSize: 10, color: '#64748b' },
-            gridlines: { color: '#f1f5f9' }
+            textStyle: { fontName: 'Roboto', fontSize: 11, color: '#64748b' },
+            gridlines: { color: '#e2e8f0' }
         },
-        backgroundColor: 'transparent'
+        backgroundColor: '#ffffff'
     };
     
     var chartBarras = new google.visualization.ColumnChart(document.getElementById('chartBarrasEtapas'));
     if (document.getElementById('chartBarrasEtapas')) {
         chartBarras.draw(dataBarras, optionsBarras);
     }
+
+    // 3. Renderizado Off-Screen en Alta Definición (1200x780 px ~ 350 DPI) exclusivo para exportación PDF nítida
+    try {
+        var hdHost = document.getElementById('trazaHdChartsHost');
+        if (!hdHost) {
+            hdHost = document.createElement('div');
+            hdHost.id = 'trazaHdChartsHost';
+            hdHost.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:1200px;height:780px;overflow:hidden;pointer-events:none;z-index:-1;';
+            document.body.appendChild(hdHost);
+        }
+        hdHost.innerHTML = '<div id="hdDonaCarrera" style="width:1200px;height:780px;"></div><div id="hdBarrasCarrera" style="width:1200px;height:780px;"></div>';
+
+        var optionsDonaHD = {
+            width: 1200,
+            height: 780,
+            pieHole: 0.48,
+            chartArea: { left: '4%', top: '8%', width: '92%', height: '84%' },
+            colors: ['#fb7185', '#94a3b8', '#0284c7', '#f59e0b', '#10b981'],
+            legend: {
+                position: 'right',
+                alignment: 'center',
+                textStyle: { fontName: 'Roboto', fontSize: 28, color: '#1e293b', bold: true }
+            },
+            pieSliceText: 'percentage',
+            pieSliceTextStyle: { fontName: 'Roboto', fontSize: 30, bold: true, color: '#ffffff' },
+            backgroundColor: '#ffffff'
+        };
+
+        var chartDonaHD = new google.visualization.PieChart(document.getElementById('hdDonaCarrera'));
+        google.visualization.events.addListener(chartDonaHD, 'ready', function () {
+            try { window.trazaChartDonaURI = chartDonaHD.getImageURI(); } catch(e) {}
+        });
+        chartDonaHD.draw(dataDona, optionsDonaHD);
+
+        var optionsBarrasHD = {
+            width: 1200,
+            height: 780,
+            chartArea: { left: '10%', top: '12%', width: '86%', height: '72%' },
+            legend: { position: 'none' },
+            annotations: {
+                alwaysOutside: false,
+                textStyle: { fontName: 'Roboto', fontSize: 28, bold: true, color: '#1e293b' }
+            },
+            hAxis: {
+                textStyle: { fontName: 'Roboto', fontSize: 26, color: '#1e293b', bold: true }
+            },
+            vAxis: {
+                minValue: 0,
+                format: '#',
+                textStyle: { fontName: 'Roboto', fontSize: 26, color: '#475569' },
+                gridlines: { color: '#cbd5e1', count: 5 }
+            },
+            backgroundColor: '#ffffff'
+        };
+
+        var chartBarrasHD = new google.visualization.ColumnChart(document.getElementById('hdBarrasCarrera'));
+        google.visualization.events.addListener(chartBarrasHD, 'ready', function () {
+            try { window.trazaChartBarrasURI = chartBarrasHD.getImageURI(); } catch(e) {}
+        });
+        chartBarrasHD.draw(dataBarras, optionsBarrasHD);
+    } catch (errHD) {}
     
     // Hacer responsivo
     function resizeHandler() {

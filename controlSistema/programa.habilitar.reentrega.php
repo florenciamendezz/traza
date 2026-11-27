@@ -26,9 +26,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             if ($programaPdf->resetearParaReentrega()) {
                 
                 // Intentar notificar por mail (M11) si la clase existe
-                if (file_exists('../lib/notificacionesMail/notificacionCircuitoVaspa.php')) {
-                    include_once '../lib/notificacionesMail/notificacionCircuitoVaspa.php';
-                    if (class_exists('notificacionCircuitoVaspa')) {
+                if (file_exists('../lib/notificacionesMail/notificacionCircuitoTraza.php')) {
+                    include_once '../lib/notificacionesMail/notificacionCircuitoTraza.php';
+                    if (class_exists('notificacionCircuitoTraza')) {
                         // Obtener los emails de los profesores responsables
                         $conexion = BDConexionSistema::getInstancia();
                         $sqlProf = "SELECT p.email FROM profesor p 
@@ -46,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                         
                         if (!empty($emailsDocentes)) {
                             foreach ($emailsDocentes as $emailDocente) {
-                                notificacionCircuitoVaspa::notificarReentregaHabilitada($idAsignatura, $anio, $emailDocente);
+                                notificacionCircuitoTraza::notificarReentregaHabilitada($idAsignatura, $anio, $emailDocente);
                             }
                         }
                     }

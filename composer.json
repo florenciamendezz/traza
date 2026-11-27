@@ -1,18 +1,19 @@
 {
-  "name": "uarg-unpa/vaspa",
-  "description": "VASPA - Validador y Administrador de Programas Analíticos (UARG-UNPA)",
+  "name": "uarg-unpa/traza",
+  "description": "TRAZA - Sistema de Trazabilidad de Programas Analíticos (UARG-UNPA)",
   "type": "project",
   "license": "proprietary",
   "keywords": [
-    "vaspa",
+    "traza",
     "unpa",
     "uarg",
     "programas-analiticos",
+    "trazabilidad",
     "gestion-academica"
   ],
   "authors": [
     {
-      "name": "Equipo de Desarrollo y Seguridad VASPA",
+      "name": "Equipo de Desarrollo y Seguridad TRAZA",
       "email": "sistema@uarg.unpa.edu.ar",
       "role": "Mantenimiento y Seguridad"
     }

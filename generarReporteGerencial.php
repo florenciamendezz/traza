@@ -26,7 +26,7 @@ if (file_exists($file_path)) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Generador de Informe Gerencial — VASPA</title>
+    <title>Generador de Informe Gerencial — TRAZA</title>
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -93,10 +93,10 @@ if (file_exists($file_path)) {
         <!-- Encabezado de UI -->
         <div class="flex items-center justify-between mb-8 pb-6 border-b border-slate-700/50">
             <div class="flex items-center gap-3">
-                <img src="<?php echo $logo; ?>" alt="VASPA" class="w-12 h-12 object-contain bg-slate-800/80 p-2 rounded-xl border border-slate-700">
+                <img src="<?php echo $logo; ?>" alt="TRAZA" class="w-12 h-12 object-contain bg-slate-800/80 p-2 rounded-xl border border-slate-700">
                 <div class="text-left">
                     <span class="text-xs font-semibold uppercase tracking-widest text-indigo-400 font-outfit">Sistema Académico</span>
-                    <h2 class="text-xl font-extrabold text-white font-outfit">VASPA</h2>
+                    <h2 class="text-xl font-extrabold text-white font-outfit">TRAZA</h2>
                 </div>
             </div>
             <img src="<?php echo $logoUnpa; ?>" alt="UNPA" class="h-10 object-contain opacity-80">
@@ -107,7 +107,7 @@ if (file_exists($file_path)) {
             Informe Gerencial de <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-pink-400 to-amber-300">Programas</span>
         </h1>
         <p class="text-slate-400 max-w-xl mx-auto mb-10 text-sm md:text-base leading-relaxed">
-            Generador oficial de reportes de estado de planes de estudio, carga académica, distribución docente e indicadores institucionales del sistema VASPA.
+            Generador oficial de reportes de estado de planes de estudio, carga académica, distribución docente e indicadores institucionales del sistema TRAZA.
         </p>
 
         <!-- Indicador de Descarga Automática -->
@@ -237,7 +237,7 @@ if (file_exists($file_path)) {
                     doc.setFont("helvetica", "normal");
                     doc.setFontSize(8);
                     doc.setTextColor(148, 163, 184); // slate-400
-                    doc.text("Sistema Académico VASPA", 20, 286);
+                    doc.text("Sistema Académico TRAZA", 20, 286);
                     doc.text(`Página ${pagina} de ${totalPages}`, 190, 286, { align: "right" });
                 };
 
@@ -278,7 +278,7 @@ if (file_exists($file_path)) {
                 doc.setFont("helvetica", "bold");
                 doc.setFontSize(32);
                 doc.setTextColor(30, 41, 59); // slate-800
-                doc.text("VASPA", 105, 96, { align: "center" });
+                doc.text("TRAZA", 105, 96, { align: "center" });
                 
                 doc.setFont("helvetica", "normal");
                 doc.setFontSize(11);
@@ -648,7 +648,7 @@ if (file_exists($file_path)) {
 
                 // Guardar PDF
                 actualizarProgreso("Generando archivo final...", 100);
-                const nombrePDF = `reporte-vaspa-${YYYY}-${MM}-${DD}.pdf`;
+                const nombrePDF = `reporte-traza-${YYYY}-${MM}-${DD}.pdf`;
                 doc.save(nombrePDF);
 
                 // Ocultar modal de progreso lentamente

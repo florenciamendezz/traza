@@ -6,7 +6,7 @@ require_once __DIR__ . '/../../modeloSistema/BDConexionSistema.Class.php';
 require_once __DIR__ . '/../../modeloSistema/Asignatura.Class.php';
 require_once __DIR__ . '/../../modeloSistema/Profesor.Class.php';
 
-class notificacionCircuitoVaspa {
+class notificacionCircuitoTraza {
 
     /**
      * Normaliza una cadena o arreglo de destinatarios separando por comas o punto y coma.
@@ -92,7 +92,7 @@ class notificacionCircuitoVaspa {
         $mail->SMTPSecure = 'tls';
         $mail->Port = 587;
         $mail->Timeout = 10; // Timeout de conexión de 10 segundos
-        $mail->FromName = "Sistema VASPA";
+        $mail->FromName = "Sistema TRAZA";
         foreach ($listaDestinatarios as $correoDestino) {
             $mail->addAddress($correoDestino);
         }
@@ -152,7 +152,7 @@ class notificacionCircuitoVaspa {
             $row = $res->fetch_assoc();
             $emailEscuela = $row['email'];
             
-            $asunto = "VASPA: Nuevo programa analítico pendiente de revisión";
+            $asunto = "TRAZA: Nuevo programa analítico pendiente de revisión";
             $saludo = "Estimado/a Director/a de Escuela,";
             $introduccion = "Le informamos que un Profesor ha subido y enviado a revisión el programa analítico de una asignatura perteneciente a su Escuela.";
             $cuerpo = "Por favor, ingrese al sistema para revisar el documento y adjuntar la versión firmada si corresponde.";
@@ -167,11 +167,11 @@ class notificacionCircuitoVaspa {
      * M11.2 - Escuela aprueba o Depto aprueba -> Notificar a VA (Rol 11)
      */
     public static function notificarEnvioAVA($idAsignatura, $anio, $origen = "Escuela") {
-        $asunto = "VASPA: Programa analítico recibido para revisión de VA";
+        $asunto = "TRAZA: Programa analítico recibido para revisión de VA";
         $saludo = "Estimado/a Revisor/a de Vinculación Académica,";
         $introduccion = "El programa analítico ha avanzado en el circuito y ya se encuentra disponible en su bandeja de entrada.";
         $cuerpo = "El circuito avanzó desde el rol: {$origen}. Por favor, ingrese al sistema para acreditar el contenido o realizar la firma definitiva según corresponda.";
-        $botonHTML = '<div class="button-container"><a href="' . Constantes::HOME_SISTEMA . '" class="btn">Ir al Sistema VASPA</a></div>';
+        $botonHTML = '<div class="button-container"><a href="' . Constantes::HOME_SISTEMA . '" class="btn">Ir al Sistema TRAZA</a></div>';
         
         return self::enviarCorreo(self::obtenerDestinatariosVA(), $asunto, $saludo, $introduccion, $cuerpo, $idAsignatura, $anio, $botonHTML);
     }
@@ -198,7 +198,7 @@ class notificacionCircuitoVaspa {
             }
             
             if (!empty($emailDepto)) {
-                $asunto = "VASPA: Programa analítico pendiente de revisión de nómina";
+                $asunto = "TRAZA: Programa analítico pendiente de revisión de nómina";
                 $saludo = "Estimado/a Director/a del Departamento de {$nombreDepto},";
                 $introduccion = "Vinculación Académica ha acreditado el programa analítico y lo ha derivado a su departamento para la revisión de la nómina docente.";
                 $cuerpo = "Por favor, acceda al sistema para validar la nómina y firmar el documento.";
@@ -230,7 +230,7 @@ class notificacionCircuitoVaspa {
      * y enviar el programa aprobado a Educación a Distancia / Rectorado (rfarias@unpa.edu.ar) y Biblioteca (biblioteca@uarg.unpa.edu.ar).
      */
     public static function notificarAprobacionFinal($idAsignatura, $anio, $emailDocente, $idProgramaPDF) {
-        $asunto = "VASPA: ¡Su programa analítico ha sido aprobado definitivamente!";
+        $asunto = "TRAZA: ¡Su programa analítico ha sido aprobado definitivamente!";
         $saludo = "Estimado/a Profesor/a,";
         $introduccion = "Nos complace informarle que el circuito de revisión para su asignatura ha concluido exitosamente. El programa analítico ha recibido la aprobación definitiva de Vinculación Académica.";
         $cuerpo = "Puede descargar el PDF final firmado a través del siguiente botón o desde su panel de asignaturas en el sistema.";
@@ -249,7 +249,7 @@ class notificacionCircuitoVaspa {
         }
 
         // Link de descarga
-        $downloadUrl = "http://localhost/vaspa/vista/programa.descargarPDF.php?id=" . $idProgramaPDF;
+        $downloadUrl = Constantes::APPURL . "/vista/programa.descargarPDF.php?id=" . $idProgramaPDF;
         $botonHTML = '<div class="button-container"><a href="' . $downloadUrl . '" class="btn">Descargar Programa Aprobado (PDF)</a></div>';
         
         $envioDocente = true;
@@ -259,7 +259,7 @@ class notificacionCircuitoVaspa {
 
         // Enviar el programa aprobado a Educación a Distancia / Rectorado (rfarias@unpa.edu.ar) y Biblioteca (biblioteca@uarg.unpa.edu.ar)
         $destinatariosAreas = self::obtenerDestinatariosFinales();
-        $asuntoAreas = "VASPA: Programa analítico aprobado disponible ({$idAsignatura} - Año {$anio})";
+        $asuntoAreas = "TRAZA: Programa analítico aprobado disponible ({$idAsignatura} - Año {$anio})";
         $saludoAreas = "Estimados/as referentes de Educación a Distancia / Rectorado y Biblioteca,";
         $introduccionAreas = "Le informamos que el programa analítico de la asignatura indicada ha completado el circuito de revisión y cuenta con la aprobación y firma definitiva de Vinculación Académica.";
         $cuerpoAreas = "Se adjunta el documento PDF aprobado del programa analítico (y también puede consultarse o descargarse mediante el enlace inferior).";
@@ -272,7 +272,7 @@ class notificacionCircuitoVaspa {
      * M11.5 - Escuela o VA desaprueba -> Notificar a Profesor (Con comentario de desaprobación)
      */
     public static function notificarDesaprobacion($idAsignatura, $anio, $emailDocente, $comentario) {
-        $asunto = "VASPA: Su programa analítico requiere correcciones";
+        $asunto = "TRAZA: Su programa analítico requiere correcciones";
         $saludo = "Estimado/a Profesor/a,";
         $introduccion = "Le informamos que se han registrado observaciones en el programa analítico presentado.";
         $cuerpo = "Motivo de la devolución:\n\"" . $comentario . "\"\n\nPor favor, realice las correcciones indicadas y vuelva a subir el archivo corregido a través del sistema.";
@@ -285,7 +285,7 @@ class notificacionCircuitoVaspa {
      * Notificar comentario u observaciones al Profesor de forma flexible
      */
     public static function notificarComentarioDocente($idAsignatura, $anio, $emailDocente, $revisor, $estado, $comentario, $puedeReentregar) {
-        $asunto = "VASPA: Comentario / Observación registrada en su programa";
+        $asunto = "TRAZA: Comentario / Observación registrada en su programa";
         $saludo = "Estimado/a Profesor/a,";
         
         $estadoTexto = "";
@@ -313,7 +313,7 @@ class notificacionCircuitoVaspa {
      * M11.6 - Depto desaprueba -> Notificar a VA como intermediario (Con comentario de Depto)
      */
     public static function notificarDesaprobacionDepto($idAsignatura, $anio, $comentario) {
-        $asunto = "VASPA: Departamento ha devuelto un programa con observaciones";
+        $asunto = "TRAZA: Departamento ha devuelto un programa con observaciones";
         $saludo = "Estimado/a Revisor/a de Vinculación Académica,";
         $introduccion = "El Director del Departamento ha rechazado/desaprobado un programa analítico en revisión.";
         $cuerpo = "Observaciones del Departamento:\n\"" . $comentario . "\"\n\nPor favor, actúe como intermediario para comunicar estas observaciones al Profesor responsable fuera del sistema.";
@@ -326,14 +326,14 @@ class notificacionCircuitoVaspa {
      * M11.7 - VA presiona "Enviar aviso" -> Revisor actual + Profesor
      */
     public static function notificarAvisoManual($idAsignatura, $anio, $emailDocente, $emailRevisor, $rolRevisor) {
-        $asunto = "VASPA: Recordatorio de revisión de programa analítico pendiente";
+        $asunto = "TRAZA: Recordatorio de revisión de programa analítico pendiente";
         $saludo = "Estimado/a colega,";
         $introduccion = "Se ha enviado un recordatorio de retraso para el programa analítico indicado.";
         
         if (!empty($emailRevisor)) {
             // Notificar al Revisor
             $cuerpoRevisor = "El programa analítico de la asignatura se encuentra actualmente en su bandeja como: {$rolRevisor}. Agradecemos su revisión a la brevedad.";
-            $botonHTML = '<div class="button-container"><a href="' . Constantes::HOME_SISTEMA . '" class="btn">Ingresar a VASPA</a></div>';
+            $botonHTML = '<div class="button-container"><a href="' . Constantes::HOME_SISTEMA . '" class="btn">Ingresar a TRAZA</a></div>';
             self::enviarCorreo($emailRevisor, $asunto, $saludo, $introduccion, $cuerpoRevisor, $idAsignatura, $anio, $botonHTML);
         }
         
@@ -351,7 +351,7 @@ class notificacionCircuitoVaspa {
      */
     public static function notificarAvisoAutomatico($programasRetrasados) {
         $listaDestinatarios = self::normalizarDestinatarios(self::obtenerDestinatariosVA());
-        $asunto = "VASPA: Reporte diario de programas analíticos retrasados";
+        $asunto = "TRAZA: Reporte diario de programas analíticos retrasados";
         if (empty($listaDestinatarios)) {
             return false;
         }
@@ -364,7 +364,7 @@ class notificacionCircuitoVaspa {
         $mail->Password = CONTRASENA_SISTEMA;
         $mail->SMTPSecure = 'tls';
         $mail->Port = 587;
-        $mail->FromName = "Sistema VASPA";
+        $mail->FromName = "Sistema TRAZA";
         foreach ($listaDestinatarios as $correoDestino) {
             $mail->addAddress($correoDestino);
         }
@@ -380,7 +380,7 @@ class notificacionCircuitoVaspa {
         
         $cuerpo .= "</table>";
         $cuerpo .= "<p>Por favor, ingrese al Panel de Monitoreo para tomar las acciones correspondientes (ej: enviar avisos manuales).</p>";
-        $cuerpo .= "<div style='text-align:center; margin:25px 0;'><a href='http://localhost/vaspa/vista/monitoreo.circuito.php' style='background-color:#3182ce; color:#ffffff; padding:10px 20px; text-decoration:none; border-radius:5px; font-weight:bold;'>Ver Panel de Monitoreo</a></div>";
+        $cuerpo .= "<div style='text-align:center; margin:25px 0;'><a href='http://localhost/traza/vista/monitoreo.circuito.php' style='background-color:#3182ce; color:#ffffff; padding:10px 20px; text-decoration:none; border-radius:5px; font-weight:bold;'>Ver Panel de Monitoreo</a></div>";
         
         $mail->isHTML(true);
         $mail->Subject = utf8_decode($asunto);
@@ -398,7 +398,7 @@ class notificacionCircuitoVaspa {
      */
     public static function notificarVacanciaCambio($vacanciaActiva) {
         $destinatario = self::obtenerDestinatariosVA();
-        $asunto = "VASPA: Cambio en el estado de Vacancia de Escuela";
+        $asunto = "TRAZA: Cambio en el estado de Vacancia de Escuela";
         $saludo = "Estimado/a Revisor/a de Vinculación Académica,";
         
         $estado = ($vacanciaActiva == '1') ? "ACTIVADO" : "DESACTIVADO";
@@ -411,7 +411,7 @@ class notificacionCircuitoVaspa {
             $cuerpo .= "El circuito vuelve a su flujo estándar de 5 pasos, requiriendo la firma de la Escuela correspondiente antes de llegar a Vinculación Académica.";
         }
         
-        $botonHTML = '<div class="button-container"><a href="http://localhost/vaspa/vista/monitoreo.circuito.php" class="btn">Ver Panel de Monitoreo</a></div>';
+        $botonHTML = '<div class="button-container"><a href="http://localhost/traza/vista/monitoreo.circuito.php" class="btn">Ver Panel de Monitoreo</a></div>';
         
         // Usamos una materia genérica o ficticia para cumplir la firma de enviarCorreo
         return self::enviarCorreo($destinatario, $asunto, $saludo, $introduccion, $cuerpo, "SISTEMA", date("Y"), $botonHTML);
@@ -421,7 +421,7 @@ class notificacionCircuitoVaspa {
      * M11.10 - VA habilita re-presentación -> Notificar a Profesor
      */
     public static function notificarReentregaHabilitada($idAsignatura, $anio, $emailDocente) {
-        $asunto = "VASPA: Se habilitó una nueva entrega excepcional para su asignatura";
+        $asunto = "TRAZA: Se habilitó una nueva entrega excepcional para su asignatura";
         $saludo = "Estimado/a Profesor/a,";
         $introduccion = "Vinculación Académica ha habilitado una entrega excepcional para su programa analítico.";
         $cuerpo = "Se ha restablecido el registro del año actual. A partir de este momento, puede volver a subir y enviar a revisión un nuevo archivo PDF firmado o borrador para su asignatura.";
@@ -436,7 +436,7 @@ class notificacionCircuitoVaspa {
     public static function notificarModificacionRevista($profesorNombre, $profesorEmail, $tipo, $detalleAsignatura, $comentario) {
         $listaDestinatarios = self::normalizarDestinatarios(self::obtenerDestinatariosVA());
         $destinatario = implode(', ', $listaDestinatarios);
-        $asunto = "VASPA: Solicitud de modificacion de situacion de revista";
+        $asunto = "TRAZA: Solicitud de modificacion de situacion de revista";
         
         // Simulación en desarrollo
         $isPlaywright = isset($_SERVER['HTTP_X_PLAYWRIGHT_TEST']) || (isset($_SERVER['HTTP_USER_AGENT']) && strpos($_SERVER['HTTP_USER_AGENT'], 'Playwright') !== false);
@@ -458,7 +458,7 @@ class notificacionCircuitoVaspa {
         $mail->SMTPSecure = 'tls';
         $mail->Port = 587;
         $mail->Timeout = 10;
-        $mail->FromName = "Sistema VASPA";
+        $mail->FromName = "Sistema TRAZA";
         foreach ($listaDestinatarios as $correoDestino) {
             $mail->addAddress($correoDestino);
         }
@@ -471,7 +471,7 @@ class notificacionCircuitoVaspa {
             $cuerpo .= "<p><strong>Comentarios/Observaciones:</strong><br>" . nl2br(htmlspecialchars($comentario)) . "</p>";
         }
         $cuerpo .= "<p>Por favor, ingrese al sistema para realizar la reasignación correspondiente.</p>";
-        $cuerpo .= "<div style='text-align:center; margin:25px 0;'><a href='http://localhost/vaspa/vista/asignaturas.profesores.php' style='background-color:#3182ce; color:#ffffff; padding:10px 20px; text-decoration:none; border-radius:5px; font-weight:bold;'>Ver Panel de Profesores Responsables</a></div>";
+        $cuerpo .= "<div style='text-align:center; margin:25px 0;'><a href='http://localhost/traza/vista/asignaturas.profesores.php' style='background-color:#3182ce; color:#ffffff; padding:10px 20px; text-decoration:none; border-radius:5px; font-weight:bold;'>Ver Panel de Profesores Responsables</a></div>";
         
         $mail->isHTML(true);
         $mail->Subject = utf8_decode($asunto);

@@ -89,11 +89,15 @@ test.describe('Módulo 07: Circuito Funcional de Aprobación de Programas Analí
       await linkRevisar.first().click();
       await page.waitForURL(/revisar\.programa\.pdf\.php/);
 
-      // Subir archivo firmado si el botón está visible
+      // Subir archivo firmado con comentario opcional si el botón está visible
       const btnModalFirmado = page.locator('button[data-target="#modalSubirFirmado"]');
       if (await btnModalFirmado.count() > 0) {
-        await btnModalFirmado.click();
+        await btnModalFirmado.first().click();
         await page.setInputFiles('input#archivoPdf', rutaPDF);
+        const txtComentarioAprob = page.locator('#modalSubirFirmado textarea#comentarioAprobacion');
+        if (await txtComentarioAprob.count() > 0) {
+          await txtComentarioAprob.fill('TEST E2E: Aprobado por Escuela con nota de revisión opcional.');
+        }
         await page.click('#modalSubirFirmado button[type="submit"]');
         await page.waitForURL(/vista\/inicio\.php/);
       }
@@ -121,12 +125,14 @@ test.describe('Módulo 07: Circuito Funcional de Aprobación de Programas Analí
       await linkFicha.first().click();
       await page.waitForURL(/revisar\.programa\.pdf\.php/);
 
-      // Si el panel de comentarios está presente, simular desaprobación con feedback
-      const txtComentario = page.locator('textarea#comentario_eval');
-      if (await txtComentario.count() > 0) {
+      // Usar el modal principal #modalDesaprobar si el botón de desaprobar está visible
+      const btnDesaprobar = page.locator('button[data-target="#modalDesaprobar"]');
+      if (await btnDesaprobar.count() > 0) {
+        await btnDesaprobar.first().click();
+        const txtComentario = page.locator('#modalDesaprobar textarea#comentario');
+        await expect(txtComentario).toBeVisible();
         await txtComentario.fill('TEST E2E: Se devuelven observaciones para ajuste de bibliografía y carga horaria.');
-        await page.check('input#accionDesaprobar');
-        await page.click('button[name="guardarComentarioAvanzado"]');
+        await page.click('#modalDesaprobar button[name="desaprobarPrograma"]');
         await page.waitForLoadState('networkidle');
       }
     }

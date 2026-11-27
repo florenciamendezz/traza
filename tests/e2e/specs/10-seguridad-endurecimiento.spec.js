@@ -69,8 +69,8 @@ test.describe('Módulo 10: Controles de Seguridad, Endurecimiento y Protección 
     const respSql = await request.get('scriptBD/01_bdusuarios.sql');
     expect(respSql.status()).toBe(403);
 
-    // 2. Intentar acceder a scriptBD/02_ESTRUCTURA - bdgef_vaspa.sql
-    const respEstructura = await request.get('scriptBD/02_ESTRUCTURA%20-%20bdgef_vaspa.sql');
+    // 2. Intentar acceder a scriptBD/02_ESTRUCTURA - bdgef_traza.sql
+    const respEstructura = await request.get('scriptBD/02_ESTRUCTURA%20-%20bdgef_traza.sql');
     expect(respEstructura.status()).toBe(403);
 
     // 3. Intentar acceder al directorio scriptBD/ directamente

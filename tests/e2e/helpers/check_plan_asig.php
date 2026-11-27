@@ -1,5 +1,5 @@
 <?php
-require_once 'c:/xampp/htdocs/vaspa/modeloSistema/BDConexionSistema.Class.php';
+require_once __DIR__ . '/../../../modeloSistema/BDConexionSistema.Class.php';
 $db = BDConexionSistema::getInstancia();
 echo "--- PLANES ---\n";
 $res = $db->query("SELECT * FROM plan");

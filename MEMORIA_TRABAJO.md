@@ -1,8 +1,9 @@
-# Memoria de Trabajo y Estado de Avance — VASPA
+# Memoria de Trabajo y Estado de Avance — TRAZA (ex VASPA)
 
-> **Última actualización:** 2026-11-12  
-> **Fase actual:** Finalización exitosa de **Fase 4** + **Mejoras Funcionales (Multi-Email VA, Envío Final a Rectorado/Biblioteca y Corrección UI de Filtros)**. **PROYECTO 100% COMPLETADO**.  
-> **Suite E2E de referencia:** 41/41 tests pasando en `tests/e2e/` (`npx playwright test`).
+> **Última actualización:** 2026-11-27  
+> **Identidad actual del sistema:** **TRAZA — Sistema de Trazabilidad de Programas Analíticos** (`ADR-025`, rutas `/traza`, BD `bdgef_traza`).  
+> **Fase actual:** Finalización exitosa de **Fase 4** + **Mejoras Funcionales y Visuales** + **Rebranding Integral a TRAZA (Código, BD `bdgef_traza`, Despliegue Local `/traza`, Manuales con Capturas TRAZA, PDFs y Google Drive)**. **PROYECTO 100% COMPLETADO** *(carga definitiva de profesores responsables pendiente de afectaciones docentes de ambos Departamentos)*.  
+> **Suite E2E de referencia:** 41/41 tests aprobados en `C:\xampp\htdocs\traza\tests\e2e` (`npx playwright test`).
 
 ---
 

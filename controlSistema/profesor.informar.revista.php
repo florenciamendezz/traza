@@ -2,7 +2,7 @@
 include_once '../lib/ControlAcceso.Class.php';
 require_once '../modeloSistema/BDConexionSistema.Class.php';
 require_once '../modeloSistema/Profesor.Class.php';
-require_once '../lib/notificacionesMail/notificacionCircuitoVaspa.php';
+require_once '../lib/notificacionesMail/notificacionCircuitoTraza.php';
 
 header('Content-Type: application/json; charset=UTF-8');
 
@@ -52,7 +52,7 @@ if ($resProf && $resProf->num_rows > 0) {
     $profesorEmail = $profesorObj->getEmail();
     
     // Llamar al servicio de notificación
-    $enviado = notificacionCircuitoVaspa::notificarModificacionRevista($profesorNombre, $profesorEmail, $tipo, $detalleAsignatura, $comentarios);
+    $enviado = notificacionCircuitoTraza::notificarModificacionRevista($profesorNombre, $profesorEmail, $tipo, $detalleAsignatura, $comentarios);
     
     if ($enviado) {
         echo json_encode(['success' => true]);

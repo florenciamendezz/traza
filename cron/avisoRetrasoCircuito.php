@@ -13,7 +13,7 @@ if (php_sapi_name() !== 'cli') {
 require_once __DIR__ . '/../modeloSistema/BDConexionSistema.Class.php';
 require_once __DIR__ . '/../modeloSistema/ProgramaPDFDetalle.Class.php';
 require_once __DIR__ . '/../modeloSistema/Asignatura.Class.php';
-require_once __DIR__ . '/../lib/notificacionesMail/notificacionCircuitoVaspa.php';
+require_once __DIR__ . '/../lib/notificacionesMail/notificacionCircuitoTraza.php';
 
 echo "=== INICIANDO CRON DE AVISO DE RETRASO DE PROGRAMAS ===" . PHP_EOL;
 
@@ -62,7 +62,7 @@ if ($resultado && $resultado->num_rows > 0) {
     }
     
     // Mandar el aviso consolidado a VA
-    if (notificacionCircuitoVaspa::notificarAvisoAutomatico($programasRetrasados)) {
+    if (notificacionCircuitoTraza::notificarAvisoAutomatico($programasRetrasados)) {
         echo "Notificación enviada exitosamente a Vinculación Académica." . PHP_EOL;
     } else {
         echo "ERROR: Falló el envío de la notificación a Vinculación Académica." . PHP_EOL;

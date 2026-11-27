@@ -1,5 +1,5 @@
-# 📘 DOCUMENTACIÓN TÉCNICA - SISTEMA VASPA
-### *Validación y Aprobación Secuencial de Programas Analíticos*
+# 📘 DOCUMENTACIÓN TÉCNICA - SISTEMA TRAZA
+### *Sistema de Trazabilidad de Programas Analíticos*
 **Universidad Nacional de la Patagonia Austral (UNPA)**
 
 ---
@@ -25,12 +25,12 @@
 ---
 
 ## 1. Introducción
-El presente documento constituye la **Documentación Técnica Integral** del sistema **VASPA** (*Validación y Aprobación Secuencial de Programas Analíticos*). Su propósito es servir como guía de referencia técnica y arquitectónica para desarrolladores, administradores de sistemas y personal de soporte técnico encargados del mantenimiento, evolución y despliegue de la plataforma.
+El presente documento constituye la **Documentación Técnica Integral** del sistema **TRAZA** (*Sistema de Trazabilidad de Programas Analíticos*). Su propósito es servir como guía de referencia técnica y arquitectónica para desarrolladores, administradores de sistemas y personal de soporte técnico encargados del mantenimiento, evolución y despliegue de la plataforma.
 
 ---
 
 ## 2. Descripción General del Sistema
-**VASPA** es una plataforma web desarrollada para informatizar, centralizar, agilizar y auditar el flujo de presentación, revisión, validación académica, aprobación departamental y archivo de los programas analíticos de las asignaturas pertenecientes a las diversas carreras y planes de estudio universitarios.
+**TRAZA** es una plataforma web desarrollada para informatizar, centralizar, agilizar y auditar el flujo de presentación, revisión, validación académica, aprobación departamental y archivo de los programas analíticos de las asignaturas pertenecientes a las diversas carreras y planes de estudio universitarios.
 
 ### Objetivos Principales:
 - **Estandarización del Circuito:** Implementar un circuito secuencial transparente de revisión y aprobación con trazabilidad completa.
@@ -41,7 +41,7 @@ El presente documento constituye la **Documentación Técnica Integral** del sis
 ---
 
 ## 3. Arquitectura del Software
-VASPA implementa una **Arquitectura en Tres Capas** con separación de responsabilidades basada en el patrón Modelo-Vista-Controlador (MVC adaptado a PHP):
+TRAZA implementa una **Arquitectura en Tres Capas** con separación de responsabilidades basada en el patrón Modelo-Vista-Controlador (MVC adaptado a PHP):
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -188,7 +188,7 @@ erDiagram
 
 ## 7. Roles y Permisos (RBAC)
 
-El sistema implementa un control de acceso basado en roles definido en [`lib/ControlAcceso.Class.php`](file:///c:/xampp/htdocs/vaspa/lib/ControlAcceso.Class.php):
+El sistema implementa un control de acceso basado en roles definido en [`lib/ControlAcceso.Class.php`](file:///c:/xampp/htdocs/traza/lib/ControlAcceso.Class.php):
 
 | Rol | Descripción | Permisos Principales |
 | :--- | :--- | :--- |
@@ -283,7 +283,7 @@ stateDiagram-v2
 ---
 
 ## 11. Sistema de Notificaciones por Correo
-Ubicado en [`lib/notificacionesMail/`](file:///c:/xampp/htdocs/vaspa/lib/notificacionesMail/):
+Ubicado en [`lib/notificacionesMail/`](file:///c:/xampp/htdocs/traza/lib/notificacionesMail/):
 - **Disparadores Automáticos:**
   - Envío de email al siguiente revisor cuando un programa avanza de etapa.
   - Envío de correo con el detalle de observaciones al profesor cuando un programa es devuelto.
@@ -308,12 +308,12 @@ Los parámetros operativos se gestionan en la tabla `configuracion_sistema`:
 - MySQL 5.7+ o MariaDB 10.4+.
 
 ### Pasos de Instalación:
-1. **Clonación / Copia:** Copiar el directorio `vaspa` en la raíz pública del servidor (ej. `c:/xampp/htdocs/vaspa` o `/var/www/html/vaspa`).
+1. **Clonación / Copia:** Copiar el directorio `vaspa` en la raíz pública del servidor (ej. `c:/xampp/htdocs/traza` o `/var/www/html/traza`).
 2. **Base de Datos:**
-   - Crear la base de datos `bdgef_vaspa` (cotejamiento `utf8_general_ci` o `utf8mb4_unicode_ci`).
+   - Crear la base de datos `bdgef_traza` (cotejamiento `utf8_general_ci` o `utf8mb4_unicode_ci`).
    - Importar el archivo `.sql` de estructura y datos iniciales.
 3. **Configuración de Conexión:**
-   - Editar [`modeloSistema/BDConexionSistema.Class.php`](file:///c:/xampp/htdocs/vaspa/modeloSistema/BDConexionSistema.Class.php) con las credenciales correspondientes (Host, Usuario, Password, Base de datos).
+   - Editar [`modeloSistema/BDConexionSistema.Class.php`](file:///c:/xampp/htdocs/traza/modeloSistema/BDConexionSistema.Class.php) con las credenciales correspondientes (Host, Usuario, Password, Base de datos).
 4. **Permisos de Directorios:**
    - Otorgar permisos de lectura y escritura (`775` o `777`) al directorio `uploads/` y `descargas/`.
 

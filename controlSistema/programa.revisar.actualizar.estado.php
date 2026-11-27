@@ -120,16 +120,16 @@ if (isset($_POST["guardarComentarioAvanzado"])) {
     }
     
     // 4. Enviar notificación por correo electrónico
-    $mailLib = '../lib/notificacionesMail/notificacionCircuitoVaspa.php';
+    $mailLib = '../lib/notificacionesMail/notificacionCircuitoTraza.php';
     if (file_exists($mailLib)) {
         include_once $mailLib;
-        if (class_exists('notificacionCircuitoVaspa')) {
+        if (class_exists('notificacionCircuitoTraza')) {
             $idAsignatura = $programa->getIdAsignatura();
             $anio = $programa->getAnio();
             $profesor = new Profesor($asignatura->getIdProfesor());
             $emailDocente = $profesor->getEmail();
             
-            notificacionCircuitoVaspa::notificarComentarioDocente($idAsignatura, $anio, $emailDocente, $rol, $accionEstado, $comentario, $reentregaRealizada);
+            notificacionCircuitoTraza::notificarComentarioDocente($idAsignatura, $anio, $emailDocente, $rol, $accionEstado, $comentario, $reentregaRealizada);
         }
     }
     

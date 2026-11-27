@@ -1,6 +1,6 @@
 <?php
 /**
- * Clase Env - Cargador liviano y seguro de variables de entorno (.env) para VASPA.
+ * Clase Env - Cargador liviano y seguro de variables de entorno (.env) para TRAZA.
  * 
  * Permite leer pares CLAVE=VALOR desde un archivo .env, poblar $_ENV, $_SERVER
  * y putenv(), soportando comentarios, comillas y valores por defecto.

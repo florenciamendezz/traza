@@ -12,36 +12,36 @@ setlocale(LC_TIME, 'es_AR.utf8');
  */
 class Constantes {
 
-    
-    const NOMBRE_SISTEMA = "Sistema VASPA";
-    
-    const WEBROOT = "/var/www/html/vaspa/";
-    const APPDIR = "vaspa";
-        
+    const NOMBRE_SISTEMA = "TRAZA";
+    const NOMBRE_SISTEMA_COMPLETO = "Sistema de Trazabilidad de Programas Analíticos";
+
+    const WEBROOT = "/var/www/html/traza/";
+    const APPDIR = "traza";
+
     const SERVER = "http://localhost";
-    const APPURL = "http://localhost/vaspa";
-    
+    const APPURL = "http://localhost/traza";
+
     // constante que almacena la direccion de la pantalla principal del Sistema (Invitados)
-    const HOMEURL = "http://localhost/vaspa/app/index.php";
-    
+    const HOMEURL = "http://localhost/traza/app/index.php";
+
     // constante que almacena la direccion de la pantalla principal del rol Administrador
-    const HOMEAUTH = "http://localhost/vaspa/app/usuarios.php";
-    
+    const HOMEAUTH = "http://localhost/traza/app/usuarios.php";
+
     // constante que almacena la direccion de la pantalla principal del rol Secretario Academico
-    const HOME_VA = "http://localhost/vaspa/vista/panelVA.php";
-    
+    const HOME_VA = "http://localhost/traza/vista/panelVA.php";
+
     // constante que almacena la direccion de la pantalla principal del rol Profesor
-    const HOME_PROF = "http://localhost/vaspa/vista/asignaturasDeProfesor.php";
-    
+    const HOME_PROF = "http://localhost/traza/vista/asignaturasDeProfesor.php";
+
     // constante que almacena la direccion de la pantalla principal del rol Departamento
-    const HOME_DPTO = "http://localhost/vaspa/vista/revisar.programas.php";
-    
+    const HOME_DPTO = "http://localhost/traza/vista/revisar.programas.php";
+
     // constantes que almacenan el nombre de las BD que usa el Sistema
-    const BD_SCHEMA = "bdgef_vaspa";
-    const BD_USERS = "bdgef_vaspa";
-    
+    const BD_SCHEMA = "bdgef_traza";
+    const BD_USERS = "bdgef_traza";
+
     // constante que almacena la direccion del nuevo panel de inicio unificado
-    const HOME_INICIO = "http://localhost/vaspa/vista/inicio.php";
-    const HOME_SISTEMA = "http://localhost/vaspa/vista/inicio.php";
-    
+    const HOME_INICIO = "http://localhost/traza/vista/inicio.php";
+    const HOME_SISTEMA = "http://localhost/traza/vista/inicio.php";
+
 }

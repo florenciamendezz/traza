@@ -84,7 +84,7 @@ if ($rol === 'Director de Departamento') {
     }
 }
 
-$mailLib = '../lib/notificacionesMail/notificacionCircuitoVaspa.php';
+$mailLib = '../lib/notificacionesMail/notificacionCircuitoTraza.php';
 
 if (isset($_POST["guardarComentarioAvanzado"])) {
     $comentario = $_POST["comentario"];
@@ -154,13 +154,13 @@ if (isset($_POST["guardarComentarioAvanzado"])) {
     // 4. Enviar notificación por correo electrónico
     if (file_exists($mailLib)) {
         include_once $mailLib;
-        if (class_exists('notificacionCircuitoVaspa')) {
+        if (class_exists('notificacionCircuitoTraza')) {
             $idAsignatura = $programaPDF->getIdAsignatura();
             $anio = $programaPDF->getAnio();
             $profesor = new Profesor($asignatura->getIdProfesor());
             $emailDocente = $profesor->getEmail();
             
-            notificacionCircuitoVaspa::notificarComentarioDocente($idAsignatura, $anio, $emailDocente, $rol, $accionEstado, $comentario, $reentregaRealizada);
+            notificacionCircuitoTraza::notificarComentarioDocente($idAsignatura, $anio, $emailDocente, $rol, $accionEstado, $comentario, $reentregaRealizada);
         }
     }
     
@@ -181,6 +181,42 @@ if (isset($_POST["aprobarPrograma"])) {
     $esFirmaFinal = ($rol == 'Vinculación Académica' || $rol == 'Administrador') && ($programaPDF->getAprobadoDepto() == 1);
     
     if ($programaPDF->aprobar($rol)) {
+        $comentarioAprobacion = trim($_POST["comentarioAprobacion"] ?? '');
+        if ($comentarioAprobacion !== '') {
+            $db = BDConexionSistema::getInstancia();
+            $idUsuario = intval($Usuario->id ?? 0);
+            $idLegacyVal = $programaPDF->getProgramaLegacyId();
+            $comentarioEscaped = $db->real_escape_string($comentarioAprobacion);
+            $rolEscaped = $db->real_escape_string($rol);
+
+            $sqlDevolucion = "INSERT INTO programa_devoluciones (id_programa, id_programa_pdf, id_usuario, rol_revisor, fecha, comentario, leido, resuelto) 
+                              VALUES (" . ($idLegacyVal ? intval($idLegacyVal) : "NULL") . ", {$idProgramaPDF}, {$idUsuario}, '{$rolEscaped}', NOW(), '{$comentarioEscaped}', 0, 0)";
+            $db->query($sqlDevolucion);
+
+            if ($idLegacyVal) {
+                $idLegInt = intval($idLegacyVal);
+                if ($rol === 'Secretario de Escuela' || $rol === 'Director de Escuela') {
+                    $db->query("UPDATE programa SET comentarioEscuela = '{$comentarioEscaped}' WHERE id = {$idLegInt}");
+                } elseif ($rol === 'Director de Departamento') {
+                    $db->query("UPDATE programa SET comentarioDepto = '{$comentarioEscaped}' WHERE id = {$idLegInt}");
+                } else {
+                    $db->query("UPDATE programa SET comentarioVa = '{$comentarioEscaped}' WHERE id = {$idLegInt}");
+                }
+            }
+
+            if (file_exists($mailLib)) {
+                include_once $mailLib;
+                require_once '../modeloSistema/Profesor.Class.php';
+                if (class_exists('notificacionCircuitoTraza')) {
+                    $idAsignatura = $programaPDF->getIdAsignatura();
+                    $anio = $programaPDF->getAnio();
+                    $profesor = new Profesor($asignatura->getIdProfesor());
+                    $emailDocente = $profesor->getEmail();
+                    notificacionCircuitoTraza::notificarComentarioDocente($idAsignatura, $anio, $emailDocente, $rol, 'aprobar', $comentarioAprobacion, false);
+                }
+            }
+        }
+
         if ($esFirmaFinal && file_exists($mailLib)) {
             include_once $mailLib;
         }
@@ -197,12 +233,12 @@ if (isset($_POST["aprobarPrograma"])) {
         if ($esFirmaFinal) {
             if (file_exists($mailLib)) {
                 include_once $mailLib;
-                if (class_exists('notificacionCircuitoVaspa')) {
+                if (class_exists('notificacionCircuitoTraza')) {
                     $idAsignatura = $programaPDF->getIdAsignatura();
                     $anio = $programaPDF->getAnio();
                     $profesor = new Profesor($asignatura->getIdProfesor());
                     $emailDocente = $profesor->getEmail();
-                    notificacionCircuitoVaspa::notificarAprobacionFinal($idAsignatura, $anio, $emailDocente, $idProgramaPDF);
+                    notificacionCircuitoTraza::notificarAprobacionFinal($idAsignatura, $anio, $emailDocente, $idProgramaPDF);
                 }
             }
         }
@@ -228,16 +264,16 @@ if (isset($_POST["aprobarPrograma"])) {
         // Notificaciones según quién desaprobó
         if (file_exists($mailLib)) {
             include_once $mailLib;
-            if (class_exists('notificacionCircuitoVaspa')) {
+            if (class_exists('notificacionCircuitoTraza')) {
                 $idAsignatura = $programaPDF->getIdAsignatura();
                 $anio = $programaPDF->getAnio();
                 if ($rol == 'Director de Departamento') {
-                    notificacionCircuitoVaspa::notificarDesaprobacionDepto($idAsignatura, $anio, $comentario);
+                    notificacionCircuitoTraza::notificarDesaprobacionDepto($idAsignatura, $anio, $comentario);
                 } else {
                     // Escuela, VA 1° paso o Admin desaprueban
                     $profesor = new Profesor($asignatura->getIdProfesor());
                     $emailDocente = $profesor->getEmail();
-                    notificacionCircuitoVaspa::notificarDesaprobacion($idAsignatura, $anio, $emailDocente, $comentario);
+                    notificacionCircuitoTraza::notificarDesaprobacion($idAsignatura, $anio, $emailDocente, $comentario);
                 }
             }
         }

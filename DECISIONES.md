@@ -329,6 +329,49 @@ Este documento registra las decisiones arquitectónicas, de seguridad y de calid
      - Pie de página institucional oscuro (`#1d262d`) con borde superior verde lima (`#9ab300`), leyenda `© Servicio de Informática y Telecomunicaciones (SIT) - UARG` y enlaces institucionales (`Portal UARG :: Manual de Uso`).
 - **Consecuencias:** Todo el sistema VASPA comparte la misma estética institucional de los sistemas oficiales de la UNPA-UARG sin romper ningún flujo funcional ni prueba automatizada E2E.
 
+---
+
+## ADR-024: Rediseño Ejecutivo del Dashboard Gerencial y Exportación Avanzada a Excel (OpenXML) y PDF (Gráficos Incrustados)
+- **Fecha:** 2026-11-12
+- **Estado:** Implementada
+- **Contexto:** Se solicitó evolucionar el Dashboard de Informes Gerenciales (`vista/informeGerencial.programas.php`) y sus reportes descargables en **PDF** y **Excel** para que adopten una presentación ejecutiva tipo *Dashboard Financiero / DRE Detallado*, con bloques KPI coloreados por estado, gráficos con porcentajes e informes exportados con diseño tabular coloreado.
+- **Decisión:**
+  1. Rediseñar las tarjetas `.kpi-card` en pantalla con fondos diferenciados por estado semafórico (verde para Aprobados, rosa/rojo para Sin PDF, cian para Con PDF, azul para En Revisión, amarillo para Devueltos, rojo para En Atraso) e indicadores porcentuales secundarios.
+  2. Capturar la representación PNG en base64 (`chart.getImageURI()`) de los gráficos de Google Charts (Dona y Barras Comparativas) al finalizar su renderizado en las pestañas *Por Carrera* y *Por Profesor Responsable*, e incrustarlos directamente dentro del documento `pdfmake` junto con la grilla 2x4 de tarjetas KPI coloreadas y la tabla detallada con celdas semafóricas.
+  3. Extender el `customize` de `excelHtml5` mediante `personalizarExcelEjecutivo(xlsx, config)`, inyectando definiciones de fuentes, rellenos (`<fills>`) y estilos (`<cellXfs>`) en `styles.xml` para generar una hoja de cálculo con encabezado oscuro institucional (`#1D262D`), resumen ejecutivo de KPIs coloreados, anchos de columna personalizados y coloreado condicional automático en cada fila de las 3 pestañas (*Por Carrera*, *Por Profesor* e *Historial 5 Años*).
+- **Consecuencias:** Los reportes exportados en Excel y PDF reflejan fielmente el diseño visual del Dashboard Ejecutivo sin requerir librerías pesadas adicionales en el servidor.
+
+---
+
+## ADR-025: Rebranding Integral del Sistema de VASPA a TRAZA (*Sistema de Trazabilidad de Programas Analíticos*)
+- **Fecha:** 2026-11-27
+- **Estado:** Implementada
+- **Contexto:** Tras culminar la modernización integral, el circuito secuencial de 5 etapas con trazabilidad completa, el endurecimiento de seguridad, la contenedorización Docker y la suite de pruebas E2E (2025–2026), se definió adoptar la nueva identidad oficial **TRAZA — Sistema de Trazabilidad de Programas Analíticos**, diferenciándola claramente del proyecto base histórico de 2018 (VASPA).
+- **Decisión:**
+  1. Actualizar la identidad del sistema en todas las capas:
+     - **Constantes y rutas URL**: `Constantes::NOMBRE_SISTEMA = "TRAZA"`, `Constantes::NOMBRE_SISTEMA_COMPLETO = "Sistema de Trazabilidad de Programas Analíticos"`, `APPDIR = "traza"`, `APPURL = "http://localhost/traza"`, `WEBROOT = "/var/www/html/traza/"`, `BD_SCHEMA = "bdgef_traza"`.
+     - **Base de datos y scripts SQL**: Renombrar los scripts oficiales a `scriptBD/02_ESTRUCTURA - bdgef_traza.sql`, `scriptBD/03_DATOS - bdgef_traza.sql` y `scriptBD/04_migracion_circuito_traza.sql`, actualizando el esquema por defecto a `bdgef_traza` en `BDConexion.Class.php`, `BDConexionSistema.Class.php`, `.env.example`, `.gitignore`, `docker-compose.yml` y `.github/workflows/ci.yml`.
+     - **Interfaz visual y reportes**: Actualizar `app/index.php`, `gui/navbar.php`, `gui/navbar2.php`, `gui/footer.php`, `vista/panelVA.php`, `vista/informeGerencial.programas.php`, `generarReporteGerencial.php`, `lib/consultaAjax/informeGerencial/`, `modeloSistema/MYPDF.php`, `lib/css/premium.css` y el isotipo (`lib/img/TRAZA_isotipo.png`, eliminando logos heredados con texto VASPA).
+     - **Notificaciones por correo y controladores**: Renombrar `lib/notificacionesMail/notificacionCircuitoVaspa.php` a `lib/notificacionesMail/notificacionCircuitoTraza.php` (clase `notificacionCircuitoTraza`), actualizar las 8 invocaciones en `controlSistema/` y `cron/avisoRetrasoCircuito.php`, asuntos `TRAZA:` y plantillas HTML de correo.
+     - **Infraestructura y QA**: Actualizar `Dockerfile`, `docker-compose.yml` (`traza-app`, `traza-db`, `traza-net`, volúmenes `traza_*`), `composer.json` (`uarg-unpa/traza`), `.htaccess`, `.github/workflows/ci.yml` y la suite E2E en `tests/e2e/` (con `PLAYWRIGHT_BASE_URL` y rutas portables `__DIR__` en helpers PHP).
+  2. Publicar el repositorio completo y su documentación navegable bajo la nueva marca en Google Drive dentro de la carpeta compartida institucional (`SISTEMA DE GESTIÓN DE PROGRAMA ANALÍTICOS / TRAZA - Sistema de Trazabilidad de Programas Analíticos (2025-2026)`).
+- **Consecuencias:** Toda la base de código, despliegue Docker/XAMPP, base de datos, correos, reportes ejecutivos y documentación responden de forma unificada a la identidad **TRAZA**. Para despliegues en XAMPP local, la carpeta en `htdocs/` debe llamarse `traza` (o ajustar `APP_URL` y `DB_NAME` en `.env` si se mantiene temporalmente una ruta heredada).
+
+---
+
+## ADR-026: Reparación del Pipeline CI/CD E2E (Apache Real en `/traza`, SQL Consolidado Compatible MariaDB y Helper Multiplataforma)
+- **Fecha:** 2026-11-27
+- **Estado:** Implementada
+- **Contexto:** El job `e2e-playwright-tests` de GitHub Actions fallaba a los 37 segundos por cuatro causas combinadas: (1) `scriptBD/02_ESTRUCTURA` tenía el esquema heredado de 2018 sin las tablas del circuito ni usuarios unificados y `04_migracion` carecía de `USE bdgef_traza;`; (2) `actions/setup-node@v4` referenciaba `tests/e2e/package-lock.json` inexistente en Git; (3) `tests/e2e/helpers/db.helper.js` hardcodeaba `c:\xampp\php\php.exe` (Windows); y (4) el servidor `php -S 127.0.0.1:8000` no procesa `.htaccess` ni coincide con `http://localhost/traza/`.
+- **Decisión:**
+  1. Consolidar `scriptBD/02_ESTRUCTURA - bdgef_traza.sql` (24 tablas completas), `scriptBD/03_DATOS - bdgef_traza.sql` (28 usuarios y datos de referencia) y `scriptBD/04_migracion_circuito_traza.sql` (idempotente con `USE bdgef_traza;`) con collations compatibles con MariaDB 10.6+ y MySQL 8/9.
+  2. Hacer `tests/e2e/helpers/db.helper.js` multiplataforma (`process.env.PHP_BIN || (win32 ? xampp : 'php')`).
+  3. Actualizar `.github/workflows/ci.yml` para instalar dependencias Composer, quitar el cache de `package-lock.json` ausente y ejecutar Apache 2.4 + PHP 8.2 real vía Docker en `http://localhost/traza/` (`--network host`) para validar todas las reglas `.htaccess` y las 41 pruebas Playwright.
+- **Consecuencias:** Los 4 jobs del pipeline CI/CD de GitHub Actions (`php-lint-and-composer`, `security-audit`, `docker-build` y `e2e-playwright-tests`) reproducen fielmente el entorno real de producción y permiten instalación limpia desde `scriptBD/`.
+
+
+
+
 
 
 

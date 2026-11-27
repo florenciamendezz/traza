@@ -24,7 +24,7 @@ function sendemail($mail_username, $mail_userpassword, $mail_addAddress, $mail_s
 	$mail->SMTPSecure = 'tls';                  // Habilitar encriptacion, `ssl` es aceptada
 	$mail->Port = 587;                          // Puerto TCP  para conectarse 
 	//$mail->setFrom($mail_setFromEmail, $mail_setFromName);//Introduzca la dirección de la que debe aparecer el correo electrónico. Puede utilizar cualquier dirección que el servidor SMTP acepte como válida. El segundo parámetro opcional para esta función es el nombre que se mostrará como el remitente en lugar de la dirección de correo electrónico en sí.
-        $mail->FromName = "Sistema VASPA";
+        $mail->FromName = "Sistema TRAZA";
 	//$mail->addReplyTo($mail_setFromEmail, $mail_setFromName);//Introduzca la dirección de la que debe responder. El segundo parámetro opcional para esta función es el nombre que se mostrará para responder
 	foreach (preg_split('/[,;]+/', (string) $mail_addAddress) as $correoDest) {
 		$correoLimpio = trim($correoDest);
@@ -70,7 +70,7 @@ function enviarNotificacionProfesor($idPrograma) {
     if ($programa->getAprobadoVa() && $programa->getAprobadoDepto()){
         $aprobado = 'aprobado';
         $observaciones = '<br><p>Puede descargar el programa de dicha asignatura, ingresando '
-                . 'al <a href="'.Constantes::HOMEURL.'">Sistema VASPA</a>, o bien puede solicitarlo en Vinculaci&oacute;n '
+                . 'al <a href="'.Constantes::HOMEURL.'">Sistema TRAZA</a>, o bien puede solicitarlo en Vinculaci&oacute;n '
                 . 'Acad&eacute;mica.</p>';
     } else {
         $aprobado = 'desaprobado';
@@ -88,7 +88,7 @@ function enviarNotificacionProfesor($idPrograma) {
                     . '<p>'.$programa->getComentarioVa().'</p>';
         }
         $observaciones .= '<br><p>De acuerdo a las observaciones marcadas, tenga a bien modificar y corregir el '
-                . 'programa de la asignatura, puede hacerlo ingresando al <a href="'.Constantes::HOMEURL.'">Sistema VASPA</a>.</p>';
+                . 'programa de la asignatura, puede hacerlo ingresando al <a href="'.Constantes::HOMEURL.'">Sistema TRAZA</a>.</p>';
     }
     
     // variable donde se alamcenara el mensaje a ser enviado al profesor
@@ -106,7 +106,7 @@ function enviarNotificacionProfesor($idPrograma) {
                             <br>
                             <br>
                             <p>Saludos</p>
-                            <p>Sistema VASPA</p>
+                            <p>Sistema TRAZA</p>
                         </div>
                     </body>
                 </html>';
@@ -121,12 +121,12 @@ function enviarNotificacionProfesor($idPrograma) {
         $mailEdDistancia = defined('MAIL_EDUCACION_DISTANCIA') && MAIL_EDUCACION_DISTANCIA !== '' ? MAIL_EDUCACION_DISTANCIA : 'rfarias@unpa.edu.ar';
         $mailBiblioteca = defined('MAIL_BIBLIOTECA') && MAIL_BIBLIOTECA !== '' ? MAIL_BIBLIOTECA : 'biblioteca@uarg.unpa.edu.ar';
         $destinatariosFinales = $mailEdDistancia . ', ' . $mailBiblioteca;
-        $asuntoAreas = "VASPA: Programa analítico aprobado disponible ({$asignatura->getId()} - {$nombreAsignatura})";
+        $asuntoAreas = "TRAZA: Programa analítico aprobado disponible ({$asignatura->getId()} - {$nombreAsignatura})";
         $mensajeAreas = '<html><body><div>'
             . '<p>Estimados/as referentes de Educaci&oacute;n a Distancia / Rectorado y Biblioteca,</p>'
-            . '<p>Se informa que el programa anal&iacute;tico de la asignatura <b>' . $asignatura->getId() . ' - ' . $asignatura->getNombre() . '</b> (A&ntilde;o ' . $programa->getAnio() . ') ha sido aprobado definitivamente en el Sistema VASPA.</p>'
-            . '<p>Puede consultarse y descargarse desde el <a href="' . Constantes::HOMEURL . '">Sistema VASPA</a>.</p>'
-            . '<br><p>Saludos,<br>Sistema VASPA</p>'
+            . '<p>Se informa que el programa anal&iacute;tico de la asignatura <b>' . $asignatura->getId() . ' - ' . $asignatura->getNombre() . '</b> (A&ntilde;o ' . $programa->getAnio() . ') ha sido aprobado definitivamente en el Sistema TRAZA.</p>'
+            . '<p>Puede consultarse y descargarse desde el <a href="' . Constantes::HOMEURL . '">Sistema TRAZA</a>.</p>'
+            . '<br><p>Saludos,<br>Sistema TRAZA</p>'
             . '</div></body></html>';
         sendemail($mail_username, $mail_userpassword, $destinatariosFinales, $asuntoAreas, $mensajeAreas);
     }

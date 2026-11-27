@@ -1,6 +1,118 @@
-# Registro de Cambios (Changelog) — VASPA
+# Registro de Cambios (Changelog) — TRAZA (ex VASPA)
 
-Todos los cambios relevantes realizados en este proyecto (remediaciones de seguridad, mejoras funcionales, pruebas y configuración) se documentan en este archivo en orden cronológico inverso.
+Todos los cambios relevantes realizados en este proyecto (remediaciones de seguridad, mejoras funcionales, pruebas, rebranding y configuración) se documentan en este archivo en orden cronológico inverso.
+
+---
+
+## [2026-11-27] — Reparación de Pipeline CI/CD (`e2e-playwright-tests`), Consolidación SQL Compatible MariaDB y Publicación en GitHub (`ADR-026`)
+
+### Modificado
+- **`scriptBD/02_ESTRUCTURA - bdgef_traza.sql`, `scriptBD/03_DATOS - bdgef_traza.sql` y `scriptBD/04_migracion_circuito_traza.sql`**: Consolidado el esquema real de las 24 tablas de `bdgef_traza` y los 28 usuarios/datos de referencia con collations compatibles con MariaDB 10.6+ y MySQL 8/9, más migración idempotente con `USE bdgef_traza;`.
+- **`tests/e2e/helpers/db.helper.js`**: Soporte multiplataforma (`PHP_BIN` / Linux `php` / Windows XAMPP) para ejecución en GitHub Actions Ubuntu.
+- **`.github/workflows/ci.yml`**: Reparado el job `e2e-playwright-tests` (instalación de Composer, eliminación de `cache-dependency-path` a `package-lock.json` inexistente y ejecución sobre Apache 2.4 + PHP 8.2 real en `http://localhost/traza/` vía Docker `--network host` para validar cabeceras y reglas `.htaccess`).
+- **`DECISIONES.md`**: Agregado `ADR-026`.
+
+### Verificación
+- **Importación limpia de los 4 scripts SQL**: Verificada sobre base temporal limpia (`24` tablas, `28` usuarios, `0` errores SQL).
+- **Commit y push en GitHub (`florenciamendezz/traza`, rama `main`)**: Cambios publicados y pipeline CI/CD disparado para verificación en GitHub Actions.
+
+---
+
+## [2026-11-27] — Actualización Integral de Documentación, Manuales con Capturas TRAZA y Remoto del Repositorio
+
+### Creado / Actualizado
+- **Manuales Institucionales (`docs/` y Google Drive `01_Documentacion/`)**:
+  - **`Manual de Uso_TRAZA_UNPA UARG.docx`**: Retiradas etiquetas de borrador y marcadores temporales (`[DD/MM/AAAA]`, `[ruta_sistema]`), actualizado subtítulo a *Sistema de Trazabilidad de Programas Analíticos* y reemplazadas **20 capturas de pantalla en alta definición** tomadas directamente sobre `http://localhost/traza/` mostrando `TRAZA UARG` (portada, barras Profesor/VA, Mis Asignaturas, Carga PDF, Revisar Programa, Evaluación/Firma, Vigencias, Monitoreo, Seguimiento, Informe Gerencial con 8 KPIs y gráficos, Carreras, Materias, Planes, Profesores, Usuarios y Roles).
+  - **`Manual de Instalacion_TRAZA_UNPA UARG.docx`**: Actualizados todos los comandos, scripts SQL (`bdgef_traza`, `traza_app`, `02_ESTRUCTURA - bdgef_traza.sql`, `03_DATOS - bdgef_traza.sql`, `04_migracion_circuito_traza.sql`), rutas (`/traza`, `C:\xampp\htdocs\traza`, `/var/www/html/traza`), URL del repositorio (`florenciamendezz/traza`) y regeneradas **7 capturas en alta definición** (6 consolas/terminales + portada operativa TRAZA).
+- **Documentos Institucionales y de Ingeniería (`docs/` y Google Drive `01_Documentacion/`)**:
+  - **`TRAZA - Sistema de Trazabilidad de Programas Analiticos.pdf`** (reemplaza `Sistema de Gestión de Programas Analiticos.pdf`): Actualizado a identidad TRAZA, repositorio `florenciamendezz/traza (rama main)`, stack real PHP 8.2 / Composer 2 / Docker / Playwright 41 E2E, diagrama de arquitectura con `bdgef_traza` y estado de carga pendiente de afectaciones docentes.
+  - **`Guia para personal administrativo - TRAZA.pdf`**: Actualizada a identidad oficial TRAZA con diagrama del circuito de 5 etapas, Google Sign-In institucional y distribución final a Profesor, EaD/Rectorado y Biblioteca.
+  - **`Especificación de requerimientos funcionales.pdf`**, **`Fuentes base del proyecto.pdf`** y **`Modelo de Casos de Uso.pdf`**: Actualizados a la denominación definitiva **TRAZA — Sistema de Trazabilidad de Programas Analíticos** (retirando notas de denominación provisoria).
+- **Repositorio Git y Entrega en Google Drive**:
+  - Actualizada la referencia del repositorio a `https://github.com/florenciamendezz/traza.git` en `.git/config` y `LEEME_ENTREGA_2025-2026.md`.
+  - Regenerado y actualizado `TRAZA_Repositorio_Completo_2025-2026.zip` en Google Drive incluyendo toda la documentación y manuales actualizados dentro de `docs/`.
+
+### Verificación
+- **Auditoría automatizada de ambos `.docx`**: 0 referencias residuales a `vaspa`, `bdgef_vaspa`, `[DD/MM/AAAA]`, `[ruta_sistema]` o `Borrador de Prueba`.
+- **Inspección visual de capturas y PDFs**: Verificadas capturas de portada, barras `TRAZA UARG`, revisión de programa, monitoreo, informe gerencial con KPIs y portada/páginas del Documento Informativo PDF.
+
+---
+
+## [2026-11-27] — Rebranding Integral a TRAZA (*Sistema de Trazabilidad de Programas Analíticos*) y Publicación en Google Drive (`ADR-025`)
+
+### Modificado / Renombrado
+- **Configuración, Rutas y Base de Datos**:
+  - `lib/Constantes.Class.php`: Actualizadas constantes a `NOMBRE_SISTEMA = "TRAZA"`, `NOMBRE_SISTEMA_COMPLETO`, rutas `/traza`, `http://localhost/traza/...` y esquema `bdgef_traza`.
+  - `modelo/BDConexion.Class.php`, `modeloSistema/BDConexionSistema.Class.php`, `.env.example`, `.gitignore`: Esquema por defecto actualizado a `bdgef_traza` y URL por defecto a `http://localhost/traza`.
+  - `scriptBD/`: Renombrados `02_ESTRUCTURA - bdgef_traza.sql`, `03_DATOS - bdgef_traza.sql` y `04_migracion_circuito_traza.sql` con esquema `bdgef_traza`.
+- **Docker, Composer, CI/CD y Seguridad Perimetral**:
+  - `Dockerfile`, `docker-compose.yml` (`traza-app`, `traza-db`, `traza-net`, volúmenes `traza_*`, `traza-security.ini`), `composer.json` (`uarg-unpa/traza`), `.github/workflows/ci.yml` (`TRAZA CI/CD Pipeline`), `.htaccess`, `scriptBD/.htaccess`, `programas/.htaccess`, `archivos/.htaccess`, `lib/Env.Class.php` y `scripts/lint.php`.
+- **Interfaz Web, Reportes y Activos Visuales**:
+  - `lib/img/TRAZA_isotipo.png` (renombrado desde `VASPA_isotipo.png`, eliminados los logos antiguos `VASPA Logo*.png` con texto heredado).
+  - `app/index.php`, `gui/navbar.php`, `gui/navbar2.php`, `gui/footer.php`, `lib/css/premium.css`, `modeloSistema/MYPDF.php`, `gestionarBibliografia/ajaxLibros/addRecord.php`.
+  - `generarReporteGerencial.php`, `vista/panelVA.php`, `vista/informeGerencial.programas.php`, `lib/consultaAjax/informeGerencial/tablaProgramasPDFporCarrera.php` y `tablaProgramasPDFporProfesor.php` (títulos, hoja Excel `Dashboard_TRAZA`, PDF `reporte-traza-*`, variables `trazaChart*` e isotipo base64 limpio sin texto VASPA).
+- **Notificaciones por Correo, Controladores y Cron**:
+  - Renombrado `lib/notificacionesMail/notificacionCircuitoVaspa.php` → `lib/notificacionesMail/notificacionCircuitoTraza.php` (clase `notificacionCircuitoTraza`).
+  - Actualizadas las invocaciones en los 8 controladores de `controlSistema/` y `cron/avisoRetrasoCircuito.php`, resto de archivos en `lib/notificacionesMail/` y plantillas HTML en `lib/plantillaMail/`.
+- **Pruebas E2E (`tests/e2e/`)**:
+  - Actualizados `package.json`, `playwright.config.js` (con soporte `PLAYWRIGHT_BASE_URL` y default `http://localhost/traza/`), helpers PHP portables con `__DIR__`, `auth.helper.js`, `db.helper.js`, `01-autenticacion.spec.js` y `10-seguridad-endurecimiento.spec.js`.
+- **Documentación y Trazabilidad**:
+  - Actualizados `README.md`, `DOCUMENTACION_TECNICA.md`, `docs/seguridad/hardening-entorno-xampp.md`, `DECISIONES.md` (`ADR-025`), `MEMORIA_TRABAJO.md`, `AGENTS.md`, `.agents/rules/trazabilidad-y-memoria.md` y nota de referencia en `INFORME_AUDITORIA.md`.
+- **Entrega en Google Drive**:
+  - Publicada la carpeta `TRAZA - Sistema de Trazabilidad de Programas Analíticos (2025-2026)` dentro de la carpeta compartida institucional con el paquete limpio `TRAZA_Repositorio_Completo_2025-2026.zip` y documentación navegable.
+
+### Verificación
+- **Linting PHP (`php scripts/lint.php`)**: 299/299 archivos PHP del proyecto validados sin errores de sintaxis.
+- **Auditoría de referencias residuales**: Verificación automatizada confirmando 0 referencias residuales a `vaspa` / `bdgef_vaspa` en código fuente, SQL oficial, Docker, CI y pruebas E2E.
+- **Despliegue local (`C:\xampp\htdocs\traza` + `bdgef_traza`)**: Clonado íntegro de `bdgef_vaspa` → `bdgef_traza` (24/24 tablas, 28 usuarios) y verificación HTTP 200 en `http://localhost/traza/app/index.php`.
+- **Suite Automatizada E2E de Playwright (`C:\xampp\htdocs\traza\tests\e2e`)**: **41/41 pruebas aprobadas** (`CP-E2E-01` a `CP-E2E-40`, incluyendo `CP-E2E-26B` y bloqueo HTTP 403 sobre `scriptBD/02_ESTRUCTURA - bdgef_traza.sql`).
+
+---
+
+## [2026-11-23] — Respaldo Completo de la Base de Datos (`bdgef_vaspa`)
+
+### Creado / Respaldo Operativo (no versionado)
+- **`scriptBD/backup_bdgef_vaspa_20261123_145338.sql` (Creado, ignorado por `.gitignore`)**:
+  - Generado volcado completo de la base de datos activa `bdgef_vaspa` (instancia local MySQL Server 9.5 en `127.0.0.1:3306`) utilizando `mysqldump` con opciones `--single-transaction --routines --triggers --events --hex-blob --add-drop-table --set-gtid-purged=OFF --default-character-set=utf8mb4 --databases bdgef_vaspa`.
+  - Ubicado dentro de `scriptBD/`, protegido contra acceso web externo por `scriptBD/.htaccess` (`Require all denied` — cumplimiento `SEC-014`) y excluido del control de versiones mediante `.gitignore` (`scriptBD/backup_*.sql`).
+
+### Verificación
+- **Integridad del volcado**: Código de salida `0`, tamaño `2.17 MB` (`2.276.962` bytes), `24/24` definiciones `CREATE TABLE` exportadas, `22` bloques `INSERT INTO` y cierre verificado (`-- Dump completed on 2026-11-23 14:53:40`).
+
+---
+
+## [2026-11-12] — Mejora Ejecutiva del Dashboard Gerencial y Exportación Avanzada a Excel (`.xlsx` tipo DRE Detallado) y PDF (`.pdf` con Gráficos Incrustados)
+
+### Modificado / Dashboard e Informes Gerenciales
+- **`vista/informeGerencial.programas.php` (Modificado)**:
+  - Rediseñadas las tarjetas de indicadores (`.kpi-card`) en una grilla simétrica **4x2 de tarjetas anchas** (`minmax(235px, 1fr)`), eliminando el recorte de texto (`text-overflow: ellipsis`) y quitando los íconos para que cada título, valor y descripción se lea completo y limpio:
+    - **Total de Asignaturas** (`100% del padrón`).
+    - **Programas Aprobados** (`% aprobación vigente`).
+    - **Sin PDF (Faltantes)** (`% pendiente de carga`).
+    - **Con PDF Cargado** (`% con archivo PDF`).
+    - **En Revisión Activa** (`En circuito de evaluación`).
+    - **Devueltos al Docente** (`Con observaciones`).
+    - **En Atraso (+15 Días)** (`Demora mayor a 15 días`).
+    - **Avance de Aprobación** (tarjeta institucional UNPA `#1d262d` con acento `#9ab300`).
+  - Implementadas las funciones reutilizables `personalizarExcelEjecutivo(xlsx, config)` y `personalizarPdfEjecutivo(doc, config)` conectadas a las 3 pestañas del Informe Gerencial (*Por Carrera*, *Por Profesor Responsable* e *Historial de Presentaciones 5 Años*):
+    - **Exportación Excel (`.xlsx` estilo *"Dashboard Academy"*)**:
+      - Ocultación automática de las líneas de cuadrícula por defecto de Excel (`showGridLines="0"`) para darle aspecto de aplicación de escritorio y renombrado de hoja a `Dashboard_VASPA`.
+      - **Barra superior de navegación en Azul Marino (`#1B4965`)** en la Fila 1 (iniciando directamente desde la Columna A, sin barra lateral izquierda) con bloques tipo pestañas y una **pestaña activa en Blanco (`#FFFFFF`) con texto azul marino en negrita (`Relatorio Detallado`)**.
+      - **Encabezados de tabla en Azul Marino (`#1B4965`)** con texto blanco en negrita, columnas descriptivas en gris suave (`#F3F4F6`) y celdas de estado coloreadas con la paleta exacta de referencia: **Verde Salvia (`#9BC586`) con texto blanco en negrita** para `Sí`/`Aprobado`, **Salmón/Coral (`#F2A679`) con texto blanco en negrita** para `No`/`Falta PDF`/`No presentado`/`Devuelto`, y **Gris claro (`#F3F4F6`) con texto oscuro en negrita** para estados neutros (`En revisión`/`Borrador`).
+    - **Exportación PDF (`.pdf` Ejecutivo)**: Generación de documento mediante `pdfmake` con banner institucional UNPA-UARG, grilla ejecutiva 2x4 de tarjetas KPI a todo color, **incrustación automática de los gráficos de Dona y Barras Comparativas** en alta resolución (`chart.getImageURI()`) y tabla detallada con celdas semafóricas.
+- **`vista/revisar.programa.pdf.php`, `controlSistema/programa.actualizar.pdf.php` y `controlSistema/programa.revisar.actualizar.estado.pdf.php` (Modificados)**:
+  - Retirado el bloque inferior duplicado *"Panel de Evaluación y Comentarios (Exclusivo Escuela / Vinculación)"* (que incluía la opción ambigua *"Solo dejar comentario (Mantener estado)"*), unificando todas las acciones de revisión en los botones principales superiores del circuito (**`Subir PDF Firmado`**, **`Enviar al Siguiente Paso`**, **`Desaprobar y Devolver`** y **`Confirmar Aprobación Final`**) y conservando debajo únicamente el **Historial de Comentarios**.
+  - Incorporado un campo de texto opcional (**`Comentario u observación (opcional)`** / `name="comentarioAprobacion"`) directamente dentro de los modales **`#modalSubirFirmado`** (*Subir Programa PDF Firmado*) y **`#modalAprobarFinal`** (*Confirmar Aprobación Final*), permitiendo a los revisores dejar observaciones o notas al aprobar un programa sin bloquear el avance del circuito, registrándolas en `programa_devoluciones` (con insignia verde **`Nota de Aprobación`**) y notificándolas por correo al docente.
+- **`lib/consultaAjax/informeGerencial/tablaProgramasPDFporCarrera.php` y `lib/consultaAjax/informeGerencial/tablaProgramasPDFporProfesor.php` (Modificados)**:
+  - Actualizada la estructura HTML de las tarjetas KPI para mostrar sub-etiquetas de porcentajes (`% aprobación vigente`, `% pendiente de carga`, `% con archivo PDF`, `100% del padrón`, etc.).
+  - Mejorados los gráficos de Google Charts (`drawDashboardCharts` / `drawDashboardChartsProf`) e implementado renderizado off-screen en **Alta Definición (`1200 x 780 px` ~ 350 DPI)** con tipografía escalada (`fontSize: 28-30`) para que las imágenes capturadas en `window.vaspaChartDonaURI` / `window.vaspaChartBarrasURI` se vean completamente nítidas al incrustarse y hacer zoom en el PDF exportado.
+- **`README.md`, `AGENTS.md` y `.agents/rules/trazabilidad-y-memoria.md` (Creados / Modificados)**:
+  - Redactado el documento maestro [`README.md`](./README.md) con el catálogo exhaustivo de **todas las pantallas activas del sistema (`app/` y `vista/`)**, la matriz de los **5 roles autenticados (`Profesor`, `Director de Escuela`, `Vinculación Académica`, `Director de Departamento`, `Administrador`) + acceso público comunitario**, el diagrama y desglose de los **3 caminos del circuito de 5 etapas** (incluyendo devoluciones y comentarios opcionales al aprobar) y el mapa de la suite E2E de Playwright.
+  - Incorporada la regla obligatoria en [`AGENTS.md`](./AGENTS.md) y [`.agents/rules/trazabilidad-y-memoria.md`](./.agents/rules/trazabilidad-y-memoria.md) para que cualquier cambio futuro en un flujo, rol o pantalla actualice automáticamente `README.md` junto con `CHANGELOG.md`, `DECISIONES.md` y `MEMORIA_TRABAJO.md`.
+
+### Verificación
+- **Linting PHP (`php -l`)**: 0 errores de sintaxis en los 3 archivos modificados.
+- **Suite Automatizada E2E (`specs/08-monitoreo-reportes.spec.js`)**: 3/3 pruebas aprobadas (`CP-E2E-31`, `CP-E2E-32` y `CP-E2E-33`).
 
 ---
 

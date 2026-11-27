@@ -44,7 +44,7 @@ if (isset($_POST['nuevo_apellido']) && isset($_POST['nuevo_nombre'])) {
             . " {$idPrograma}) ";
 /*
  * DEBUG DE QUERY MYSQL
-    $file = fopen("archivoVASPA.txt", "w");
+    $file = fopen("archivoTRAZA.txt", "w");
     fwrite($file, $query . PHP_EOL);
     fclose($file);
  */

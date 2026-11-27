@@ -74,10 +74,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $conexion->autocommit(TRUE);
         
         // Enviar notificación por mail (M11) si la clase existe
-        if (file_exists('../lib/notificacionesMail/notificacionCircuitoVaspa.php')) {
-            include_once '../lib/notificacionesMail/notificacionCircuitoVaspa.php';
-            if (class_exists('notificacionCircuitoVaspa')) {
-                notificacionCircuitoVaspa::notificarVacanciaCambio($vacancia);
+        if (file_exists('../lib/notificacionesMail/notificacionCircuitoTraza.php')) {
+            include_once '../lib/notificacionesMail/notificacionCircuitoTraza.php';
+            if (class_exists('notificacionCircuitoTraza')) {
+                notificacionCircuitoTraza::notificarVacanciaCambio($vacancia);
             }
         }
         

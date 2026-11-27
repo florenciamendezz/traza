@@ -31,6 +31,6 @@
         Sesi&oacute;n activa: <strong><?= htmlspecialchars($_SESSION['usuario']->nombre, ENT_QUOTES, 'UTF-8'); ?></strong>
         &nbsp;|&nbsp; UNPA-UARG
     <?php else: ?>
-        Sistema VASPA &nbsp;|&nbsp; &copy; Servicio de Inform&aacute;tica y Telecomunicaciones (SIT) - UNPA-UARG
+        Sistema TRAZA &nbsp;|&nbsp; &copy; Servicio de Inform&aacute;tica y Telecomunicaciones (SIT) - UNPA-UARG
     <?php endif; ?>
 </footer>

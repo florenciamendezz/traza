@@ -1,5 +1,5 @@
 <?php
-require_once 'c:/xampp/htdocs/vaspa/modeloSistema/BDConexionSistema.Class.php';
+require_once __DIR__ . '/../../../modeloSistema/BDConexionSistema.Class.php';
 $db = BDConexionSistema::getInstancia();
 
 $db->query("SET FOREIGN_KEY_CHECKS = 0");

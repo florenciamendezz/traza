@@ -109,14 +109,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['idPrograma'])) {
         }
 
         // Intentar enviar notificación si existe la librería
-        $mailLib = '../lib/notificacionesMail/notificacionCircuitoVaspa.php';
+        $mailLib = '../lib/notificacionesMail/notificacionCircuitoTraza.php';
         if (file_exists($mailLib)) {
             include_once $mailLib;
-            if (class_exists('notificacionCircuitoVaspa')) {
+            if (class_exists('notificacionCircuitoTraza')) {
                 $idAsignatura = $programa->getIdAsignatura();
                 $anio = $programa->getAnio();
                 if ($notificacionFn == 'notificarEnvioAEscuela') {
-                    notificacionCircuitoVaspa::notificarEnvioAEscuela($idAsignatura, $anio);
+                    notificacionCircuitoTraza::notificarEnvioAEscuela($idAsignatura, $anio);
                 } elseif ($notificacionFn == 'notificarEnvioAVA') {
                     $origen = 'Escuela';
                     if ($rolNombre == 'Profesor') {
@@ -124,9 +124,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['idPrograma'])) {
                     } elseif ($rolNombre == 'Director de Departamento') {
                         $origen = 'Departamento';
                     }
-                    notificacionCircuitoVaspa::notificarEnvioAVA($idAsignatura, $anio, $origen);
+                    notificacionCircuitoTraza::notificarEnvioAVA($idAsignatura, $anio, $origen);
                 } elseif ($notificacionFn == 'notificarEnvioADepto') {
-                    notificacionCircuitoVaspa::notificarEnvioADepto($idAsignatura, $anio);
+                    notificacionCircuitoTraza::notificarEnvioADepto($idAsignatura, $anio);
                 }
             }
         }

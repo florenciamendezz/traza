@@ -189,9 +189,9 @@ $paginaActual = basename($_SERVER['PHP_SELF'] ?? '');
 <nav class="navbar navbar-expand-lg navbar-dark navbar-premium">
 
     <a class="navbar-brand" href="../vista/inicio.php">
-        <img src="../lib/img/VASPA_isotipo.png" width="38" height="30" alt="VASPA">
+        <img src="../lib/img/TRAZA_isotipo.png" width="38" height="30" alt="TRAZA">
         <span class="brand-text-wrap">
-            <span class="brand-main">VASPA UARG</span>
+            <span class="brand-main">TRAZA UARG</span>
             <span class="brand-sub">SIT UNPA-UARG</span>
         </span>
     </a>

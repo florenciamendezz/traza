@@ -3,7 +3,7 @@ const { test, expect } = require('@playwright/test');
 const { USUARIOS_PRUEBA, iniciarSesionComo, cerrarSesion } = require('../helpers/auth.helper');
 const { crearMonitor } = require('../helpers/logger.helper');
 
-test.describe('Módulo 01: Autenticación y Control de Credenciales (VASPA)', () => {
+test.describe('Módulo 01: Autenticación y Control de Credenciales (TRAZA)', () => {
 
   test.afterEach(async ({ page }) => {
     // Cerrar sesión después de cada prueba para aislar el estado
