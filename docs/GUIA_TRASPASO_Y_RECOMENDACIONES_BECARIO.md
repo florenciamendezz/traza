@@ -57,8 +57,9 @@ Al momento de esta entrega, el sistema **TRAZA** (evolución integral del proyec
 1. **Carga definitiva de datos de profesores responsables (`bdgef_traza`):**
    - Los scripts SQL actuales contienen la estructura completa y datos base de referencia/pruebas.
    - La asignación definitiva de profesores responsables por asignatura se realiza en base a las **afectaciones docentes emitidas por la universidad** y depende de recibir la totalidad de dicha información por parte de los **Directores de ambos Departamentos Académicos** (Ciencias Exactas y Naturales, y Ciencias Sociales). Ver nota detallada en Drive (`02_Scripts_Base_de_Datos/Para la carga de datos a traza.../NOTA - Estado de Carga de Datos Iniciales`).
-2. **Requerimiento adicional pendiente:**
-   - Resta definir e implementar un requerimiento operativo adicional que no estaba contemplado en la documentación inicial.
+2. **Requerimiento funcional pendiente (Plazos de entrega por cuatrimestre — `RF-28`):**
+   - Resta implementar la funcionalidad para **asignar un plazo de presentación diferenciado a cada asignatura según corresponda al 1.° cuatrimestre o al 2.° cuatrimestre** (ventanas/fechas límite de carga y seguimiento por cuatrimestre).
+   - Este requerimiento **no se implementó todavía porque aún no se definió institucionalmente el período exacto** que regirá para cada cuatrimestre. Una vez que Vinculación Académica / Secretaría Académica confirme el criterio de fechas (o si las fechas serán configurables año a año desde el panel de VA), podrá incorporarse como el siguiente incremento sobre la base actual.
 3. **Configuración productiva final (SIT UNPA-UARG):**
    - Registrar credenciales reales de **Google Cloud OAuth 2.0** en `app/index.php` con el dominio productivo (`https://www.uarg.unpa.edu.ar`) y cargar la **Contraseña de Aplicación SMTP** institucional en `.env` con `APP_ENV=production` y `APP_DEBUG=false`.
    - Configurar la tarea programada diaria CLI para `cron/avisoRetrasoCircuito.php` (alertas +15 días).

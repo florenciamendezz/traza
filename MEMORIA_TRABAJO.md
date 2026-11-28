@@ -3,7 +3,8 @@
 > **Última actualización:** 2026-11-27  
 > **Identidad actual del sistema:** **TRAZA — Sistema de Trazabilidad de Programas Analíticos** (`ADR-025`, rutas `/traza`, BD `bdgef_traza`).  
 > **Fase actual:** Finalización exitosa de **Fase 4** + **Mejoras Funcionales y Visuales** + **Rebranding Integral a TRAZA (Código, BD `bdgef_traza`, Despliegue Local `/traza`, Manuales con Capturas TRAZA, PDFs y Google Drive)**. **PROYECTO 100% COMPLETADO** *(carga definitiva de profesores responsables pendiente de afectaciones docentes de ambos Departamentos)*.  
-> **Suite E2E de referencia:** 41/41 tests aprobados en `C:\xampp\htdocs\traza\tests\e2e` (`npx playwright test`).
+> **Suite E2E de referencia:** 44/44 tests aprobados en `C:\xampp\htdocs\traza\tests\e2e` (`npx playwright test`).  
+> **Requerimiento futuro pendiente de definición (`RF-28`):** Plazos de presentación diferenciados por 1.° y 2.° cuatrimestre por asignatura (aún sin período definido institucionalmente).
 
 ---
 

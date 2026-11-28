@@ -159,21 +159,31 @@ class ManejadorAsignatura {
      * @return Asignatura[]
      */
     function getAsignaturasDeCarrera($codCarrera, $anio) {
-        // La siguiente consulta devuelve el codigo de todas las asignaturas que pertenecen a un plan de una carrera
-        // Para saber cual es el plan correcto de la carrera se utiliza el anio
-        $this->query = "SELECT asignatura.nombre, asignatura.id FROM carrera JOIN plan JOIN plan_asignatura JOIN asignatura" .
-                " WHERE carrera.id = idCarrera AND plan.id = plan_asignatura.idPlan "
-                . "AND asignatura.id = idAsignatura AND carrera.id LIKE '$codCarrera' AND anio_inicio <= $anio"
-                . " AND (anio_fin >= $anio OR anio_fin is NULL)";
-        $this->datos = BDConexionSistema::getInstancia()->query($this->query);
+        // Devuelve todas las asignaturas activas asociadas a la carrera (sin quedar bloqueadas por planes de estudio),
+        // manteniendo compatibilidad con asignaturas vinculadas a planes vigentes para a?os hist?ricos.
+        $db = BDConexionSistema::getInstancia();
+        $anioInt = intval($anio);
+        $stmt = $db->prepare(
+            "SELECT DISTINCT a.id, a.nombre
+             FROM asignatura a
+             LEFT JOIN carrera_asignatura ca ON a.id = ca.idAsignatura AND ca.idCarrera = ? AND ca.activo = 1
+             LEFT JOIN plan_asignatura pa ON a.id = pa.idAsignatura
+             LEFT JOIN plan p ON pa.idPlan = p.id AND p.idCarrera = ? AND p.anio_inicio <= ? AND (p.anio_fin >= ? OR p.anio_fin IS NULL)
+             WHERE ca.idAsignatura IS NOT NULL OR p.id IS NOT NULL
+             ORDER BY a.nombre ASC"
+        );
         $Asignaturas = NULL;
-        if ($this->datos->num_rows > 0) {
-            for ($x = 0; $x < $this->datos->num_rows; $x++) {
-                $resultado = $this->datos->fetch_assoc();
-                $Asignaturas[] = new Asignatura($resultado['id'], null);
+        if ($stmt) {
+            $stmt->bind_param("ssii", $codCarrera, $codCarrera, $anioInt, $anioInt);
+            $stmt->execute();
+            $this->datos = $stmt->get_result();
+            if ($this->datos && $this->datos->num_rows > 0) {
+                while ($resultado = $this->datos->fetch_assoc()) {
+                    $Asignaturas[] = new Asignatura($resultado['id'], null);
+                }
             }
+            $stmt->close();
         }
-
         unset($this->query);
         unset($this->datos);
 

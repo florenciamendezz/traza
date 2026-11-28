@@ -26,7 +26,10 @@ Todos los cambios relevantes realizados en este proyecto (remediaciones de segur
 
 ### Verificación
 - **Sintaxis PHP (`php -l`)**: 10/10 archivos modificados sin errores de sintaxis.
-- **Suite E2E Playwright (`npx playwright test`)**: 41/41 pruebas aprobadas en `http://localhost/traza/`.
+- **Corrección Anti-CSRF en `vista/asignaturasDeProfesor.php`**: Agregado `ControlAcceso::campoCsrf()` faltante en `#formEnviarRevision` (detectado al automatizar el circuito completo de punta a punta).
+- **Corrección de Descarga Pública y Portada Pública (`vista/programa.descargarPDF.php`, `lib/consultaAjax/visualizar.programa.cargar.carreras.php`, `controlSistema/ManejadorAsignatura.php`)**: Evaluada la descarga pública de programas aprobados antes de instanciar `ControlAcceso` (evitando redirección al login desde el enlace del correo) y desacoplada la consulta pública de carreras y asignaturas respecto de la vigencia de planes de estudio (`carrera_asignatura.activo = 1`).
+- **Nuevo Módulo 11 de Pruebas E2E (`tests/e2e/specs/11-circuito-completo-y-requerimientos.spec.js`)**: Agregados `CP-E2E-41`, `CP-E2E-42` y `CP-E2E-43` validando el circuito completo de 5 etapas, los 3 estados de comentario (solo Escuela y VA), recarga opcional, descarga pública sin login, portada pública y reporte 5 años por Escuela/Docente (**44 pruebas E2E en total**).
+- **Documentación del Requerimiento Pendiente (`RF-28`)**: Documentado formalmente en `Especificación de requerimientos funcionales.pdf`, `TRAZA - Sistema de Trazabilidad de Programas Analiticos.pdf` y `docs/GUIA_TRASPASO_Y_RECOMENDACIONES_BECARIO.md` el requerimiento pendiente de **plazos diferenciados por 1.° y 2.° cuatrimestre por asignatura** (período aún no definido institucionalmente).
 
 ---
 

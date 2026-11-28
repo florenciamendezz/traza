@@ -140,7 +140,8 @@ Las pruebas de extremo a extremo se encuentran en [`tests/e2e/specs/`](./tests/e
 | [`07-circuito-programas.spec.js`](./tests/e2e/specs/07-circuito-programas.spec.js) | `CP-E2E-27` a `CP-E2E-30` | Subida de PDF por Profesor, envío a revisión, aprobación con firma y comentario opcional, y devolución con observaciones. |
 | [`08-monitoreo-reportes.spec.js`](./tests/e2e/specs/08-monitoreo-reportes.spec.js) | `CP-E2E-31` a `CP-E2E-33` | Monitoreo del circuito, Panel de Vigencias (`panelVA.php`) e Informe Gerencial (KPIs, gráficos HD, exportación Excel y PDF). |
 | [`09-manejo-errores.spec.js`](./tests/e2e/specs/09-manejo-errores.spec.js) | `CP-E2E-34` a `CP-E2E-35` | Rechazo de archivos no-PDF (validación MIME real) y manejo limpio de parámetros inválidos sin exponer errores fatales. |
-| [`10-seguridad-endurecimiento.spec.js`](./tests/e2e/specs/10-seguridad-endurecimiento.spec.js) | `CP-E2E-36` a `CP-E2E-41` | Cabeceras HTTP de seguridad, cookies `HttpOnly/SameSite`, bloqueo HTTP 403 en `scriptBD/`, protección Anti-CSRF y soporte multi-email en VA. |
+| [`10-seguridad-endurecimiento.spec.js`](./tests/e2e/specs/10-seguridad-endurecimiento.spec.js) | `CP-E2E-36` a `CP-E2E-40` | Cabeceras HTTP de seguridad, cookies `HttpOnly/SameSite`, bloqueo HTTP 403 en `scriptBD/`, protección Anti-CSRF y soporte multi-email en VA. |
+| [`11-circuito-completo-y-requerimientos.spec.js`](./tests/e2e/specs/11-circuito-completo-y-requerimientos.spec.js) | `CP-E2E-41` a `CP-E2E-43` | Circuito completo de 5 etapas con 3.° estado de comentario (solo Escuela y VA) + recarga opcional, bloqueo de comentarios en Depto, firma final con envío completo, acceso externo sin login y reporte 5 años por Escuela y Docente. |
 
 ### Cómo ejecutar todas las pruebas de Playwright:
 ```powershell

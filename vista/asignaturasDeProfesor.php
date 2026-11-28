@@ -409,6 +409,7 @@ if (!$mostrarError){
 
         <!-- Formulario POST Oculto para Enviar a Revisión -->
         <form id="formEnviarRevision" action="../controlSistema/programa.enviar.revision.php" method="POST" style="display:none;">
+            <?= ControlAcceso::campoCsrf(); ?>
             <input type="hidden" name="idPrograma" id="idProgramaEnviar">
         </form>
 

@@ -4,9 +4,10 @@ $db = BDConexionSistema::getInstancia();
 
 $db->query("SET FOREIGN_KEY_CHECKS = 0");
 
-// Eliminar programas de prueba creados durante los tests
-$db->query("DELETE FROM programa_pdf_detalle WHERE id_asignatura IN ('0174', '1108') AND fecha_carga >= CURDATE()");
-$db->query("DELETE FROM programa WHERE idAsignatura IN ('0174', '1108') AND fechaCarga >= CURDATE()");
+// Eliminar programas de prueba creados durante los tests (año en curso)
+$db->query("DELETE FROM programa_devoluciones WHERE comentario LIKE 'TEST E2E:%'");
+$db->query("DELETE FROM programa_pdf_detalle WHERE id_asignatura IN ('0174', '1108') AND anio = YEAR(CURDATE())");
+$db->query("DELETE FROM programa WHERE idAsignatura IN ('0174', '1108') AND anio = YEAR(CURDATE())");
 
 // Eliminar carreras de prueba
 $db->query("DELETE FROM carrera WHERE id IN ('990', '991') OR nombre LIKE 'TEST_E2E_%'");

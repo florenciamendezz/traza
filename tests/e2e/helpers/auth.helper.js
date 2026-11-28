@@ -53,32 +53,32 @@ const USUARIOS_PRUEBA = {
  * @param {string} nombre
  */
 async function iniciarSesionComo(page, email, nombre) {
-  await page.goto('app/index.php');
-  await page.waitForLoadState('networkidle');
+  await page.goto('app/index.php', { waitUntil: 'domcontentloaded' });
 
-  // Enviar formulario POST de bypass nativo de desarrollo
-  await page.evaluate(({ emailVal, nombreVal }) => {
-    const form = document.createElement('form');
-    form.method = 'POST';
-    form.action = 'index.php';
+  // Enviar formulario POST de bypass nativo de desarrollo sin race condition de navegación
+  await Promise.all([
+    page.waitForNavigation({ waitUntil: 'load' }),
+    page.evaluate(({ emailVal, nombreVal }) => {
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = 'index.php';
 
-    const emailInput = document.createElement('input');
-    emailInput.type = 'hidden';
-    emailInput.name = 'email';
-    emailInput.value = emailVal;
-    form.appendChild(emailInput);
+      const emailInput = document.createElement('input');
+      emailInput.type = 'hidden';
+      emailInput.name = 'email';
+      emailInput.value = emailVal;
+      form.appendChild(emailInput);
 
-    const nombreInput = document.createElement('input');
-    nombreInput.type = 'hidden';
-    nombreInput.name = 'nombre';
-    nombreInput.value = nombreVal;
-    form.appendChild(nombreInput);
+      const nombreInput = document.createElement('input');
+      nombreInput.type = 'hidden';
+      nombreInput.name = 'nombre';
+      nombreInput.value = nombreVal;
+      form.appendChild(nombreInput);
 
-    document.body.appendChild(form);
-    form.submit();
-  }, { emailVal: email, nombreVal: nombre });
-
-  await page.waitForNavigation({ waitUntil: 'networkidle' });
+      document.body.appendChild(form);
+      form.submit();
+    }, { emailVal: email, nombreVal: nombre }),
+  ]);
 }
 
 /**
