@@ -4,6 +4,25 @@ Todos los cambios relevantes realizados en este proyecto (remediaciones de segur
 
 ---
 
+## [2026-11-29] — Ajuste Definitivo de Desplegables `bootstrap-select` con Textos Largos (`asignaturas.profesores.php` y Vistas Relacionadas)
+
+### Corregido / Modificado
+- **Estilos globales de desplegables (`lib/css/premium.css`)**:
+  - Limitado el ancho de `.bootstrap-select .dropdown-menu` exactamente al del botón contenedor (`width: 100% !important; min-width: 100% !important; max-width: 100% !important; box-sizing: border-box !important;`), con `overflow-x: hidden !important;` en `.inner` y salto de línea automático (`white-space: normal !important; overflow-wrap: break-word;`) en las opciones. Evita que nombres de carreras extensos desborden el menú y desplacen la pantalla o la barra de navegación.
+- **Asociar Profesores a Asignaturas (`vista/asignaturas.profesores.php`)**:
+  - Reordenado `<link rel="stylesheet" href="../lib/css/premium.css?v=20261129b" />` después de `bootstrap-select.min.css` para respetar la precedencia de estilos.
+  - Eliminado doble recuadro visual de `.select-premium` en los selectores de profesor de la tabla y agregado `data-container="body"` para evitar recortes dentro de `.table-responsive`.
+- **Cobertura de estilos y cache-busting (`vista/`, `app/`)**:
+  - Incorporado `premium.css?v=20261129b` en 3 vistas adicionales con `selectpicker` que no lo cargaban (`vista/asignatura.equipoCatedra.php`, `vista/programa.seguirPdf.php`, `vista/subir.programa.formulario.php`) y actualizado el versionado de caché a `?v=20261129b` en todas las vistas.
+- **Pruebas E2E (`tests/e2e/specs/12-cobertura-pantallas-y-enlaces.spec.js`)**:
+  - Ampliado `CP-E2E-45` para validar geométrica y visualmente el despliegue de `#filtroCarrera` en `vista/asignaturas.profesores.php` (ancho del menú ≤ ancho del botón y cero scroll horizontal).
+
+### Verificación
+- **Linting PHP (`php scripts/lint.php`)**: 299/299 archivos sin errores.
+- **Pruebas E2E Playwright (`12-cobertura-pantallas-y-enlaces.spec.js`)**: 4/4 pruebas aprobadas (incluyendo `CP-E2E-45` sobre `asignaturas.profesores.php`, `carreras.materias.php` y `carreras.php`) + inspección visual de capturas.
+
+---
+
 ## [2026-11-29] — Correcciones Visuales Globales (DataTables y Dropdowns), Pestañas de Revisión, Monitoreo y Cobertura Total de 48 Pantallas (`ADR-029`)
 
 ### Corregido / Agregado

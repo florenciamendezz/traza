@@ -120,7 +120,7 @@ $resAsignaturas = $conexion->query($sqlAsignaturas);
     <link rel="stylesheet" href="../lib/datatable/dataTables.bootstrap4.min.css" />
     <script type="text/javascript" src="../lib/datatable/jquery.dataTables.min.js"></script>
     <script type="text/javascript" src="../lib/datatable/dataTables.bootstrap4.min.js"></script>
-    <link rel="stylesheet" href="../lib/css/premium.css?v=20261129" />
+    <link rel="stylesheet" href="../lib/css/premium.css?v=20261129b" />
     
     <style>
         .badge-depto {

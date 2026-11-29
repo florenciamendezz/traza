@@ -108,7 +108,7 @@ if (!$mostrarError){
         <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
         
         <!-- Estilos Premium comunes -->
-        <link rel="stylesheet" href="../lib/css/premium.css?v=20261129" />
+        <link rel="stylesheet" href="../lib/css/premium.css?v=20261129b" />
 
     </head>
     <body>

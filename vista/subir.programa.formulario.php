@@ -47,6 +47,7 @@ if (!is_dir($directorio)){
         <script type="text/javascript" src="../lib/bootstrap-4.1.1-dist/js/bootstrap.min.js"></script>
         <link rel="stylesheet" href="../lib/bootstrap-4.1.1-dist/css/bootstrap.css" />
         <link href="../lib/bootstrap-select/bootstrap-select.min.css" rel="stylesheet"/>
+        <link rel="stylesheet" href="../lib/css/premium.css?v=20261129b" />
         <script src="../lib/bootstrap-select/bootstrap-select.min.js"></script>
         <link rel="stylesheet" href="../lib/open-iconic-master/font/css/open-iconic-bootstrap.css" />
         <script src="../lib/bootbox/bootbox.js"></script>

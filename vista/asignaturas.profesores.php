@@ -66,7 +66,6 @@ if ($resAsignaturas) {
     <link rel="stylesheet" href="../lib/bootstrap-4.1.1-dist/css/bootstrap.css" />
     <link rel="stylesheet" href="../lib/open-iconic-master/font/css/open-iconic-bootstrap.css" />
     <link rel="stylesheet" href="../lib/datatable/dataTables.bootstrap4.min.css" />
-    <link rel="stylesheet" href="../lib/css/premium.css?v=20261129" />
     
     <script type="text/javascript" src="../lib/JQuery/jquery-3.3.1.js"></script>
     <script src="../lib/popper/popper.min.js"></script>
@@ -74,6 +73,7 @@ if ($resAsignaturas) {
     
     <!-- Bootstrap Select CSS & JS -->
     <link href="../lib/bootstrap-select/bootstrap-select.min.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="../lib/css/premium.css?v=20261129b" />
     <script src="../lib/bootstrap-select/bootstrap-select.min.js"></script>
     
     <script type="text/javascript" src="../lib/datatable/jquery.dataTables.min.js"></script>
@@ -138,6 +138,15 @@ if ($resAsignaturas) {
             border-color: #6366f1;
             outline: 0;
             box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+        }
+
+        .table-premium .bootstrap-select.select-premium {
+            border: none !important;
+            padding: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            width: 100% !important;
+            max-width: 100% !important;
         }
 
         /* Ajustar el tamaño de fuente y diseño de bootstrap-select en la tabla */
@@ -273,7 +282,7 @@ if ($resAsignaturas) {
                                         </div>
                                     </td>
                                     <td>
-                                        <select class="selectpicker select-premium" multiple data-live-search="true" data-actions-box="true" data-width="100%" onchange="cambiarProfesores('<?= htmlspecialchars($asig['id']); ?>', $(this).val())" title="-- Sin responsable --" data-selected-text-format="count > 2">
+                                        <select class="selectpicker select-premium" multiple data-live-search="true" data-actions-box="true" data-width="100%" data-container="body" onchange="cambiarProfesores('<?= htmlspecialchars($asig['id']); ?>', $(this).val())" title="-- Sin responsable --" data-selected-text-format="count > 2">
                                             <?php foreach ($profesores as $prof): ?>
                                                 <option value="<?= $prof['id']; ?>" <?= (in_array($prof['id'], $asig['responsables'])) ? 'selected' : ''; ?>>
                                                     <?= htmlspecialchars($prof['apellido'] . ', ' . $prof['nombre']); ?>

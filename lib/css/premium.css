@@ -258,16 +258,23 @@ select.selectpicker,
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
     font-family: 'Roboto', sans-serif;
     font-size: 0.96rem;
-    min-width: 100%;
-    max-width: calc(100vw - 24px) !important;
-    box-sizing: border-box;
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+.bootstrap-select .dropdown-menu .inner {
+    overflow-x: hidden !important;
 }
 
 .bootstrap-select .dropdown-menu li a,
-.bootstrap-select .dropdown-menu .dropdown-item {
+.bootstrap-select .dropdown-menu .dropdown-item,
+.bootstrap-select .dropdown-menu li a span.text {
     white-space: normal !important;
     overflow-wrap: break-word;
     word-break: normal;
+    display: block;
 }
 
 .bootstrap-select.open,

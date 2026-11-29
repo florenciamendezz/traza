@@ -713,7 +713,7 @@ if ($rol == PermisosSistema::ROL_PROFESOR) {
     <!-- CSS & JS -->
     <link rel="stylesheet" href="../lib/bootstrap-4.1.1-dist/css/bootstrap.css" />
     <link rel="stylesheet" href="../lib/open-iconic-master/font/css/open-iconic-bootstrap.css" />
-    <link rel="stylesheet" href="../lib/css/premium.css?v=20261129" />
+    <link rel="stylesheet" href="../lib/css/premium.css?v=20261129b" />
     <script type="text/javascript" src="../lib/JQuery/jquery-3.3.1.js"></script>
     <script type="text/javascript" src="../lib/bootstrap-4.1.1-dist/js/bootstrap.min.js"></script>
     

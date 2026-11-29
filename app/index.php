@@ -25,7 +25,7 @@ include_once __DIR__ . '/../lib/ControlAcceso.Class.php';
         <title><?php echo Constantes::NOMBRE_SISTEMA; ?> - Bienvenida</title>
         
         <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
-        <link rel="stylesheet" href="../lib/css/premium.css?v=20261129" />
+        <link rel="stylesheet" href="../lib/css/premium.css?v=20261129b" />
         <style>
             .card-welcome {
                 background: #ffffff;

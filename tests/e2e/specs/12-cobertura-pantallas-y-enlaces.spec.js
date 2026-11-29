@@ -213,7 +213,32 @@ test.describe('Módulo 12: Cobertura Total de Pantallas, Botones/Enlaces, UI y M
       }
     }
 
-    // 5. Verificar Vigencias (panelVA.php)
+    // 5. Verificar Asociar Profesores a Asignaturas: dropdown #filtroCarrera NO debe estirar ni correr la pantalla
+    const respAsigProf = await page.goto('vista/asignaturas.profesores.php', { waitUntil: 'load' });
+    await verificarPaginaSana(page, respAsigProf, 'vista/asignaturas.profesores.php');
+    await page.locator('button[data-id="filtroCarrera"]').click();
+    const menuFiltroCarrera = page.locator('.bootstrap-select.show .dropdown-menu.show').first();
+    await expect(menuFiltroCarrera).toBeVisible();
+    const metricasAsigProf = await page.evaluate(() => {
+      const btn = document.querySelector('button[data-id="filtroCarrera"]');
+      const menu = document.querySelector('.bootstrap-select.show .dropdown-menu.show');
+      const btnRect = btn ? btn.getBoundingClientRect() : null;
+      const menuRect = menu ? menu.getBoundingClientRect() : null;
+      return {
+        innerWidth: window.innerWidth,
+        scrollWidth: document.documentElement.scrollWidth,
+        btnWidth: btnRect ? btnRect.width : 0,
+        menuWidth: menuRect ? menuRect.width : 0,
+        menuRight: menuRect ? menuRect.right : 0,
+      };
+    });
+    await page.screenshot({ path: path.resolve(__dirname, '../screenshots/CP-E2E-45_asignaturas_profesores_dropdown.png') });
+    expect(metricasAsigProf.menuWidth, 'El menú de Filtrar por Carrera debe tener ancho legible (>= 250px)').toBeGreaterThanOrEqual(250);
+    expect(metricasAsigProf.menuWidth, 'El menú de Filtrar por Carrera debe respetar exactamente el ancho de su botón').toBeLessThanOrEqual(metricasAsigProf.btnWidth + 10);
+    expect(metricasAsigProf.scrollWidth, 'El menú de Filtrar por Carrera no debe generar scroll horizontal').toBeLessThanOrEqual(metricasAsigProf.innerWidth + 2);
+    expect(metricasAsigProf.menuRight, 'El menú de Filtrar por Carrera no debe desbordar a la derecha').toBeLessThanOrEqual(metricasAsigProf.innerWidth + 2);
+
+    // 6. Verificar Vigencias (panelVA.php)
     const respPanelVA = await page.goto('vista/panelVA.php', { waitUntil: 'load' });
     await verificarPaginaSana(page, respPanelVA, 'vista/panelVA.php');
 
