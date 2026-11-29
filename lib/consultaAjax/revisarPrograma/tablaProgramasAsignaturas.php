@@ -81,17 +81,17 @@ if (isset($_POST['codCarrera'])){
     // Si se especificó un plan concreto (distinto de 'todos' y de '-1')
     if (!empty($codPlan) && $codPlan !== 'todos' && $codPlan !== '-1') {
         $codPlanEsc = $db->real_escape_string($codPlan);
-        $queryAsignaturas = "SELECT DISTINCT a.id, a.nombre, a.idDepartamento 
+        $queryAsignaturas = "SELECT DISTINCT a.id, a.nombre, a.idDepartamento, a.es_institucional 
                                FROM asignatura a
                                JOIN plan_asignatura pa ON a.id = pa.idAsignatura
                                WHERE pa.idPlan = '{$codPlanEsc}'
                                ORDER BY a.nombre ASC";
     } else {
         // Obtener todas las asignaturas de la carrera
-        $queryAsignaturas = "SELECT DISTINCT a.id, a.nombre, a.idDepartamento 
+        $queryAsignaturas = "SELECT DISTINCT a.id, a.nombre, a.idDepartamento, a.es_institucional 
                                FROM asignatura a
                                JOIN carrera_asignatura ca ON a.id = ca.idAsignatura
-                               WHERE ca.idCarrera = '{$codCarreraEsc}'
+                               WHERE ca.idCarrera = '{$codCarreraEsc}' AND ca.activo = 1
                                ORDER BY a.nombre ASC";
     }
     
@@ -127,7 +127,7 @@ if (isset($_POST['codCarrera'])){
             
             if ($data) {
                 // Determinar estado y ubicación
-                $info = getStatusInfo($data);
+                $info = getStatusInfo($data, !empty($asignatura['es_institucional']));
                 $estado = $info['estado'];
                 $badgeClass = $info['badgeClass'];
                 $ubicacion = $info['ubicacion'];
@@ -181,7 +181,8 @@ if (isset($_POST['codCarrera'])){
         if ($resultadoAsignaturas && $resultadoAsignaturas->num_rows > 0) {
             while ($asignatura = $resultadoAsignaturas->fetch_assoc()) {
                 $data = getLatestProgramData($asignatura['id']);
-                if ($data && $data['enRevision'] == 1 && $data['aprobadoEscuela'] == 1 && $data['aprobadoVa'] === null && $data['fueDesaprobado'] == 0) {
+                $saltaEscuela = (!empty($asignatura['es_institucional']) || ($data && $data['aprobadoEscuela'] == 1));
+                if ($data && $data['enRevision'] == 1 && $saltaEscuela && $data['aprobadoVa'] === null && $data['fueDesaprobado'] == 0) {
                     $countP1++;
                     $fechaCarga = new DateTime($data['fechaCarga']);
                     $link = ($data['origen'] == 'pdf') ? "revisar.programa.pdf.php?id=".$data['id'] : "revisar.programa.php?id=".$data['id'];
@@ -269,9 +270,9 @@ if (isset($_POST['codCarrera'])){
                 
                 $esPendiente = false;
                 
-                if ($rol == 'Director de Escuela') {
-                    // Escuela: en_revision = 1 y aprobado_escuela IS NULL
-                    if ($data['enRevision'] == 1 && $data['aprobadoEscuela'] === null && $data['fueDesaprobado'] == 0) {
+                if ($rol == 'DEscuela' || $rol == 'Director de Escuela') {
+                    // Escuela: en_revision = 1, aprobado_escuela IS NULL y no es institucional
+                    if ($data['enRevision'] == 1 && $data['aprobadoEscuela'] === null && $data['fueDesaprobado'] == 0 && empty($asignatura['es_institucional'])) {
                         $esPendiente = true;
                     }
                 } elseif ($rol == 'DCNE' || $rol == 'DCS' || $rol == 'Director de Departamento' || $rol == 10) {
@@ -339,7 +340,7 @@ if (isset($_POST['codCarrera'])){
                 // Se considera aprobado si cuenta con firma de Escuela, VA, Depto o Firma Final
                 if ($data['aprobadoVa'] == 1 || $data['aprobadoDepto'] == 1 || $data['aprobadoEscuela'] == 1 || $data['aprobadoVaFirma'] == 1) {
                     $countA++;
-                    $info = getStatusInfo($data);
+                    $info = getStatusInfo($data, !empty($asignatura['es_institucional']));
                     $fechaCarga = new DateTime($data['fechaCarga']);
                     
                     $estaAprobadoTotal = ($data['origen'] == 'pdf') ? ($data['aprobadoVaFirma'] == 1) : ($data['aprobadoVa'] == 1 && $data['aprobadoDepto'] == 1 && $data['aprobadoEscuela'] == 1);
@@ -525,7 +526,7 @@ function getLatestProgramData($idAsignatura) {
     return null;
 }
 
-function getStatusInfo($data) {
+function getStatusInfo($data, $esInstitucional = false) {
     if ($data['origen'] == 'pdf') {
         if ($data['aprobadoVaFirma'] == 1) {
             return ['estado' => "Aprobado Totalmente", 'ubicacion' => "Finalizado", 'badgeClass' => "badge-success"];
@@ -565,6 +566,9 @@ function getStatusInfo($data) {
     }
     
     if ($data['enRevision'] == 1) {
+        if ($esInstitucional) {
+            return ['estado' => "Pendiente de VA", 'ubicacion' => "Vinculación Académica", 'badgeClass' => "badge-info"];
+        }
         return ['estado' => "Pendiente de Escuela", 'ubicacion' => "Escuela", 'badgeClass' => "badge-info"];
     }
     

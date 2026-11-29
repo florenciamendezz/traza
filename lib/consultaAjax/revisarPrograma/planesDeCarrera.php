@@ -19,8 +19,9 @@ if (isset($_POST['codCarrera'])) {
     } else {
         $planesEstudio .= '<option value="todos" selected>Todos los Planes de la Carrera</option>';
         foreach ($planes as $plan) {
-            $periodo = $plan->getPeriodo();
-            $planesEstudio .= '<option value="' . htmlspecialchars($plan->getId()) . '">' . htmlspecialchars($plan->getId()) . ' (' . htmlspecialchars($periodo) . ')</option>';
+            $periodoLimpio = trim((string) $plan->getPeriodo(), "() 	
+");
+            $planesEstudio .= '<option value="' . htmlspecialchars($plan->getId()) . '">' . htmlspecialchars($plan->getId()) . ' (' . htmlspecialchars($periodoLimpio) . ')</option>';
         }
     }
 }

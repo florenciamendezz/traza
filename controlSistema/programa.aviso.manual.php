@@ -15,6 +15,7 @@ if ($perfil !== PermisosSistema::ROL_ADMIN && $perfil !== PermisosSistema::ROL_V
 }
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    ControlAcceso::requiereCsrf();
     $idProgramaPDF = isset($_POST['idProgramaPDF']) ? intval($_POST['idProgramaPDF']) : 0;
     
     if ($idProgramaPDF > 0) {

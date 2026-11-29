@@ -80,16 +80,14 @@ if ($carreraFiltro !== 'todas') {
 if ($planFiltro !== 'todos') {
     $pEsc = $conexion->real_escape_string($planFiltro);
     $whereFiltro .= " AND pa.idPlan = '{$pEsc}' ";
-} else {
-    // Si no se especifica plan, considerar planes vigentes para el año o materias generales
-    $whereFiltro .= " AND (pl.id IS NULL OR (pl.anio_inicio <= '{$anioActual}' AND (pl.anio_fin >= '{$anioActual}' OR pl.anio_fin IS NULL))) ";
 }
+// Si $planFiltro === 'todos', NO filtramos por vigencia del plan: los planes de estudio no influyen en el circuito (RF-23).
 
-// 4. Obtener todas las asignaturas vigentes y activas de las carreras
+// 4. Obtener todas las asignaturas activas sin duplicarlas cuando pertenecen a múltiples planes
 $sqlAsignaturas = "SELECT a.id as idAsignatura, a.nombre as nombreAsignatura, 
                     GROUP_CONCAT(DISTINCT CONCAT(p.apellido, ', ', p.nombre) SEPARATOR '; ') as nombresProfesores,
                     GROUP_CONCAT(DISTINCT p.email SEPARATOR '; ') as emailsProfesores,
-                    COALESCE(pa.idPlan, pl.id, 'Sin Plan') as codPlan, c.nombre as nombreCarrera, a.es_institucional,
+                    COALESCE(GROUP_CONCAT(DISTINCT pl.id ORDER BY pl.id SEPARATOR ', '), 'Sin Plan') as codPlan, c.nombre as nombreCarrera, a.es_institucional,
                     ppd.id as idProgramaPDF, ppd.ruta_archivo, ppd.en_revision, ppd.aprobado_escuela,
                     ppd.aprobado_va, ppd.aprobado_depto, ppd.aprobado_va_firma, ppd.fue_desaprobado,
                     ppd.comentario_desaprobacion, ppd.fecha_ultimo_movimiento_circuito
@@ -102,7 +100,7 @@ $sqlAsignaturas = "SELECT a.id as idAsignatura, a.nombre as nombreAsignatura,
                    LEFT JOIN profesor p ON ar.idProfesor = p.id
                    LEFT JOIN programa_pdf_detalle ppd ON a.id = ppd.id_asignatura AND ppd.anio = {$anioActual}
                    WHERE {$whereFiltro}
-                   GROUP BY a.id, a.nombre, a.es_institucional, c.id, c.nombre, pa.idPlan, pl.id, ppd.id, ppd.ruta_archivo, ppd.en_revision, ppd.aprobado_escuela, ppd.aprobado_va, ppd.aprobado_depto, ppd.aprobado_va_firma, ppd.fue_desaprobado, ppd.comentario_desaprobacion, ppd.fecha_ultimo_movimiento_circuito
+                   GROUP BY a.id, a.nombre, a.es_institucional, c.id, c.nombre, ppd.id, ppd.ruta_archivo, ppd.en_revision, ppd.aprobado_escuela, ppd.aprobado_va, ppd.aprobado_depto, ppd.aprobado_va_firma, ppd.fue_desaprobado, ppd.comentario_desaprobacion, ppd.fecha_ultimo_movimiento_circuito
                    ORDER BY c.nombre ASC, a.nombre ASC";
 
 $resAsignaturas = $conexion->query($sqlAsignaturas);
@@ -122,6 +120,7 @@ $resAsignaturas = $conexion->query($sqlAsignaturas);
     <link rel="stylesheet" href="../lib/datatable/dataTables.bootstrap4.min.css" />
     <script type="text/javascript" src="../lib/datatable/jquery.dataTables.min.js"></script>
     <script type="text/javascript" src="../lib/datatable/dataTables.bootstrap4.min.js"></script>
+    <link rel="stylesheet" href="../lib/css/premium.css" />
     
     <style>
         .badge-depto {
@@ -224,6 +223,7 @@ $resAsignaturas = $conexion->query($sqlAsignaturas);
                                 <!-- Switch de Vacancia -->
                                 <div class="bg-white p-3 border rounded card-shadow">
                                     <form action="../controlSistema/programa.vacancia.php" method="POST" id="formVacancia" class="mb-0">
+                                        <?= ControlAcceso::campoCsrf(); ?>
                                         <input type="hidden" name="anio" value="<?php echo $anioActual; ?>">
                                         <div class="custom-control custom-switch custom-switch-md">
                                             <input type="checkbox" class="custom-control-input" id="switchVacancia" name="vacancia" value="1" <?php echo $vacanciaActiva ? 'checked' : ''; ?> onchange="document.getElementById('formVacancia').submit()">
@@ -432,6 +432,7 @@ $resAsignaturas = $conexion->query($sqlAsignaturas);
                                                         $mostrarHabilitar = $tienePrograma && ($estadoActual == 'Aprobado' || $estadoActual == 'Devuelto al Profesor');
                                                         ?>
                                                         <form action="../controlSistema/programa.habilitar.reentrega.php" method="POST" onsubmit="return confirm('¿Estás seguro de habilitar una nueva entrega para esta asignatura? Esto reiniciará el circuito para el año actual.');" style="margin:0;">
+                                                            <?= ControlAcceso::campoCsrf(); ?>
                                                             <input type="hidden" name="idProgramaPDF" value="<?php echo $fila['idProgramaPDF']; ?>">
                                                             <button type="submit" class="btn btn-warning btn-sm" title="Habilitar nueva entrega" <?php echo !$mostrarHabilitar ? 'disabled style="opacity: 0.4;"' : ''; ?>>
                                                                 <span class="oi oi-reload"></span> Habilitar Reentrega
@@ -441,6 +442,7 @@ $resAsignaturas = $conexion->query($sqlAsignaturas);
                                                         <!-- Acción: Aviso Manual de Retraso -->
                                                         <?php if ($tienePrograma && $fila['en_revision'] == 1): ?>
                                                             <form action="../controlSistema/programa.aviso.manual.php" method="POST" onsubmit="return confirm('¿Deseas enviar una notificación de retraso al Revisor y al Profesor?');" style="margin:0;">
+                                                                <?= ControlAcceso::campoCsrf(); ?>
                                                                 <input type="hidden" name="idProgramaPDF" value="<?php echo $fila['idProgramaPDF']; ?>">
                                                                 <button type="submit" class="btn btn-outline-danger btn-sm" title="Enviar aviso manual de retraso">
                                                                     <span class="oi oi-bell text-danger"></span> Avisar
@@ -451,6 +453,7 @@ $resAsignaturas = $conexion->query($sqlAsignaturas);
                                                         <!-- Acción: Ocultar / Mostrar asignatura sin programa -->
                                                         <?php if (!$tienePrograma): ?>
                                                             <form action="../controlSistema/programa.ocultar.asignatura.php" method="POST" style="margin:0;">
+                                                                <?= ControlAcceso::campoCsrf(); ?>
                                                                 <input type="hidden" name="idAsignatura" value="<?php echo $idAsignatura; ?>">
                                                                 <input type="hidden" name="ocultar" value="<?php echo $estaOculta ? '0' : '1'; ?>">
                                                                 <button type="submit" class="btn <?php echo $estaOculta ? 'btn-outline-dark' : 'btn-outline-secondary'; ?> btn-sm" title="<?php echo $estaOculta ? 'Mostrar en listado principal' : 'Descartar/Ocultar asignatura vacía'; ?>">

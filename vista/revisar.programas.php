@@ -1,5 +1,5 @@
 <?php
-header ('Content-Type: text/html; charset=ISO-8859-1');
+header ('Content-Type: text/html; charset=UTF-8');
 /* Aqui comienza el CU Revisar Programa
  * Observaciones: 
  * - Rol Vinculación Académica y Administrador comparten la misma funcionalidad
@@ -25,7 +25,7 @@ $filtro = "1=0"; // Por seguridad
 // La clave es que el filtro busque los programas que están listos para la revisión del rol logueado.
 if ($rol == PermisosSistema::ROL_ADMIN || $rol == PermisosSistema::ROL_VINCULACION_ACADEMICA){
     $rol = 'VA';
-    $filtro = " (ppd.id IS NOT NULL AND ppd.en_revision = 1 AND ppd.fue_desaprobado = 0 AND ((ppd.aprobado_escuela = 1 AND ppd.aprobado_va IS NULL) OR (ppd.aprobado_depto = 1 AND ppd.aprobado_va_firma IS NULL)))
+    $filtro = " (ppd.id IS NOT NULL AND ppd.en_revision = 1 AND ppd.fue_desaprobado = 0 AND (((ppd.aprobado_escuela = 1 OR a.es_institucional = 1) AND ppd.aprobado_va IS NULL) OR (ppd.aprobado_depto = 1 AND ppd.aprobado_va_firma IS NULL)))
                 OR
                 (ppd.id IS NULL AND p.enRevision = 1 AND p.aprobadoEscuela = 1 AND p.aprobadoVa IS NULL AND p.fueDesaprobado = 0) ";
 } elseif ($rol == PermisosSistema::ROL_DIRECTOR_DEPARTAMENTO) {
@@ -242,12 +242,17 @@ function obtenerProgramasAsignaturasRecientes($query) {
                     })
                     .done(function(programas){
                         $('#tabProgramas').html(programas);
-                        if ($.fn.DataTable.isDataTable('#tablaPrograma')) {
-                            $('#tablaPrograma').DataTable().destroy();
-                        }
-                        $('#tablaPrograma').DataTable({
-                            language: {
-                                url: '../lib/datatable/es-ar.json'
+                        var tablasIds = ['#tablaEstadoGeneral', '#tablaPendientes1', '#tablaPendientes2', '#tablaPendientes', '#tablaProgramaAprobados', '#tablaProgramaDesaprobados', '#tablaPrograma'];
+                        tablasIds.forEach(function(selId) {
+                            if ($(selId).length > 0) {
+                                if ($.fn.DataTable.isDataTable(selId)) {
+                                    $(selId).DataTable().destroy();
+                                }
+                                $(selId).DataTable({
+                                    language: {
+                                        url: '../lib/datatable/es-ar.json'
+                                    }
+                                });
                             }
                         });
                     })

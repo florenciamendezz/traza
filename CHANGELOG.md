@@ -4,6 +4,28 @@ Todos los cambios relevantes realizados en este proyecto (remediaciones de segur
 
 ---
 
+## [2026-11-29] — Correcciones Visuales Globales (DataTables y Dropdowns), Pestañas de Revisión, Monitoreo y Cobertura Total de 48 Pantallas (`ADR-029`)
+
+### Corregido / Agregado
+- **UI Global (`lib/css/premium.css`, `lib/consultaAjax/revisarPrograma/planesDeCarrera.php`)**:
+  - Corregido el recorte vertical en el selector **«Mostrar [10] registros»** de DataTables en todas las vistas con tablas (`height: 36px`, padding y alineación limpia).
+  - Corregido el desborde horizontal de los menús desplegables `bootstrap-select` con `data-container="body"` (que se estiraban al 100% del ancho corriendo la pantalla), excluyendo `.bs-container` de `width: 100% !important`.
+  - Eliminado doble paréntesis `((...))` en las opciones de planes de estudio (`planesDeCarrera.php`).
+- **Pestañas de Revisión (`vista/revisar.programas.php`, `lib/consultaAjax/revisarPrograma/tablaProgramasAsignaturas.php`)**:
+  - Corregida la condición de rol `DEscuela` / `Director de Escuela` en *Pendientes de Revisión* y agregada compatibilidad con materias institucionales en *Pendientes Acreditación (1° Paso)* y `getStatusInfo()`.
+  - Corregida cabecera HTTP a `UTF-8` e inicializado DataTables en las 5 tablas de pestañas (*Estado General*, *Pendientes Acreditación*, *Pendientes Firma Final*, *Aprobados*, *Desaprobados*).
+- **Monitoreo del Circuito (`vista/monitoreo.circuito.php`, `controlSistema/programa.vacancia.php`, `programa.habilitar.reentrega.php`, `programa.aviso.manual.php`, `programa.ocultar.asignatura.php`)**:
+  - Retirado el filtro implícito por planes vigentes cuando *Plan = Todos* (respetando `RF-23`) y agrupados planes por materia con `GROUP_CONCAT` para evitar filas duplicadas.
+  - Incorporado `lib/css/premium.css` y tokens Anti-CSRF (`campoCsrf()` / `requiereCsrf()`) en el switch de **Vacancia de Escuela** y en los botones de acciones de la tabla.
+- **Suite E2E Ampliada (`tests/e2e/specs/12-cobertura-pantallas-y-enlaces.spec.js`)**:
+  - Agregado el Módulo 12 (`CP-E2E-44` a `CP-E2E-47`) verificando clics reales sobre menús y botones internos de todas las pantallas, geometría sin desborde de DataTables y `bootstrap-select`, las 5 pestañas de `revisar.programas.php` y la tabla + switch de Vacancia de `monitoreo.circuito.php` (**48 pruebas E2E en total**).
+
+### Verificación
+- **Linting PHP (`php scripts/lint.php`)**: 299/299 archivos sin errores.
+- **Suite E2E Playwright**: 48/48 pruebas aprobadas + inspección visual de capturas en `carreras.php` y `carreras.materias.php`.
+
+---
+
 ## [2026-11-27] — Alineación Integral de los 7 Requerimientos Funcionales y Actualización Documental Completa (`ADR-028`)
 
 ### Modificado

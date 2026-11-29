@@ -14,6 +14,7 @@ if ($perfil !== PermisosSistema::ROL_ADMIN && $perfil !== PermisosSistema::ROL_V
 }
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    ControlAcceso::requiereCsrf();
     $vacancia = isset($_POST['vacancia']) && $_POST['vacancia'] == '1' ? '1' : '0';
     $anio = isset($_POST['anio']) ? intval($_POST['anio']) : null;
     $anioQuery = $anio ? "&anio=" . $anio : "";

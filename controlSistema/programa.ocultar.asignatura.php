@@ -14,6 +14,7 @@ if ($perfil !== PermisosSistema::ROL_ADMIN && $perfil !== PermisosSistema::ROL_V
 }
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    ControlAcceso::requiereCsrf();
     $idAsignatura = isset($_POST['idAsignatura']) ? trim($_POST['idAsignatura']) : '';
     $ocultar = isset($_POST['ocultar']) && $_POST['ocultar'] == '1' ? true : false;
     
