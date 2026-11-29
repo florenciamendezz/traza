@@ -56,7 +56,7 @@ if ($resAsig) {
     <link rel="stylesheet" href="../lib/datatable/dataTables.bootstrap4.min.css" />
     <link href="../lib/bootstrap-select/bootstrap-select.min.css" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../lib/css/premium.css" />
+    <link rel="stylesheet" href="../lib/css/premium.css?v=20261129" />
 
     <script type="text/javascript" src="../lib/JQuery/jquery-3.3.1.js"></script>
     <script src="../lib/popper/popper.min.js"></script>

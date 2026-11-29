@@ -53,7 +53,7 @@ $nombreUsuario = $Usuario->nombre;
         
         <!-- Google Fonts Outfit y Estilos Premium -->
         <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-        <link rel="stylesheet" href="../lib/css/premium.css" />
+        <link rel="stylesheet" href="../lib/css/premium.css?v=20261129" />
         
         <style>
             /* Contenedor del Dashboard */

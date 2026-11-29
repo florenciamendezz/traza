@@ -11,6 +11,7 @@ Todos los cambios relevantes realizados en este proyecto (remediaciones de segur
   - Corregido el recorte vertical en el selector **«Mostrar [10] registros»** de DataTables en todas las vistas con tablas (`height: 36px`, padding y alineación limpia).
   - Corregido el desborde horizontal de los menús desplegables `bootstrap-select` con `data-container="body"` (que se estiraban al 100% del ancho corriendo la pantalla), excluyendo `.bs-container` de `width: 100% !important`.
   - Eliminado doble paréntesis `((...))` en las opciones de planes de estudio (`planesDeCarrera.php`).
+  - Agregado versionado de caché (`premium.css?v=20261129`) en las 41 vistas (`vista/` y `app/`) para forzar la recarga inmediata de estilos en los navegadores sin depender de vaciado manual de caché.
 - **Pestañas de Revisión (`vista/revisar.programas.php`, `lib/consultaAjax/revisarPrograma/tablaProgramasAsignaturas.php`)**:
   - Corregida la condición de rol `DEscuela` / `Director de Escuela` en *Pendientes de Revisión* y agregada compatibilidad con materias institucionales en *Pendientes Acreditación (1° Paso)* y `getStatusInfo()`.
   - Corregida cabecera HTTP a `UTF-8` e inicializado DataTables en las 5 tablas de pestañas (*Estado General*, *Pendientes Acreditación*, *Pendientes Firma Final*, *Aprobados*, *Desaprobados*).
