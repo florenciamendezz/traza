@@ -402,3 +402,13 @@ Este documento registra las decisiones arquitectónicas, de seguridad y de calid
   3. **Monitoreo del Circuito (`vista/monitoreo.circuito.php` y controladores `programa.vacancia.php`, `programa.habilitar.reentrega.php`, `programa.aviso.manual.php`, `programa.ocultar.asignatura.php`):** Retirar el filtro por vencimiento de plan (agrupando planes con `GROUP_CONCAT` sin duplicar filas), incorporar `premium.css` y agregar protección Anti-CSRF (`campoCsrf()` / `requiereCsrf()`).
   4. **Cobertura Exhaustiva (`tests/e2e/specs/12-cobertura-pantallas-y-enlaces.spec.js`):** Agregar 4 pruebas (`CP-E2E-44` a `CP-E2E-47`) verificando clics reales sobre menús y botones internos de todas las pantallas, geometría de DataTables y `bootstrap-select`, las 5 pestañas de `revisar.programas.php` y la tabla + switch de Vacancia de `monitoreo.circuito.php` (48 pruebas E2E en total).
 - **Consecuencias:** Interfaz sin recortes ni desbordes horizontales en todas las vistas, pestañas de revisión y monitoreo 100% operativos y protegidos con CSRF, y cobertura automatizada de las 48 pantallas activas.
+
+## ADR-030: Identidad Visual Vectorial (SVG) del Logo e Isotipo Oficial de TRAZA
+- **Fecha:** 2026-12-01
+- **Estado:** Implementada
+- **Contexto:** Hasta el momento la barra de navegación (`gui/navbar.php`) y la portada (`app/index.php`) utilizaban un ícono rasterizado genérico de libro abierto (`lib/img/TRAZA_isotipo.png`) heredado de VASPA que no representaba la identidad propia de **TRAZA** ni su circuito de revisión y firma de programas analíticos, además de carecer de favicon vectorial y de variantes claras/oscuras para documentación e informes.
+- **Decisión:**
+  1. Adoptar un **isotipo vectorial geométrico en SVG puro** (Variante 2B — Opción B *Estilográfica Esbelta*) compuesto por un documento académico blanco con esquina doblada, capa trasera azul institucional (`#0088cc`), firma fluida y estilográfica esbelta inclinada a 45° en verde lima institucional (`#9ab300`) con contorno separador pizarra (`#1d262d`).
+  2. Proveer el paquete completo de 5 archivos SVG en `lib/img/` (`traza-isotipo.svg`, `traza-logo-oscuro.svg`, `traza-logo-claro.svg`, `traza-logo-horizontal-oscuro.svg`, `traza-logo-horizontal-claro.svg`).
+  3. Integrar `traza-isotipo.svg` en `gui/navbar.php` y `app/index.php` (navbar, footer y favicon SVG global en pestaña de navegador), preservando `TRAZA_isotipo.png` en disco por retrocompatibilidad.
+- **Consecuencias:** Identidad gráfica propia, nítida en cualquier resolución (Retina, 4K, impresión PDF y favicon 16 px), coherente con la paleta institucional UNPA-UARG (`#1d262d`, `#9ab300`, `#0088cc`) y con peso mínimo en disco (< 2 KB por archivo).

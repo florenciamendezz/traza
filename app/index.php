@@ -19,10 +19,11 @@ include_once __DIR__ . '/../lib/ControlAcceso.Class.php';
         <link href="../lib/bootstrap-4.1.1-dist/css/uargflow_footer.css" type="text/css" rel="stylesheet" />
         <meta name="google-signin-client_id" content="356408280239-7airslbg59lt2nped9l4dtqm2rf25aii.apps.googleusercontent.com" />
         <script type="text/javascript" src="https://apis.google.com/js/platform.js" async defer></script>
-        <script type="text/javascript" src="../lib/login.js"></script>
+        <script type="text/javascript" src="../lib/login.js?v=20261201"></script>
         <script type="text/javascript" src="../lib/quicksearch/jquery.quicksearch.js"></script>
 
         <title><?php echo Constantes::NOMBRE_SISTEMA; ?> - Bienvenida</title>
+        <link rel="icon" type="image/svg+xml" href="../lib/img/traza-isotipo.svg" />
         
         <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="../lib/css/premium.css?v=20261129b" />
@@ -58,11 +59,11 @@ include_once __DIR__ . '/../lib/ControlAcceso.Class.php';
             }
             .navbar-premium .navbar-brand {
                 font-weight: 700;
-                font-size: 1.35rem;
+                font-size: 1.55rem;
                 color: #ffffff !important;
                 display: inline-flex;
                 align-items: center;
-                gap: 0.65rem;
+                gap: 0.85rem;
                 background: transparent !important;
                 border: none !important;
                 box-shadow: none !important;
@@ -70,12 +71,58 @@ include_once __DIR__ . '/../lib/ControlAcceso.Class.php';
             .navbar-premium .brand-text-wrap {
                 display: flex;
                 flex-direction: column;
-                line-height: 1.15;
+                line-height: 1.12;
             }
             .navbar-premium .brand-sub {
-                font-size: 0.72rem;
-                font-weight: 400;
-                color: #9ba6ae;
+                font-size: 0.98rem;
+                font-weight: 500;
+                color: #cbd5e1;
+                letter-spacing: 0.05em;
+            }
+            .aviso-correo-institucional {
+                background-color: #eef6fb;
+                border: 1px solid #cce3f2;
+                border-left: 4px solid #0088cc;
+                border-radius: 6px;
+                color: #1d262d;
+                padding: 0.75rem 1rem;
+                font-size: 0.96rem;
+                display: flex;
+                align-items: center;
+                gap: 0.65rem;
+            }
+            .aviso-correo-institucional .oi {
+                color: #0088cc;
+                font-size: 1.15rem;
+                flex-shrink: 0;
+            }
+            .seccion-consulta-publica {
+                background-color: #f4f7f9;
+                border: 1px solid #dfe6ec;
+                border-left: 4px solid #9ab300;
+                border-radius: 8px;
+                padding: 1.5rem 1.75rem;
+            }
+            .seccion-consulta-publica .bootstrap-select > .dropdown-toggle {
+                background-color: #ffffff !important;
+            }
+            .badge-seccion-publica {
+                background-color: #e6f4fb;
+                color: #006699;
+                font-size: 0.74rem;
+                font-weight: 600;
+                padding: 0.25rem 0.6rem;
+                border-radius: 999px;
+                letter-spacing: 0.02em;
+            }
+            .badge-seccion-acceso {
+                background-color: #edf1f5;
+                color: #334155;
+                font-size: 0.74rem;
+                font-weight: 600;
+                padding: 0.25rem 0.6rem;
+                border-radius: 999px;
+                letter-spacing: 0.02em;
             }
             .footer-premium {
                 background: #1d262d !important;
@@ -99,10 +146,10 @@ include_once __DIR__ . '/../lib/ControlAcceso.Class.php';
         <nav class="navbar navbar-expand-lg navbar-dark navbar-premium">
             <div class="container align-items-center justify-content-between">
                 <a class="navbar-brand" href="#">
-                    <img src="../lib/img/TRAZA_isotipo.png" width="40" height="30" class="d-inline-block align-top" alt="TRAZA">
+                    <img src="../lib/img/traza-isotipo.svg" width="52" height="52" class="d-inline-block align-top" alt="TRAZA">
                     <span class="brand-text-wrap">
-                        <span><?php echo Constantes::NOMBRE_SISTEMA; ?> UARG</span>
-                        <span class="brand-sub">SIT UNPA-UARG</span>
+                        <span><?php echo Constantes::NOMBRE_SISTEMA; ?></span>
+                        <span class="brand-sub">UNPA-UARG</span>
                     </span>
                 </a>
             </div>
@@ -133,54 +180,50 @@ include_once __DIR__ . '/../lib/ControlAcceso.Class.php';
                         una aplicaci&oacute;n desarrollada en la UARG - UNPA.</p>  
                     <hr>
 
-                    <div class="row">
-                        <div class="col-md-12 mb-4">                                
-                            <form action="visualizar.programa.listar.php" method="post"> 
-                                <div class="card card-premium mt-2 mb-2">
-                                    
-                                    <div class="card-header card-header-premium">
-                                        <h5 class="mb-0"><span class="oi oi-magnifying-glass mr-2"></span> Visualizar Programa de Asignatura</h5>
-                                        <p class="mb-0 mt-2 text-white" style="opacity: 0.9;">
-                                            Seleccione A&ntilde;o y Carrera.
-                                        </p>
-                                    </div>
-                                    
-                                    <div class="card-body text-dark">
-                                        <div class="form-group">
-                                            <label for="selectAnio" class="font-weight-bold">A&ntilde;o</label>
-                                            <select class="selectpicker show-tick form-control" data-live-search="true" data-width="100%" name="anio" id="selectAnio" title="Seleccione un a&ntilde;o" required="" data-size="7" data-container="body">
-                                                <?php for ($i = date('Y'); $i >= 2011; $i--) { ?>
-                                                    <option value="<?= $i; ?>"><?= $i; ?></option>
-                                                <?php } ?>
-                                            </select>
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="selectCarrera" class="font-weight-bold">Carrera</label>
-                                            <select class="selectpicker show-tick form-control" data-live-search="true" data-width="100%" name="idCarrera" id="selectCarrera" title="Seleccione una carrera" required="" data-size="7" data-container="body">
-                                            </select>
-                                        </div>
-                                        <div id="programasAsignaturas"></div>
-                                    </div>
-                                </div>
-                            </form>
+                    <section class="seccion-consulta-publica mb-4">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between mb-1">
+                            <h5 class="font-weight-bold text-dark mb-0">
+                                <span class="oi oi-magnifying-glass mr-2" style="color: #9ab300;"></span>Visualizar Programa de Asignatura
+                            </h5>
+                            <span class="badge-seccion-publica">Consulta P&uacute;blica</span>
                         </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-md-12 mb-4">
-                            <div class="card card-premium mt-0 mb-2">
-                                <div class="card-header card-header-premium">
-                                    <h5 class="card-title mb-0"><span class="oi oi-account-login mr-2"></span> Ingreso al Sistema</h5>
-                                </div>
-                                <div class="card-body text-dark">
-                                    <p class="card-text">Si usted es un Profesor, empleado de Vinculaci&oacute;n Acad&eacute;mica o Director de Departamento y desea realizar operaciones en el Sistema, por favor presione el siguiente bot&oacute;n.</p>
-                                    <div class="mt-3">
-                                        <div id="okgoogle" class="g-signin2" onclick="ClickLogin()" data-onsuccess="onSignIn" title="Acceder al <?= Constantes::NOMBRE_SISTEMA; ?>"></div>
-                                    </div>
-                                </div>
+                        <p class="text-muted mb-3">Seleccione A&ntilde;o y Carrera para consultar programas vigentes aprobados.</p>
+                        <form action="visualizar.programa.listar.php" method="post">
+                            <div class="form-group">
+                                <label for="selectAnio" class="font-weight-bold">A&ntilde;o</label>
+                                <select class="selectpicker show-tick form-control" data-live-search="true" data-width="100%" name="anio" id="selectAnio" title="Seleccione un a&ntilde;o" required="" data-size="7" data-container="body">
+                                    <?php for ($i = date('Y'); $i >= 2011; $i--) { ?>
+                                        <option value="<?= $i; ?>"><?= $i; ?></option>
+                                    <?php } ?>
+                                </select>
                             </div>
+                            <div class="form-group mb-2">
+                                <label for="selectCarrera" class="font-weight-bold">Carrera</label>
+                                <select class="selectpicker show-tick form-control" data-live-search="true" data-width="100%" name="idCarrera" id="selectCarrera" title="Seleccione una carrera" required="" data-size="7" data-container="body">
+                                </select>
+                            </div>
+                            <div id="programasAsignaturas"></div>
+                        </form>
+                    </section>
+
+                    <hr class="my-4">
+
+                    <section class="mb-2 px-1">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between mb-2">
+                            <h5 class="font-weight-bold text-dark mb-0">
+                                <span class="oi oi-account-login mr-2" style="color: #0088cc;"></span>Ingreso al Sistema
+                            </h5>
+                            <span class="badge-seccion-acceso">Acceso Institucional</span>
                         </div>
-                    </div>
+                        <p class="text-dark mb-3">Si usted es un Profesor, Director de Escuela, empleado de Vinculaci&oacute;n Acad&eacute;mica o Director de Departamento y desea realizar operaciones en el Sistema, por favor presione el siguiente bot&oacute;n.</p>
+                        <div class="aviso-correo-institucional mb-3" role="note">
+                            <span class="oi oi-info"></span>
+                            <span><strong>Importante:</strong> Para acceder al sistema es necesario disponer de un correo institucional <strong>@uarg.unpa.edu.ar</strong>.</span>
+                        </div>
+                        <div class="mt-2">
+                            <div id="okgoogle" class="g-signin2" data-width="210" data-height="40" onclick="ClickLogin()" data-onsuccess="onSignIn" title="Acceder al <?= Constantes::NOMBRE_SISTEMA; ?>"></div>
+                        </div>
+                    </section>
 
                 <!-- 
                 ========================================================================
@@ -259,9 +302,8 @@ include_once __DIR__ . '/../lib/ControlAcceso.Class.php';
     </div>
         
         <footer class="footer footer-premium">
-            <?php echo Constantes::NOMBRE_SISTEMA; ?> 
-            <img src="../lib/img/TRAZA_isotipo.png" width="25" height="20" alt="TRAZA">
-            &copy; Servicio de Inform&aacute;tica y Telecomunicaciones (SIT) - UNPA-UARG
+            <img src="../lib/img/traza-isotipo.svg" width="26" height="26" alt="TRAZA">
+            <span><?php echo Constantes::NOMBRE_SISTEMA; ?>&copy; Servicio de Inform&aacute;tica y Telecomunicaciones (SIT) - UNPA UARG</span>
         </footer>
         
         <script type="text/javascript">$('.selectpicker').selectpicker({

@@ -23,18 +23,18 @@ $paginaActual = basename($_SERVER['PHP_SELF'] ?? '');
         border-bottom: 4px solid #9ab300 !important;
         box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
         padding: 0 1.75rem;
-        min-height: 64px;
+        min-height: 70px;
         display: flex;
         align-items: center;
     }
 
     .navbar-premium .navbar-brand {
         font-weight: 700;
-        font-size: 1.25rem;
+        font-size: 1.4rem;
         color: #ffffff !important;
         display: inline-flex;
         align-items: center;
-        gap: 0.65rem;
+        gap: 0.75rem;
         padding: 0.35rem 0;
         margin-right: 2.25rem;
     }
@@ -50,21 +50,21 @@ $paginaActual = basename($_SERVER['PHP_SELF'] ?? '');
     .navbar-premium .brand-text-wrap {
         display: flex;
         flex-direction: column;
-        line-height: 1.15;
+        line-height: 1.12;
     }
 
     .navbar-premium .brand-main {
-        font-size: 1.2rem;
+        font-size: 1.42rem;
         font-weight: 700;
         color: #ffffff;
-        letter-spacing: 0.02em;
+        letter-spacing: 0.03em;
     }
 
     .navbar-premium .brand-sub {
-        font-size: 0.72rem;
-        font-weight: 400;
-        color: #9ba6ae;
-        letter-spacing: 0.03em;
+        font-size: 0.92rem;
+        font-weight: 500;
+        color: #cbd5e1;
+        letter-spacing: 0.05em;
     }
 
     /* ── Nav links ── */
@@ -78,7 +78,7 @@ $paginaActual = basename($_SERVER['PHP_SELF'] ?? '');
         display: inline-flex;
         align-items: center;
         gap: 0.45rem;
-        height: 60px;
+        height: 66px;
     }
 
     .navbar-premium .nav-link:hover,
@@ -189,10 +189,10 @@ $paginaActual = basename($_SERVER['PHP_SELF'] ?? '');
 <nav class="navbar navbar-expand-lg navbar-dark navbar-premium">
 
     <a class="navbar-brand" href="../vista/inicio.php">
-        <img src="../lib/img/TRAZA_isotipo.png" width="38" height="30" alt="TRAZA">
+        <img src="../lib/img/traza-isotipo.svg" width="48" height="48" alt="TRAZA">
         <span class="brand-text-wrap">
-            <span class="brand-main">TRAZA UARG</span>
-            <span class="brand-sub">SIT UNPA-UARG</span>
+            <span class="brand-main">TRAZA</span>
+            <span class="brand-sub">UNPA-UARG</span>
         </span>
     </a>
 
@@ -335,6 +335,13 @@ $paginaActual = basename($_SERVER['PHP_SELF'] ?? '');
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
+        if (!document.querySelector('link[rel~="icon"]')) {
+            var favicon = document.createElement('link');
+            favicon.rel = 'icon';
+            favicon.type = 'image/svg+xml';
+            favicon.href = '../lib/img/traza-isotipo.svg';
+            document.head.appendChild(favicon);
+        }
         if (typeof lucide !== 'undefined') {
             lucide.createIcons();
         }

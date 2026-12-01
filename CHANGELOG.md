@@ -4,6 +4,44 @@ Todos los cambios relevantes realizados en este proyecto (remediaciones de segur
 
 ---
 
+## [2026-12-01] — Diseño, Vectorización e Integración del Nuevo Logo Institucional TRAZA (`ADR-030`)
+
+### Creado / Modificado
+- **Activos vectoriales definitivos en `lib/img/` (Variante 2B — Opción B: Documento + Firma + Estilográfica Esbelta)**:
+  - `lib/img/traza-isotipo.svg`: Isotipo geométrico minimalista (documento blanco con esquina doblada, capa trasera azul institucional `#0088cc`, firma fluida y pluma estilográfica esbelta inclinada a 45° en verde lima `#9ab300`, con contorno `#1d262d` adaptable a barra oscura y favicon).
+  - `lib/img/traza-logo-oscuro.svg`: Logo completo vertical para fondos oscuros (`#1d262d`).
+  - `lib/img/traza-logo-claro.svg`: Logo completo vertical adaptado a fondos claros (PDFs, documentos e impresión).
+  - `lib/img/traza-logo-horizontal-oscuro.svg`: Variante horizontal para encabezados sobre fondo oscuro.
+  - `lib/img/traza-logo-horizontal-claro.svg`: Variante horizontal para encabezados sobre fondo claro.
+- **Integración en interfaz (`gui/navbar.php`, `app/index.php`, `gui/footer.php`)**:
+  - Reemplazado el ícono genérico `TRAZA_isotipo.png` por `../lib/img/traza-isotipo.svg` (con `viewBox` ajustado al encuadre real para mayor presencia visual) en la barra de navegación global (`48×48`), barra de portada (`52×52`) y pie de página (`26×26`).
+  - Simplificado y agrandado el texto del brand en barra de navegación (`gui/navbar.php` y `app/index.php`) a **`TRAZA`** con subtítulo **`UNPA-UARG`** más grande y visible (`0.98rem` en portada y `0.92rem` en navbar interna).
+  - Rediseñada la portada (`app/index.php`) retirando los recuadros oscuros anidados y diferenciando visualmente **Visualizar Programa de Asignatura** mediante un panel suave (`#f4f7f9`) con borde izquierdo de acento verde lima (`#9ab300`) e insignia *Consulta Pública*, separado de **Ingreso al Sistema** (*Acceso Institucional*).
+  - Incorporado **Director de Escuela** en el texto descriptivo de roles de *Ingreso al Sistema* en `app/index.php`, cartel destacado (`aviso-correo-institucional`) indicando que el acceso requiere correo `@uarg.unpa.edu.ar` y ancho `210px` en el botón de Google Sign-In para evitar recorte del texto.
+  - Agregada validación de dominio institucional en `lib/login.js` (`@uarg.unpa.edu.ar`): al seleccionar una cuenta no institucional en Google Sign-In, cierra la sesión de Google (`auth2.signOut()`), muestra la alerta `Por favor elija un correo institucional (@uarg.unpa.edu.ar)` y bloquea el envío del login (sin afectar el panel de pruebas locales ni la suite E2E). Versionado `?v=20261201` en `app/index.php`.
+  - Actualizado el pie de página (`app/index.php` y `gui/footer.php`) conservando el isotipo SVG junto al texto `TRAZA© Servicio de Informática y Telecomunicaciones (SIT) - UNPA UARG`.
+  - Incorporado favicon SVG (`<link rel="icon" type="image/svg+xml" href="../lib/img/traza-isotipo.svg">`) de forma directa en `app/index.php` y mediante inyección dinámica en `document.head` desde `gui/navbar.php` para todas las vistas autenticadas.
+  - Sincronizados todos los archivos en `c:\xampp\htdocs\traza`.
+
+### Verificación
+- **Validación XML/SVG**: 5/5 archivos en `lib/img/traza-*.svg` válidos sin errores ni advertencias.
+- **Linting PHP (`php -l`)**: 0 errores de sintaxis en `app/index.php`, `gui/navbar.php` y `gui/footer.php`.
+- **No regresión E2E**: Verificado que los selectores y textos validados en `tests/e2e/` (`Visualizar Programa de Asignatura`, `#selectAnio`, `#selectCarrera`, `#programasAsignaturas`) permanecen intactos.
+
+---
+
+## [2026-11-30] — Elaboración del Informe Final de Actividades de Beca (Res. Nº 0870/17-R-UNPA, Art. 28º inc. 5)
+
+### Creado / Actualizado
+- **`docs/Informe_Final_Beca_TRAZA_Florencia_Mendez.pdf` y `docs/Informe_Final_Beca_TRAZA_Florencia_Mendez.docx`**:
+  - Generado y adaptado el Informe Final de Actividades de la Beca para la Formación en el Campo Profesional/Laboral del sector Vinculación Académica según datos oficiales de la **Disposición Nº 271/2026** (13/05/2026, **Expediente Nº 77.767/26**, Convocatoria Disp. Nº 195/2026): Becaria **Florencia Estefanía Mendez Garai** (DNI `42.499.019`), Responsables/Directoras de Beca **Ing. Cecilia Fretes** (mayo a julio de 2026) y **Lic. Fernanda García** (agosto a noviembre de 2026 — actual firmante), período del 14/05 al 10/07/2026 y del 27/07 al 27/11/2026 (6 meses — 10 hs semanales), dirigido a la **Dirección de Acceso y Permanencia y Bienestar Universitario — UNPA-UARG**, redactado en lenguaje institucional claro y accesible para áreas no técnicas.
+
+### Verificación
+- **Inspección visual del PDF**: Verificados márgenes, encabezado/pie institucional, tablas, flechas Unicode, espaciado tipográfico y bloque de firmas.
+- **Validación estructural del `.docx`**: 0 errores XML en todos los componentes OOXML internos.
+
+---
+
 ## [2026-11-29] — Ajuste Definitivo de Desplegables `bootstrap-select` con Textos Largos (`asignaturas.profesores.php` y Vistas Relacionadas)
 
 ### Corregido / Modificado

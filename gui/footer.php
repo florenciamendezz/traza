@@ -31,6 +31,7 @@
         Sesi&oacute;n activa: <strong><?= htmlspecialchars($_SESSION['usuario']->nombre, ENT_QUOTES, 'UTF-8'); ?></strong>
         &nbsp;|&nbsp; UNPA-UARG
     <?php else: ?>
-        Sistema TRAZA &nbsp;|&nbsp; &copy; Servicio de Inform&aacute;tica y Telecomunicaciones (SIT) - UNPA-UARG
+        <img src="../lib/img/traza-isotipo.svg" width="26" height="26" alt="TRAZA">
+        <span>TRAZA&copy; Servicio de Inform&aacute;tica y Telecomunicaciones (SIT) - UNPA UARG</span>
     <?php endif; ?>
 </footer>
