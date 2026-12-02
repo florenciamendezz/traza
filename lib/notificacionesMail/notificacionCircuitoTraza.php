@@ -134,8 +134,8 @@ class notificacionCircuitoTraza {
                 if (!empty($listaRedirigida)) {
                     $listaDestinatarios = $listaRedirigida;
                     $asunto = "[PRUEBA] " . $asunto;
-                    $bannerPruebasHTML = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%; margin:0 0 18px 0; background-color:#fffbeb; border:1px solid #fde68a; border-left:4px solid #d97706; border-radius:0 6px 6px 0;">'
-                                       . '<tr><td style="padding:10px 14px; font-size:13px; color:#92400e; line-height:1.45;">'
+                    $bannerPruebasHTML = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%; table-layout:fixed; margin:0 0 16px 0; background-color:#fffbeb; border:1px solid #fde68a; border-left:4px solid #d97706; border-radius:0 6px 6px 0;">'
+                                       . '<tr><td style="padding:10px 12px; font-size:12.5px; color:#92400e; line-height:1.45; word-break:break-word; overflow-wrap:anywhere;">'
                                        . '<strong>[MODO PRUEBAS]</strong> Destinatario original previsto: ' . htmlspecialchars($destinatariosOriginales, ENT_QUOTES, 'UTF-8')
                                        . '</td></tr></table>';
                 }

@@ -149,8 +149,89 @@ $paginaActual = basename($_SERVER['PHP_SELF'] ?? '');
         margin: 4px 0;
     }
 
-    .navbar-premium .nav-item.dropdown:hover .dropdown-content {
+    @media (min-width: 992px) {
+        .navbar-premium .nav-item.dropdown:hover .dropdown-content {
+            display: block;
+        }
+    }
+
+    .navbar-premium .nav-item.dropdown.dropdown-open .dropdown-content {
         display: block;
+    }
+
+    .navbar-premium .nav-item.dropdown > .nav-link::after {
+        content: '▾';
+        font-size: 0.72rem;
+        margin-left: 0.25rem;
+        opacity: 0.85;
+    }
+
+    @media (max-width: 991.98px) {
+        .navbar-premium {
+            padding: 0.35rem 0.9rem;
+            min-height: 60px;
+            flex-wrap: wrap;
+        }
+        .navbar-premium .navbar-brand {
+            margin-right: 0.5rem;
+            gap: 0.55rem;
+        }
+        .navbar-premium .navbar-brand img {
+            width: 40px;
+            height: 40px;
+        }
+        .navbar-premium .brand-main {
+            font-size: 1.25rem;
+        }
+        .navbar-premium .brand-sub {
+            font-size: 0.82rem;
+        }
+        .navbar-premium .navbar-collapse {
+            width: 100%;
+            margin-top: 0.35rem;
+        }
+        .navbar-premium .navbar-nav {
+            width: 100%;
+            align-items: stretch !important;
+            padding: 0.25rem 0 0.5rem 0;
+        }
+        .navbar-premium .nav-item {
+            width: 100%;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .navbar-premium .nav-link {
+            height: auto !important;
+            padding: 0.72rem 0.9rem !important;
+            width: 100%;
+            justify-content: flex-start;
+        }
+        .navbar-premium .nav-item.dropdown > .nav-link::after {
+            margin-left: auto;
+        }
+        .dropdown-content {
+            position: static;
+            width: 100%;
+            min-width: 100%;
+            box-shadow: none;
+            border: none;
+            border-left: 3px solid #9ab300;
+            border-radius: 0;
+            background: rgba(0, 0, 0, 0.22);
+            padding: 2px 0;
+        }
+        .dropdown-content::before {
+            display: none;
+        }
+        .dropdown-content a {
+            padding: 0.65rem 1.25rem !important;
+        }
+        .user-badge {
+            font-size: 0.84rem;
+            padding: 0.45rem 0.85rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            text-align: center;
+        }
     }
 
     /* ── Badge usuario ── */
@@ -336,6 +417,28 @@ $paginaActual = basename($_SERVER['PHP_SELF'] ?? '');
         if (typeof lucide !== 'undefined') {
             lucide.createIcons();
         }
+        // Soporte táctil y clic para submenús desplegables en celular y tablet
+        var dropdownTriggers = document.querySelectorAll('.navbar-premium .nav-item.dropdown > .nav-link');
+        dropdownTriggers.forEach(function (trigger) {
+            trigger.addEventListener('click', function (ev) {
+                ev.preventDefault();
+                var parentItem = trigger.closest('.nav-item.dropdown');
+                var wasOpen = parentItem.classList.contains('dropdown-open');
+                document.querySelectorAll('.navbar-premium .nav-item.dropdown.dropdown-open').forEach(function (el) {
+                    el.classList.remove('dropdown-open');
+                });
+                if (!wasOpen) {
+                    parentItem.classList.add('dropdown-open');
+                }
+            });
+        });
+        document.addEventListener('click', function (ev) {
+            if (!ev.target.closest('.navbar-premium .nav-item.dropdown')) {
+                document.querySelectorAll('.navbar-premium .nav-item.dropdown.dropdown-open').forEach(function (el) {
+                    el.classList.remove('dropdown-open');
+                });
+            }
+        });
         if (typeof jQuery !== 'undefined') {
             var csrfToken = $('meta[name="csrf-token"]').attr('content');
             if (csrfToken) {

@@ -175,7 +175,7 @@ if ($circuito == 'estandar') {
       
       <!-- Google Fonts Outfit y Estilos Premium -->
       <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-      <link rel="stylesheet" href="../lib/css/premium.css?v=20261129b" />
+      <link rel="stylesheet" href="../lib/css/premium.css?v=20261202" />
     </head>
     <body>
         <?php include_once '../gui/navbar.php'; ?>
@@ -298,7 +298,13 @@ if ($circuito == 'estandar') {
                             <hr>
                             
                             <!-- Visualizador PDF -->
-                            <div class="embed-responsive embed-responsive-16by9 border rounded shadow-sm" style="height: 800px; background-color: #eee;">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+                                <small class="text-muted mb-1">Vista previa del documento PDF:</small>
+                                <a href="<?= $rutaPDF ?>" target="_blank" class="btn btn-sm btn-outline-primary mb-1">
+                                    <span class="oi oi-external-link mr-1"></span> Abrir PDF en pantalla completa
+                                </a>
+                            </div>
+                            <div class="embed-responsive embed-responsive-16by9 border rounded shadow-sm visor-pdf-container">
                                 <iframe class="embed-responsive-item" src="<?= $rutaPDF ?>" allowfullscreen></iframe>
                             </div>
                             

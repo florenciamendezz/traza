@@ -26,7 +26,7 @@ include_once __DIR__ . '/../lib/ControlAcceso.Class.php';
         <link rel="icon" type="image/svg+xml" href="../lib/img/traza-isotipo.svg" />
         
         <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
-        <link rel="stylesheet" href="../lib/css/premium.css?v=20261129b" />
+        <link rel="stylesheet" href="../lib/css/premium.css?v=20261202" />
         <style>
             .card-welcome {
                 background: #ffffff;
@@ -102,6 +102,46 @@ include_once __DIR__ . '/../lib/ControlAcceso.Class.php';
                 border-left: 4px solid #9ab300;
                 border-radius: 8px;
                 padding: 1.5rem 1.75rem;
+            }
+            @media (max-width: 767.98px) {
+                .navbar-premium {
+                    padding: 0.45rem 0.9rem;
+                }
+                .navbar-premium .navbar-brand {
+                    font-size: 1.3rem;
+                    gap: 0.6rem;
+                }
+                .navbar-premium .navbar-brand img {
+                    width: 42px;
+                    height: 42px;
+                }
+                .navbar-premium .brand-sub {
+                    font-size: 0.85rem;
+                }
+                .card-welcome-header {
+                    padding: 1.15rem 1.15rem;
+                }
+                .card-welcome-header h3 {
+                    font-size: 1.25rem;
+                }
+                .card-welcome > .card-body {
+                    padding: 1.15rem !important;
+                }
+                .seccion-consulta-publica {
+                    padding: 1rem 1rem;
+                }
+                .aviso-correo-institucional {
+                    font-size: 0.88rem;
+                    align-items: flex-start;
+                }
+                .footer-premium {
+                    height: auto !important;
+                    line-height: 1.35 !important;
+                    padding: 0.6rem 0.85rem !important;
+                    flex-wrap: wrap;
+                    text-align: center;
+                    font-size: 0.82rem;
+                }
             }
             .seccion-consulta-publica .bootstrap-select > .dropdown-toggle {
                 background-color: #ffffff !important;

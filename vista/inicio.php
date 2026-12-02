@@ -712,7 +712,7 @@ if ($rol == PermisosSistema::ROL_PROFESOR) {
     <!-- CSS & JS -->
     <link rel="stylesheet" href="../lib/bootstrap-4.1.1-dist/css/bootstrap.css" />
     <link rel="stylesheet" href="../lib/open-iconic-master/font/css/open-iconic-bootstrap.css" />
-    <link rel="stylesheet" href="../lib/css/premium.css?v=20261129b" />
+    <link rel="stylesheet" href="../lib/css/premium.css?v=20261202" />
     <script type="text/javascript" src="../lib/JQuery/jquery-3.3.1.js"></script>
     <script type="text/javascript" src="../lib/bootstrap-4.1.1-dist/js/bootstrap.min.js"></script>
     
@@ -977,6 +977,27 @@ if ($rol == PermisosSistema::ROL_PROFESOR) {
             font-weight: 600;
             text-align: center;
             white-space: nowrap;
+        }
+        @media (max-width: 767.98px) {
+            .step-name {
+                font-size: 0.58rem;
+                white-space: normal;
+                line-height: 1.15;
+                padding: 0 2px;
+            }
+            .welcome-hero {
+                padding: 1.25rem 1rem !important;
+            }
+            .welcome-hero h1 {
+                font-size: 1.35rem !important;
+            }
+            .buzon-card {
+                padding: 1rem !important;
+            }
+            .buzon-card .btn {
+                width: 100%;
+                margin-bottom: 0.4rem;
+            }
         }
         .stepper-item.completed .step-counter {
             background-color: #10b981;

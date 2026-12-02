@@ -101,6 +101,7 @@ if (!$mostrarError){
 
 <html>
     <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
         <meta charset="UTF-8">
         <link rel="stylesheet" href="../lib/bootstrap-4.1.1-dist/css/bootstrap.css" />
         <link rel="stylesheet" href="../lib/open-iconic-master/font/css/open-iconic-bootstrap.css" />
@@ -112,7 +113,7 @@ if (!$mostrarError){
         <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
         
         <!-- Estilos Premium comunes -->
-        <link rel="stylesheet" href="../lib/css/premium.css?v=20261129b" />
+        <link rel="stylesheet" href="../lib/css/premium.css?v=20261202" />
 
     </head>
     <body>

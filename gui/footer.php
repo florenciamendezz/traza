@@ -24,6 +24,19 @@
         color: #ffffff;
         font-weight: 700;
     }
+
+    @media (max-width: 767.98px) {
+        .footer-premium {
+            height: auto !important;
+            min-height: 50px;
+            line-height: 1.35 !important;
+            padding: 0.55rem 0.85rem !important;
+            flex-wrap: wrap;
+            text-align: center;
+            font-size: 0.84rem;
+            gap: 0.35rem;
+        }
+    }
 </style>
 <footer class="footer footer-premium">
     <?php if (!empty($_SESSION['usuario']->nombre)): ?>

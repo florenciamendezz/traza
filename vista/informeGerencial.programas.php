@@ -27,7 +27,8 @@ $nombreUsuario = $Usuario->nombre;
 ?>
 
 <html>
-    <head>        
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">        
         <meta charset="UTF-8">       
         <script type="text/javascript" src="../lib/JQuery/jquery-3.3.1.js"></script>
         <script src="../lib/popper/popper.min.js"></script>
@@ -53,7 +54,7 @@ $nombreUsuario = $Usuario->nombre;
         
         <!-- Google Fonts Outfit y Estilos Premium -->
         <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-        <link rel="stylesheet" href="../lib/css/premium.css?v=20261129b" />
+        <link rel="stylesheet" href="../lib/css/premium.css?v=20261202" />
         
         <style>
             /* Contenedor del Dashboard */

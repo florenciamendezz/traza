@@ -73,7 +73,7 @@ if ($resAsignaturas) {
     
     <!-- Bootstrap Select CSS & JS -->
     <link href="../lib/bootstrap-select/bootstrap-select.min.css" rel="stylesheet"/>
-    <link rel="stylesheet" href="../lib/css/premium.css?v=20261129b" />
+    <link rel="stylesheet" href="../lib/css/premium.css?v=20261202" />
     <script src="../lib/bootstrap-select/bootstrap-select.min.js"></script>
     
     <script type="text/javascript" src="../lib/datatable/jquery.dataTables.min.js"></script>
