@@ -32,6 +32,8 @@ scriptBD/backup_*.sql
 !scriptBD/02_ESTRUCTURA - bdgef_traza.sql
 !scriptBD/03_DATOS - bdgef_traza.sql
 !scriptBD/04_migracion_circuito_traza.sql
+!scriptBD/05_migracion_jurisdiccion_y_doble_rol.sql
+!scriptBD/06_carga_datos_produccion.sql
 
 # Pruebas y artefactos temporales
 /pruebas-playwright/
