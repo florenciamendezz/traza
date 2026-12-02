@@ -21,7 +21,7 @@ $idCarrera = "?id=".$Plan->getIdCarrera();
     <body>
         <?php include_once '../gui/navbar.php'; ?>
         <div class="container">
-            <form action="plan.eliminar.procesar.php" method="post">
+            <form action="plan.eliminar.procesar.php" method="post" onsubmit="return confirm('¿Está seguro de eliminar permanentemente este plan de estudio? Esta acción no se puede deshacer.');">
                 <?= ControlAcceso::campoCsrf(); ?>
                 <div class="card">
                     <div class="card-header">

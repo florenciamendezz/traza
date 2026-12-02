@@ -54,7 +54,7 @@ $Carreras = $ManejadorCarrera->getColeccion();
     <body>
         <?php include_once '../gui/navbar.php'; ?>
         <div class="container">
-            <form action="plan.modificar.procesar.php" method="post"> 
+            <form action="plan.modificar.procesar.php" method="post" onsubmit="return confirm('¿Está seguro de guardar las modificaciones de este plan de estudio?');"> 
                 <?= ControlAcceso::campoCsrf(); ?> 
                 <div class="card card-premium">
                     <div class="card-header card-header-premium">

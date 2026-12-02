@@ -20,7 +20,7 @@ ControlAcceso::requierePermiso(PermisosSistema::PERMISO_PERMISOS);
     <body>
         <?php include_once '../gui/navbar.php'; ?>
         <div class="container">
-            <form action="permiso.crear.procesar.php" method="post"> 
+            <form action="permiso.crear.procesar.php" method="post" onsubmit="return confirm('¿Está seguro de crear este nuevo permiso en el sistema?');"> 
                 <div class="card card-premium">
                     <div class="card-header card-header-premium">
                         <h3>Crear Permiso</h3>

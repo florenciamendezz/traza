@@ -21,7 +21,7 @@ $Permiso = new ColeccionPermisos();
     <body>
         <?php include_once '../gui/navbar.php'; ?>
         <div class="container">
-            <form action="rol.crear.procesar.php" method="post">
+            <form action="rol.crear.procesar.php" method="post" onsubmit="return confirm('¿Está seguro de crear este nuevo rol con los permisos seleccionados?');">
                 <?= ControlAcceso::campoCsrf(); ?>
                 <div class="card card-premium">
                     <div class="card-header card-header-premium">

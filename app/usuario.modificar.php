@@ -70,7 +70,7 @@ $emailsAdicionalesRestantes = array_slice($emailsActuales, 2);
     <body>
         <?php include_once '../gui/navbar.php'; ?>
         <div class="container">
-            <form action="usuario.modificar.procesar.php" method="post" id="formModificarUsuario">
+            <form action="usuario.modificar.procesar.php" method="post" id="formModificarUsuario" onsubmit="return confirm('¿Está seguro de guardar las modificaciones de este usuario? Esto puede modificar sus roles, jurisdicción y acceso al sistema.');">
                 <?= ControlAcceso::campoCsrf(); ?>
                 <div class="card card-premium">
                     <div class="card-header card-header-premium">

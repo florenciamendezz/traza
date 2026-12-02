@@ -423,4 +423,78 @@ html, body {
     .visor-pdf-container {
         height: 400px;
     }
+
+    /* Evitar superposiciones en cabeceras, pestañas, filtros inline, tablas y modales */
+    .card-header-premium,
+    .card-header-gradient,
+    .card-header > .d-flex,
+    .card-body > .d-flex {
+        flex-wrap: wrap !important;
+        gap: 0.5rem;
+    }
+
+    .nav-tabs {
+        flex-wrap: wrap !important;
+        gap: 4px;
+        border-bottom: none;
+    }
+
+    .nav-tabs .nav-item {
+        margin-bottom: 0;
+    }
+
+    .nav-tabs .nav-link {
+        font-size: 0.82rem;
+        padding: 0.45rem 0.65rem;
+        border: 1px solid #d5dce0 !important;
+        border-radius: 6px !important;
+        background: #f8fafc;
+    }
+
+    .nav-tabs .nav-link.active {
+        background: #1d262d !important;
+        color: #ffffff !important;
+        border-color: #1d262d !important;
+    }
+
+    .dataTables_wrapper {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        width: 100%;
+    }
+
+    .form-inline {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 0.5rem;
+    }
+
+    .form-inline .form-control,
+    .form-inline select,
+    .form-inline .btn {
+        width: 100% !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+
+    .toast-container {
+        left: 10px !important;
+        right: 10px !important;
+        top: 10px !important;
+    }
+
+    .custom-toast {
+        min-width: 0 !important;
+        width: 100% !important;
+    }
+
+    .modal-footer {
+        flex-wrap: wrap;
+        gap: 0.45rem;
+    }
+
+    .modal-footer .btn {
+        flex: 1 1 auto;
+        margin: 0 !important;
+    }
 }

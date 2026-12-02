@@ -22,7 +22,7 @@ $Rol = new Rol($id);
     <body>
         <?php include_once '../gui/navbar.php'; ?>
         <div class="container">
-            <form action="rol.eliminar.procesar.php" method="post">
+            <form action="rol.eliminar.procesar.php" method="post" onsubmit="return confirm('¿Está seguro de eliminar permanentemente este rol? Esta acción no se puede deshacer.');">
                 <div class="card card-premium">
                     <div class="card-header card-header-premium">
                         <h3 class="mb-0">Eliminar Rol</h3>

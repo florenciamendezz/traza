@@ -226,7 +226,7 @@ $resAsignaturas = $conexion->query($sqlAsignaturas);
                                         <?= ControlAcceso::campoCsrf(); ?>
                                         <input type="hidden" name="anio" value="<?php echo $anioActual; ?>">
                                         <div class="custom-control custom-switch custom-switch-md">
-                                            <input type="checkbox" class="custom-control-input" id="switchVacancia" name="vacancia" value="1" <?php echo $vacanciaActiva ? 'checked' : ''; ?> onchange="document.getElementById('formVacancia').submit()">
+                                            <input type="checkbox" class="custom-control-input" id="switchVacancia" name="vacancia" value="1" <?php echo $vacanciaActiva ? 'checked' : ''; ?> onchange="if (confirm(this.checked ? '¿Está seguro de ACTIVAR el modo Vacancia de Escuela? Todos los programas pendientes de Escuela pasarán directamente a Vinculación Académica y se enviará una notificación.' : '¿Está seguro de DESACTIVAR el modo Vacancia de Escuela? El circuito volverá al flujo estándar de 5 pasos.')) { document.getElementById('formVacancia').submit(); } else { this.checked = !this.checked; }">
                                             <label class="custom-control-label font-weight-bold cursor-pointer" for="switchVacancia" style="user-select: none;">
                                                 Vacancia de Escuela: 
                                                 <?php if ($vacanciaActiva): ?>
@@ -452,7 +452,7 @@ $resAsignaturas = $conexion->query($sqlAsignaturas);
                                                         
                                                         <!-- Acción: Ocultar / Mostrar asignatura sin programa -->
                                                         <?php if (!$tienePrograma): ?>
-                                                            <form action="../controlSistema/programa.ocultar.asignatura.php" method="POST" style="margin:0;">
+                                                            <form action="../controlSistema/programa.ocultar.asignatura.php" method="POST" onsubmit="return confirm('<?php echo $estaOculta ? '¿Desea volver a mostrar esta asignatura en el listado principal de monitoreo?' : '¿Está seguro de ocultar esta asignatura sin programa del listado principal de monitoreo?'; ?>');" style="margin:0;">
                                                                 <?= ControlAcceso::campoCsrf(); ?>
                                                                 <input type="hidden" name="idAsignatura" value="<?php echo $idAsignatura; ?>">
                                                                 <input type="hidden" name="ocultar" value="<?php echo $estaOculta ? '0' : '1'; ?>">

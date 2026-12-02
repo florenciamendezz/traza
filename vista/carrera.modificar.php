@@ -25,7 +25,7 @@ $Carrera = new Carrera($codCarrera);
         <?php include_once '../gui/navbar.php';
         ?>
         <div class="container">
-            <form action="carrera.modificar.procesar.php" method="post">
+            <form action="carrera.modificar.procesar.php" method="post" onsubmit="return confirm('¿Está seguro de guardar las modificaciones de esta carrera?');">
                 <?= ControlAcceso::campoCsrf(); ?>
                 <div class="card">
                     <div class="card-header">

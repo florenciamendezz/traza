@@ -22,7 +22,7 @@ $Permiso = new Permiso($id);
     <body>
         <?php include_once '../gui/navbar.php'; ?>
         <div class="container">
-            <form action="permiso.modificar.procesar.php" method="post">
+            <form action="permiso.modificar.procesar.php" method="post" onsubmit="return confirm('¿Está seguro de guardar las modificaciones de este permiso?');">
                 <div class="card card-premium">
                     <div class="card-header card-header-premium">
                         <h3>Actualizar Permiso</h3>

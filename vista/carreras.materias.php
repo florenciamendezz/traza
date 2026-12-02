@@ -289,7 +289,7 @@ if ($resProfs && $resProfs->num_rows > 0) {
                         });
 
                         // Re-inicializar selectpickers en la tabla dinámica
-                        $('.depto-select, .responsables-select').selectpicker();
+                        $('.depto-select, .responsables-select').each(function(){ $(this).data('prevVal', $(this).val()); }).selectpicker();
                     });
                 }
 
@@ -317,6 +317,7 @@ if ($resProfs && $resProfs->num_rows > 0) {
                         alert('Seleccione una materia para asociar');
                         return;
                     }
+                    if (!confirm('¿Está seguro de asociar esta asignatura a la carrera seleccionada?')) return;
                     $.post('../lib/consultaAjax/carrerasMaterias/asociarMateria.php', {codCarrera: codCarrera, idAsignatura: idAsignatura}, function(res) {
                         var respuesta = JSON.parse(res);
                         if(respuesta.success) {
@@ -348,6 +349,7 @@ if ($resProfs && $resProfs->num_rows > 0) {
                         alert('Por favor complete todos los campos obligatorios.');
                         return;
                     }
+                    if (!confirm('¿Está seguro de crear la asignatura "' + id + ' - ' + nombre + '" y asociarla a esta carrera?')) return;
 
                     $.post('../lib/consultaAjax/carrerasMaterias/crearMateriaAsociar.php', {
                         codCarrera: codCarrera,
@@ -368,10 +370,16 @@ if ($resProfs && $resProfs->num_rows > 0) {
                     });
                 });
 
-                // Cambiar estado Activo/Desactivado
+                                // Cambiar estado Activo/Desactivado (con confirmación obligatoria)
                 $(document).on('change', '.toggle-activo', function() {
-                    var idAsignatura = $(this).data('id');
-                    var activo = $(this).is(':checked') ? 1 : 0;
+                    var $chk = $(this);
+                    var idAsignatura = $chk.data('id');
+                    var activo = $chk.is(':checked') ? 1 : 0;
+                    var accionTxt = activo ? 'activar' : 'desactivar';
+                    if (!confirm('¿Está seguro de ' + accionTxt + ' la asignatura ' + idAsignatura + ' en esta carrera?')) {
+                        $chk.prop('checked', !activo);
+                        return;
+                    }
                     $.post('../lib/consultaAjax/carrerasMaterias/cambiarEstadoMateria.php', {
                         codCarrera: codCarrera,
                         idAsignatura: idAsignatura,
@@ -379,18 +387,31 @@ if ($resProfs && $resProfs->num_rows > 0) {
                     }, function(res) {
                         var respuesta = JSON.parse(res);
                         if(!respuesta.success) {
+                            $chk.prop('checked', !activo);
                             alert('No se pudo cambiar el estado de la materia.');
+                        } else {
+                            mostrarAlerta('success', 'Estado de la materia actualizado correctamente.');
                         }
                     });
                 });
 
-                // Guardar cambios en Depto o Responsables de la fila
+                // Guardar cambios en Depto o Responsables de la fila (con confirmación obligatoria)
                 $(document).on('change', '.depto-select, .responsables-select', function() {
                     var selectElem = $(this);
+                    var prevVal = selectElem.data('prevVal');
                     var idAsignatura = selectElem.attr('data-id') || selectElem.data('id') || selectElem.closest('tr').attr('data-id') || selectElem.closest('tr').find('td:first').text().trim();
-                    
+
                     if (!idAsignatura) {
                         alert('Error: No se pudo determinar el código de la asignatura.');
+                        return;
+                    }
+
+                    var tipoCambio = selectElem.hasClass('depto-select') ? 'el departamento' : 'los profesores responsables';
+                    if (!confirm('¿Está seguro de modificar ' + tipoCambio + ' de la asignatura ' + idAsignatura + '?')) {
+                        selectElem.val(prevVal);
+                        if (selectElem.data('selectpicker')) {
+                            selectElem.selectpicker('refresh');
+                        }
                         return;
                     }
 
@@ -409,13 +430,15 @@ if ($resProfs && $resProfs->num_rows > 0) {
                     $.post('../lib/consultaAjax/carrerasMaterias/cambiarDatosMateria.php', datos, function(res) {
                         var respuesta = JSON.parse(res);
                         if(respuesta.success) {
+                            selectElem.data('prevVal', selectElem.val());
                             mostrarAlerta('success', 'Cambios guardados correctamente.');
                         } else {
+                            selectElem.val(prevVal);
+                            if (selectElem.data('selectpicker')) selectElem.selectpicker('refresh');
                             alert('Error al guardar:\n' + (respuesta.error || '(sin detalle)'));
                         }
                     });
                 });
-
 
                 // Quitar materia de la carrera (Desasociar)
                 $(document).on('click', '.btn-quitar-materia', function() {

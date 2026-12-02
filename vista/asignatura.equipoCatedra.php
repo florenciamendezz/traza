@@ -49,7 +49,7 @@ $profesor = new Profesor($asignatura->getIdProfesor());
                 </div>
                 <div class="card-body">
                     <div id="mensajeResultado"></div>
-                    <p> <form id="form">
+                    <p> <form id="form" onsubmit="return confirm('¿Está seguro de guardar las modificaciones del equipo de cátedra de esta asignatura?');">
                         <input type="hidden" id="codAsignatura" name="codAsignatura" value="<?=$asignatura->getId();?>">
                         <div class="row justify-content-md-center">
                             <div class="col col-sm-4">

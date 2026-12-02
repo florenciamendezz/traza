@@ -31,7 +31,7 @@ if ($rDep = @$dbSis->query("SELECT id, nombre FROM departamento ORDER BY id")) {
     <body>
         <?php include_once '../gui/navbar.php'; ?>
         <div class="container">
-            <form action="usuario.crear.procesar.php" method="post" id="formCrearUsuario">
+            <form action="usuario.crear.procesar.php" method="post" id="formCrearUsuario" onsubmit="return confirm('¿Está seguro de crear este nuevo usuario con los roles y jurisdicción seleccionados?');">
                 <?= ControlAcceso::campoCsrf(); ?>
                 <div class="card card-premium">
                     <div class="card-header card-header-premium">

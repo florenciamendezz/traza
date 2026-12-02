@@ -22,7 +22,7 @@ $Usuario = new Usuario($id);
     <body>
         <?php include_once '../gui/navbar.php'; ?>
         <div class="container">
-            <form action="usuario.eliminar.procesar.php" method="post">
+            <form action="usuario.eliminar.procesar.php" method="post" onsubmit="return confirm('¿Está seguro de eliminar permanentemente este usuario? Esta acción no se puede deshacer.');">
                 <?= ControlAcceso::campoCsrf(); ?>
                 <div class="card card-premium">
                     <div class="card-header card-header-premium">

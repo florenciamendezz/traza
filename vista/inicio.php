@@ -978,6 +978,39 @@ if ($rol == PermisosSistema::ROL_PROFESOR) {
             text-align: center;
             white-space: nowrap;
         }
+        @media (max-width: 991.98px) {
+            .card-header-buzon {
+                padding: 1rem 1.15rem !important;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+            .card-header-buzon h4 {
+                font-size: 1.1rem !important;
+            }
+            .card-pendiente {
+                padding: 1rem !important;
+            }
+            .card-pendiente > div {
+                width: 100% !important;
+                min-width: 0 !important;
+                max-width: 100% !important;
+            }
+            .detail-tag {
+                max-width: 100%;
+                flex-wrap: wrap;
+                white-space: normal;
+                word-break: break-word;
+                line-height: 1.4;
+            }
+            .min-width-button {
+                width: 100% !important;
+                min-width: 0 !important;
+                margin-top: 0.25rem;
+            }
+            .min-width-button .btn-premium-action {
+                width: 100%;
+            }
+        }
         @media (max-width: 767.98px) {
             .step-name {
                 font-size: 0.58rem;
@@ -985,18 +1018,14 @@ if ($rol == PermisosSistema::ROL_PROFESOR) {
                 line-height: 1.15;
                 padding: 0 2px;
             }
+            .welcome-banner,
             .welcome-hero {
                 padding: 1.25rem 1rem !important;
             }
+            .welcome-banner h1,
+            .welcome-banner h2,
             .welcome-hero h1 {
-                font-size: 1.35rem !important;
-            }
-            .buzon-card {
-                padding: 1rem !important;
-            }
-            .buzon-card .btn {
-                width: 100%;
-                margin-bottom: 0.4rem;
+                font-size: 1.32rem !important;
             }
         }
         .stepper-item.completed .step-counter {

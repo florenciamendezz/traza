@@ -22,7 +22,7 @@ $Permiso = new Permiso($id);
     <body>
         <?php include_once '../gui/navbar.php'; ?>
         <div class="container">
-            <form action="permiso.eliminar.procesar.php" method="post">
+            <form action="permiso.eliminar.procesar.php" method="post" onsubmit="return confirm('¿Está seguro de eliminar permanentemente este permiso? Esta acción no se puede deshacer.');">
                 <div class="card card-premium">
                     <div class="card-header card-header-premium">
                         <h3 class="mb-0">Eliminar Permiso</h3>

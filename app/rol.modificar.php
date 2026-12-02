@@ -25,7 +25,7 @@ $PermisosSistema = new ColeccionPermisos();
     <body>
         <?php include_once '../gui/navbar.php'; ?>
         <div class="container">
-            <form action="rol.modificar.procesar.php" method="post">
+            <form action="rol.modificar.procesar.php" method="post" onsubmit="return confirm('¿Está seguro de guardar las modificaciones de este rol y sus permisos?');">
                 <?= ControlAcceso::campoCsrf(); ?>
                 <div class="card card-premium">
                     <div class="card-header card-header-premium">

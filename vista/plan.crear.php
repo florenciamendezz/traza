@@ -43,7 +43,7 @@ $codigoSugerido = $carrera->getId() . 'P' . $nroRevisionSugerido;
     <body>
         <?php include_once '../gui/navbar.php'; ?>
         <div class="container">
-            <form action="plan.crear.procesar.php" method="post"> 
+            <form action="plan.crear.procesar.php" method="post" onsubmit="return confirm('¿Está seguro de crear este nuevo plan de estudio?');"> 
                 <?= ControlAcceso::campoCsrf(); ?> 
                 <div class="card card-premium">
                     <div class="card-header card-header-premium">

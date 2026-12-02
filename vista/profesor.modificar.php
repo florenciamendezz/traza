@@ -32,7 +32,7 @@ $Profesor = new Profesor($idProfesor, null);
     <body>
         <?php include_once '../gui/navbar.php'; ?>
         <div class="container">
-            <form action="profesor.modificar.procesar.php" method="post"> 
+            <form action="profesor.modificar.procesar.php" method="post" onsubmit="return confirm('¿Está seguro de guardar las modificaciones de este profesor?');"> 
                 <?= ControlAcceso::campoCsrf(); ?> 
                 <div class="card card-premium">
                     <div class="card-header card-header-premium">

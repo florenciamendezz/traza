@@ -25,7 +25,7 @@ header('Content-Type: text/html; charset=UTF-8');
     <body>
         <?php include_once '../gui/navbar.php'; ?>
         <div class="container">
-            <form action="carrera.eliminar.procesar.php" method="post">
+            <form action="carrera.eliminar.procesar.php" method="post" onsubmit="return confirm('¿Está seguro de eliminar permanentemente esta carrera? Esta acción no se puede deshacer.');">
                 <?= ControlAcceso::campoCsrf(); ?>
                 <div class="card card-premium">
                     <div class="card-header card-header-premium">

@@ -58,7 +58,7 @@ $conexion->query($sqlMarkRead);
                         <div class="progress-bar progress-bar-striped active" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div>
                     </div>
                     <hr>
-                    <form id="regiration_form" novalidate action="programa.modificar.procesar.php"  method="post">
+                    <form id="regiration_form" novalidate action="programa.modificar.procesar.php"  method="post" onsubmit="return confirm('¿Está seguro de guardar las modificaciones realizadas en este programa?');">
                         <fieldset>
                             <h2>Paso 1 - Datos B&aacute;sicos de la Asignatura</h2> 
                             <hr>

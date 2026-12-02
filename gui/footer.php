@@ -26,11 +26,18 @@
     }
 
     @media (max-width: 767.98px) {
-        .footer-premium {
+        body {
+            margin-bottom: 0 !important;
+            padding-bottom: 0 !important;
+        }
+        .footer.footer-premium {
+            position: relative !important;
+            bottom: auto !important;
             height: auto !important;
             min-height: 50px;
             line-height: 1.35 !important;
-            padding: 0.55rem 0.85rem !important;
+            padding: 0.7rem 0.9rem !important;
+            margin-top: 1.5rem !important;
             flex-wrap: wrap;
             text-align: center;
             font-size: 0.84rem;

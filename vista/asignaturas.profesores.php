@@ -282,7 +282,7 @@ if ($resAsignaturas) {
                                         </div>
                                     </td>
                                     <td>
-                                        <select class="selectpicker select-premium" multiple data-live-search="true" data-actions-box="true" data-width="100%" data-container="body" onchange="cambiarProfesores('<?= htmlspecialchars($asig['id']); ?>', $(this).val())" title="-- Sin responsable --" data-selected-text-format="count > 2">
+                                        <select class="selectpicker select-premium" multiple data-live-search="true" data-actions-box="true" data-width="100%" data-container="body" onchange="cambiarProfesores('<?= htmlspecialchars($asig['id']); ?>', $(this).val(), this)" title="-- Sin responsable --" data-selected-text-format="count > 2">
                                             <?php foreach ($profesores as $prof): ?>
                                                 <option value="<?= $prof['id']; ?>" <?= (in_array($prof['id'], $asig['responsables'])) ? 'selected' : ''; ?>>
                                                     <?= htmlspecialchars($prof['apellido'] . ', ' . $prof['nombre']); ?>
@@ -353,7 +353,25 @@ if ($resAsignaturas) {
             });
         });
 
-        function cambiarProfesores(idAsignatura, idsProfesores) {
+                $(document).ready(function() {
+            $('#tablaAsociacion .selectpicker').each(function() {
+                $(this).data('prevVal', $(this).val() || []);
+            });
+        });
+
+        function cambiarProfesores(idAsignatura, idsProfesores, selectElem) {
+            var $sel = selectElem ? $(selectElem) : null;
+            var prevVal = $sel ? ($sel.data('prevVal') || []) : [];
+            var msg = '¿Está seguro de modificar los profesores responsables de la asignatura ' + idAsignatura + '? Se enviará una notificación por correo a los docentes alcanzados.';
+            if (!confirm(msg)) {
+                if ($sel) {
+                    $sel.val(prevVal);
+                    if ($sel.data('selectpicker')) {
+                        $sel.selectpicker('refresh');
+                    }
+                }
+                return;
+            }
             $.ajax({
                 url: '../controlSistema/asignatura.cambiar.profesor.php',
                 type: 'POST',
@@ -364,6 +382,9 @@ if ($resAsignaturas) {
                 dataType: 'json',
                 success: function(response) {
                     if (response.success) {
+                        if ($sel) {
+                            $sel.data('prevVal', idsProfesores || []);
+                        }
                         if (response.notificados && response.notificados > 0) {
                             $('#successMsg').text('Profesores responsables actualizados y notificación enviada por correo al docente.');
                         } else {
@@ -371,11 +392,19 @@ if ($resAsignaturas) {
                         }
                         showToast('#toastSuccess');
                     } else {
+                        if ($sel) {
+                            $sel.val(prevVal);
+                            if ($sel.data('selectpicker')) $sel.selectpicker('refresh');
+                        }
                         $('#errorMsg').text(response.error || 'Ocurrió un error inesperado.');
                         showToast('#toastError');
                     }
                 },
                 error: function() {
+                    if ($sel) {
+                        $sel.val(prevVal);
+                        if ($sel.data('selectpicker')) $sel.selectpicker('refresh');
+                    }
                     $('#errorMsg').text('Error de conexión con el servidor.');
                     showToast('#toastError');
                 }

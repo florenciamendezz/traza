@@ -41,7 +41,7 @@ if (isset($_SESSION["usuarioNombre"]) && isset($_SESSION["usuarioEmail"]) && iss
     </head>
     <body>
         <div class="container">
-            <form action="profesor.crear.procesar.php" method="post"> 
+            <form action="profesor.crear.procesar.php" method="post" onsubmit="return confirm('¿Está seguro de registrar este nuevo profesor en el padrón?');"> 
                 <?= ControlAcceso::campoCsrf(); ?> 
                 <div class="card card-premium">
                     <div class="card-header card-header-premium">

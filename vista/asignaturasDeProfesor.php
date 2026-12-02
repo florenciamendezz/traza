@@ -382,6 +382,9 @@ if (!$mostrarError){
 
                 $('#formModificacionRevista').on('submit', function(e) {
                     e.preventDefault();
+                    if (!confirm('¿Está seguro de enviar esta solicitud de modificación de situación de revista a Vinculación Académica?')) {
+                        return;
+                    }
                     
                     var btn = $(this).find('button[type="submit"]');
                     var originalHtml = btn.html();
