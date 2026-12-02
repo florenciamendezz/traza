@@ -70,7 +70,6 @@ jobs:
           test -f "scriptBD/.htaccess" || (echo "ERROR: Falta .htaccess en scriptBD" && exit 1)
           test -f "cron/.htaccess" || (echo "ERROR: Falta .htaccess en cron" && exit 1)
           test -f "archivos/.htaccess" || (echo "ERROR: Falta .htaccess en archivos" && exit 1)
-          test -f "programas/.htaccess" || (echo "ERROR: Falta .htaccess en programas" && exit 1)
           echo "OK: Todos los archivos perimetrales .htaccess de seguridad están presentes."
 
   # ----------------------------------------------------------------------------
@@ -127,6 +126,7 @@ jobs:
           mysql -h 127.0.0.1 -u root -proot_ci_password < "scriptBD/02_ESTRUCTURA - bdgef_traza.sql"
           mysql -h 127.0.0.1 -u root -proot_ci_password < "scriptBD/03_DATOS - bdgef_traza.sql"
           mysql -h 127.0.0.1 -u root -proot_ci_password bdgef_traza < scriptBD/04_migracion_circuito_traza.sql
+          mysql -h 127.0.0.1 -u root -proot_ci_password bdgef_traza < scriptBD/05_migracion_jurisdiccion_y_doble_rol.sql
 
       - name: Generar archivo .env para el entorno de integración continua
         run: |
@@ -149,8 +149,8 @@ jobs:
       - name: Preparar permisos y levantar servidor Apache 2.4 + PHP 8.2 real en http://localhost/traza/
         run: |
           sudo systemctl stop apache2 nginx 2>/dev/null || true
-          mkdir -p archivos/programas programas
-          chmod -R 777 archivos programas
+          mkdir -p archivos/programas
+          chmod -R 777 archivos
           docker build -t uarg-unpa/traza:e2e .
           docker run -d --name traza-e2e-apache --network host \
             -v "$PWD:/var/www/html/traza" \
