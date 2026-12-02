@@ -17,6 +17,8 @@ Todos los cambios relevantes realizados en este proyecto (remediaciones de segur
   - Aplicado filtrado estricto por `a.idEscuela` y `a.es_institucional = 0` para los 13 Directores de Escuela y por `a.idDepartamento` para los 2 Directores de Departamento en bandejas, tablas de revisión y control anti-IDOR.
 - **ABM de Usuarios (`app/usuario.crear.php`, `app/usuario.crear.procesar.php`, `app/usuario.modificar.php`, `app/usuario.modificar.procesar.php`)**:
   - Incorporados selectores de **Escuela** y **Departamento**, casilla de **doble rol Profesor Responsable** y ampliación del patrón de validación de correo institucional (`^[a-zA-Z0-9._%+-]+@uarg.unpa.edu.ar$`).
+- **Retiro de Script Obsoleto `01_bdusuarios.sql` (`scriptBD/`, `.github/workflows/ci.yml`, `.gitignore`)**:
+  - Eliminado `scriptBD/01_bdusuarios.sql` del repositorio `traza` ya que todo el sistema y las tablas de seguridad (`usuario`, `rol`, `permiso`, `usuario_rol`, `rol_permiso`) operan unificadas en la única base `bdgef_traza` (`02` → `06`), evitando confusiones durante el despliegue del SIT.
 - **Sincronización de Pipeline CI/CD y Pruebas E2E Playwright (`.github/workflows/ci.yml`, `tests/e2e/specs/`)**:
   - Actualizado `.github/workflows/ci.yml` eliminando la verificación de la carpeta legacy `programas/.htaccess` (retirada) e incorporando `05_migracion_jurisdiccion_y_doble_rol.sql` en el job E2E.
   - Sincronizados los 5 specs de Playwright (`06-operaciones-crud`, `07-circuito-programas`, `08-monitoreo-reportes`, `11-circuito-completo-y-requerimientos`, `12-cobertura-pantallas-y-enlaces`) con las nuevas alertas `confirm()` de seguridad en ABM/vacancia y la recarga automática por defecto al enviar observaciones sin checkbox manual.

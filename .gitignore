@@ -27,8 +27,7 @@ tools.yaml
 *.dump
 scriptBD/backup_*.sql
 
-# Mantener los scripts base de instalación de la base de datos
-!scriptBD/01_bdusuarios.sql
+# Mantener los scripts base de instalación de la base de datos (esquema único bdgef_traza)
 !scriptBD/02_ESTRUCTURA - bdgef_traza.sql
 !scriptBD/03_DATOS - bdgef_traza.sql
 !scriptBD/04_migracion_circuito_traza.sql
