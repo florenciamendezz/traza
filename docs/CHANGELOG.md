@@ -17,6 +17,9 @@ Todos los cambios relevantes realizados en este proyecto (remediaciones de segur
   - Aplicado filtrado estricto por `a.idEscuela` y `a.es_institucional = 0` para los 13 Directores de Escuela y por `a.idDepartamento` para los 2 Directores de Departamento en bandejas, tablas de revisión y control anti-IDOR.
 - **ABM de Usuarios (`app/usuario.crear.php`, `app/usuario.crear.procesar.php`, `app/usuario.modificar.php`, `app/usuario.modificar.procesar.php`)**:
   - Incorporados selectores de **Escuela** y **Departamento**, casilla de **doble rol Profesor Responsable** y ampliación del patrón de validación de correo institucional (`^[a-zA-Z0-9._%+-]+@uarg.unpa.edu.ar$`).
+- **Renumeración Limpia de Scripts SQL (`01..05`) y Sincronización de Seguridad E2E (`scriptBD/`, `.github/workflows/ci.yml`, `.gitignore`, `tests/e2e/specs/10-seguridad-endurecimiento.spec.js`)**:
+  - Renumerados y normalizados los 5 scripts oficiales de `scriptBD/` en orden correlativo sin espacios (`01_estructura_bdgef_traza.sql` a `05_carga_datos_produccion.sql`).
+  - Actualizados `.github/workflows/ci.yml`, `.gitignore` y `10-seguridad-endurecimiento.spec.js` (`CP-E2E-38` con los nombres nuevos de `scriptBD/` y `CP-E2E-39` verificando ausencia/bloqueo de scripts de mantenimiento retirados + bloqueo HTTP 403 en `cron/`).
 - **Retiro de Script Obsoleto `01_bdusuarios.sql` (`scriptBD/`, `.github/workflows/ci.yml`, `.gitignore`)**:
   - Eliminado `scriptBD/01_bdusuarios.sql` del repositorio `traza` ya que todo el sistema y las tablas de seguridad (`usuario`, `rol`, `permiso`, `usuario_rol`, `rol_permiso`) operan unificadas en la única base `bdgef_traza` (`02` → `06`), evitando confusiones durante el despliegue del SIT.
 - **Sincronización de Pipeline CI/CD y Pruebas E2E Playwright (`.github/workflows/ci.yml`, `tests/e2e/specs/`)**:

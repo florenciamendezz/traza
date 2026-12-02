@@ -27,12 +27,12 @@ tools.yaml
 *.dump
 scriptBD/backup_*.sql
 
-# Mantener los scripts base de instalación de la base de datos (esquema único bdgef_traza)
-!scriptBD/02_ESTRUCTURA - bdgef_traza.sql
-!scriptBD/03_DATOS - bdgef_traza.sql
-!scriptBD/04_migracion_circuito_traza.sql
-!scriptBD/05_migracion_jurisdiccion_y_doble_rol.sql
-!scriptBD/06_carga_datos_produccion.sql
+# Mantener los scripts base de instalación de la base de datos (esquema único bdgef_traza, orden 01..05)
+!scriptBD/01_estructura_bdgef_traza.sql
+!scriptBD/02_datos_base_bdgef_traza.sql
+!scriptBD/03_migracion_circuito_traza.sql
+!scriptBD/04_migracion_jurisdiccion_y_doble_rol.sql
+!scriptBD/05_carga_datos_produccion.sql
 
 # Pruebas y artefactos temporales
 /pruebas-playwright/

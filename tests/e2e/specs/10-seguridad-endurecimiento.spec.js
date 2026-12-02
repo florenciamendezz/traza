@@ -65,33 +65,33 @@ test.describe('Módulo 10: Controles de Seguridad, Endurecimiento y Protección 
   });
 
   test('CP-E2E-38: Bloqueo de acceso perimetral a volcados SQL y directorio scriptBD (HTTP 403 Forbidden)', async ({ request }) => {
-    // 1. Intentar acceder a scriptBD/01_bdusuarios.sql
-    const respSql = await request.get('scriptBD/01_bdusuarios.sql');
+    // 1. Intentar acceder a scriptBD/01_estructura_bdgef_traza.sql
+    const respSql = await request.get('scriptBD/01_estructura_bdgef_traza.sql');
     expect(respSql.status()).toBe(403);
 
-    // 2. Intentar acceder a scriptBD/02_ESTRUCTURA - bdgef_traza.sql
-    const respEstructura = await request.get('scriptBD/02_ESTRUCTURA%20-%20bdgef_traza.sql');
-    expect(respEstructura.status()).toBe(403);
+    // 2. Intentar acceder a scriptBD/05_carga_datos_produccion.sql
+    const respProd = await request.get('scriptBD/05_carga_datos_produccion.sql');
+    expect(respProd.status()).toBe(403);
 
     // 3. Intentar acceder al directorio scriptBD/ directamente
     const respDir = await request.get('scriptBD/');
     expect(respDir.status()).toBe(403);
   });
 
-  test('CP-E2E-39: Bloqueo de scripts de mantenimiento ante peticiones web (CLI obligatorio, HTTP 403)', async ({ request }) => {
-    // 1. Intentar acceder a create_log_table.php vía HTTP
+  test('CP-E2E-39: Scripts de mantenimiento retirados y bloqueo perimetral de cron/ (HTTP 403/404)', async ({ request }) => {
+    // 1. Los scripts legacy de mantenimiento fueron retirados del repositorio (no accesibles vía HTTP)
     const respLog = await request.get('create_log_table.php');
-    expect(respLog.status()).toBe(403);
-    const bodyLog = await respLog.text();
-    expect(bodyLog).toContain('CLI');
+    expect([403, 404]).toContain(respLog.status());
 
-    // 2. Intentar acceder a migrate_SA_to_VA.php vía HTTP
     const respMigrate = await request.get('migrate_SA_to_VA.php');
-    expect(respMigrate.status()).toBe(403);
+    expect([403, 404]).toContain(respMigrate.status());
 
-    // 3. Intentar acceder a verify_multicast_data.php vía HTTP
     const respVerify = await request.get('verify_multicast_data.php');
-    expect(respVerify.status()).toBe(403);
+    expect([403, 404]).toContain(respVerify.status());
+
+    // 2. El directorio cron/ debe permanecer bloqueado vía HTTP (403 Forbidden)
+    const respCron = await request.get('cron/');
+    expect(respCron.status()).toBe(403);
   });
 
   test('CP-E2E-40: Protección Anti-CSRF ante peticiones POST forjadas sin token válido', async ({ page, request }) => {

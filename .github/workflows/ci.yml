@@ -122,10 +122,10 @@ jobs:
 
       - name: Inicializar bases de datos en MariaDB
         run: |
-          mysql -h 127.0.0.1 -u root -proot_ci_password < "scriptBD/02_ESTRUCTURA - bdgef_traza.sql"
-          mysql -h 127.0.0.1 -u root -proot_ci_password < "scriptBD/03_DATOS - bdgef_traza.sql"
-          mysql -h 127.0.0.1 -u root -proot_ci_password bdgef_traza < scriptBD/04_migracion_circuito_traza.sql
-          mysql -h 127.0.0.1 -u root -proot_ci_password bdgef_traza < scriptBD/05_migracion_jurisdiccion_y_doble_rol.sql
+          mysql -h 127.0.0.1 -u root -proot_ci_password < scriptBD/01_estructura_bdgef_traza.sql
+          mysql -h 127.0.0.1 -u root -proot_ci_password < scriptBD/02_datos_base_bdgef_traza.sql
+          mysql -h 127.0.0.1 -u root -proot_ci_password bdgef_traza < scriptBD/03_migracion_circuito_traza.sql
+          mysql -h 127.0.0.1 -u root -proot_ci_password bdgef_traza < scriptBD/04_migracion_jurisdiccion_y_doble_rol.sql
 
       - name: Generar archivo .env para el entorno de integración continua
         run: |
