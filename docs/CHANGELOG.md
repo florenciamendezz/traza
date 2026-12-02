@@ -17,6 +17,9 @@ Todos los cambios relevantes realizados en este proyecto (remediaciones de segur
   - Aplicado filtrado estricto por `a.idEscuela` y `a.es_institucional = 0` para los 13 Directores de Escuela y por `a.idDepartamento` para los 2 Directores de Departamento en bandejas, tablas de revisión y control anti-IDOR.
 - **ABM de Usuarios (`app/usuario.crear.php`, `app/usuario.crear.procesar.php`, `app/usuario.modificar.php`, `app/usuario.modificar.procesar.php`)**:
   - Incorporados selectores de **Escuela** y **Departamento**, casilla de **doble rol Profesor Responsable** y ampliación del patrón de validación de correo institucional (`^[a-zA-Z0-9._%+-]+@uarg.unpa.edu.ar$`).
+- **Limpieza Transaccional y Ensayo Real de Instalación de Base de Datos de Producción (`scriptBD/06_carga_datos_produccion.sql`)**:
+  - Agregado `TRUNCATE TABLE` en `06_carga_datos_produccion.sql` para las tablas transaccionales y de auditoría heredadas de pruebas (`programa_devoluciones`, `programa_pdf_detalle`, `programa`, `registro_notificacion`, `log_informes`, `plan_pdf`) y reinicio limpio de `configuracion_sistema` (`vacancia_escuela = 0`, `asignaturas_ocultas_panel_va = ''`).
+  - Verificada la instalación completa en secuencia (`02` → `03` → `04` → `05` → `06`) en una base temporal MySQL aislada (`bdgef_traza_verify`) con 0 errores.
 - **Reorganización y Limpieza Integral del Repositorio `traza` (`README.md`, `.gitignore`, `docs/`, `archivos/programas/.gitkeep`)**:
   - Simplificado `README.md` al estilo minimalista de referencia (título + descripción concisa del sistema).
   - Reubicados los archivos de documentación técnica/gestión (`CHANGELOG.md`, `DECISIONES.md`, `DOCUMENTACION_TECNICA.md`, `INFORME_AUDITORIA.md`, `MEMORIA_TRABAJO.md`) dentro de `docs/` en el repositorio `traza`.

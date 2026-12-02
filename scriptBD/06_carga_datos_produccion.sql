@@ -6,6 +6,14 @@ USE `bdgef_traza`;
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
+TRUNCATE TABLE `programa_devoluciones`;
+TRUNCATE TABLE `programa_pdf_detalle`;
+TRUNCATE TABLE `programa`;
+TRUNCATE TABLE `registro_notificacion`;
+TRUNCATE TABLE `log_informes`;
+TRUNCATE TABLE `plan_pdf`;
+UPDATE `configuracion_sistema` SET `valor` = '0' WHERE `clave` = 'vacancia_escuela';
+UPDATE `configuracion_sistema` SET `valor` = '' WHERE `clave` = 'asignaturas_ocultas_panel_va';
 TRUNCATE TABLE `asignatura_responsable`;
 TRUNCATE TABLE `profesor_asignatura`;
 TRUNCATE TABLE `plan_asignatura`;
