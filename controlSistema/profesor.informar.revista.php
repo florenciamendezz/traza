@@ -12,8 +12,8 @@ ControlAcceso::verificaLogin();
 $usuario = $_SESSION['usuario'];
 $rol = (isset($usuario->roles) && is_array($usuario->roles) && count($usuario->roles) > 0) ? $usuario->roles[0]->nombre : '';
 
-// Validar que el usuario sea Profesor
-if ($rol != PermisosSistema::ROL_PROFESOR) {
+// Validar que el usuario posea el rol Profesor (incluye directores con doble rol)
+if (!ControlAcceso::tieneRol(PermisosSistema::ROL_PROFESOR)) {
     echo json_encode(['success' => false, 'error' => 'No autorizado. Debe ser un Profesor.']);
     exit();
 }

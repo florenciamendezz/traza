@@ -20,6 +20,10 @@ $sql = "SELECT * FROM profesor WHERE email = '{$email}'";
 $resultado = BDConexionSistema::getInstancia()->query($sql);
 
 $mostrarError = FALSE; 
+$todasCarreras = array();
+$todasAsignaturasModal = array();
+$asignaturaCarrera = array();
+$asignaturas = array();
 if (!$resultado) {
     $mensaje = "Ocurrio un Error al obtener los datos del Profesor con email: {$email}.";
     $mostrarError = TRUE;

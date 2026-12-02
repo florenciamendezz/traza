@@ -31,9 +31,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['idPrograma']) && isset
     // Validación Anti-IDOR (SEC-011): Jurisdicción sobre el programa
     $asignatura = new Asignatura($idAsignatura);
     if ($rolNombre === 'Director de Departamento') {
-        $email = strtolower(trim($Usuario->email));
-        $idDeptoUsuario = ($email === strtolower(defined('MAIL_DEPTO_CS') ? MAIL_DEPTO_CS : '')) ? 2 : 1;
-        if (intval($asignatura->getIdDepartamento()) !== $idDeptoUsuario) {
+        $idDeptoUsuario = ControlAcceso::obtenerIdDepartamentoUsuario();
+        if ($idDeptoUsuario === null) {
+            $email = strtolower(trim($Usuario->email));
+            $idDeptoUsuario = ($email === strtolower(defined('MAIL_DEPTO_CS') ? MAIL_DEPTO_CS : '')) ? 2 : 1;
+        }
+        $idDeptoAsig = in_array((string) $asignatura->getIdDepartamento(), ['1', '6', '7', '8', '11'], true) ? 1 : 2;
+        if ($idDeptoAsig !== intval($idDeptoUsuario)) {
             http_response_code(403);
             die("Acceso denegado: No tiene jurisdicción sobre asignaturas de este departamento.");
         }
@@ -41,6 +45,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['idPrograma']) && isset
         if ($asignatura->getEsInstitucional() == 1) {
             http_response_code(403);
             die("Acceso denegado: Las asignaturas institucionales no corresponden al ámbito de Escuela.");
+        }
+        $idEscuelaUsuario = ControlAcceso::obtenerIdEscuelaUsuario();
+        if ($idEscuelaUsuario !== null && intval($asignatura->getIdEscuela()) !== intval($idEscuelaUsuario)) {
+            http_response_code(403);
+            die("Acceso denegado: No tiene jurisdicción sobre asignaturas de esta escuela.");
         }
     }
 
