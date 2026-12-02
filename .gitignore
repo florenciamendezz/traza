@@ -42,10 +42,15 @@ scriptBD/backup_*.sql
 /tests/e2e/test-results/
 /tests/e2e/playwright-report/
 
-# Archivos PDF generados o subidos en pruebas
+# Archivos PDF generados o subidos en pruebas o producción
+/archivos/**/*.pdf
 /archivos/programas/*.pdf
 /uploads/*.pdf
+!archivos/.htaccess
+!archivos/programas/.gitkeep
 
-# Artefactos temporales de subagentes (manteniendo las reglas del proyecto)
-/.agents/teamwork/
+# Archivos internos de desarrollo / IDEs / agentes
+/nbproject/
+/.agents/
+/AGENTS.md
 
