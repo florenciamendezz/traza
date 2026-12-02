@@ -545,6 +545,37 @@ class notificacionCircuitoTraza {
     }
 
     /**
+     * Notifica al Profesor cuando Vinculación Académica actualiza su situación de revista
+     * (alta o baja como responsable de una asignatura).
+     *
+     * @param string $idAsignatura Código de asignatura
+     * @param string $emailDocente Correo del docente afectado
+     * @param string $nombreDocente Nombre completo del docente (opcional)
+     * @param string $tipoCambio 'alta' o 'baja'
+     */
+    public static function notificarCambioSituacionRevista($idAsignatura, $emailDocente, $nombreDocente = '', $tipoCambio = 'alta') {
+        if (empty($emailDocente)) {
+            return false;
+        }
+        $anio = date('Y');
+        $saludo = !empty($nombreDocente) ? "Estimado/a {$nombreDocente}," : "Estimado/a Profesor/a,";
+
+        if ($tipoCambio === 'baja') {
+            $asunto = "TRAZA: Actualización de situación de revista - Baja de asignatura";
+            $introduccion = "Le informamos que Vinculación Académica ha procesado la modificación de situación de revista y usted ha sido desvinculado/a como profesor/a responsable de la asignatura indicada.";
+            $cuerpo = "Esta asignatura ya no figurará en su panel de «Mis Asignaturas». Si considera que se trata de un error o necesita realizar otra modificación, puede comunicarse con Vinculación Académica.";
+            $botonHTML = self::renderizarBotonHTML(Constantes::HOME_SISTEMA, 'Ingresar a TRAZA');
+        } else {
+            $asunto = "TRAZA: Actualización de situación de revista - Asignatura asignada";
+            $introduccion = "Le informamos que Vinculación Académica ha procesado la modificación de situación de revista y usted ha sido asignado/a como profesor/a responsable de la asignatura indicada.";
+            $cuerpo = "Ya puede visualizar esta asignatura en su panel de «Mis Asignaturas» para consultar su estado o cargar el programa analítico correspondiente.";
+            $botonHTML = self::renderizarBotonHTML(Constantes::APPURL . '/vista/asignaturasDeProfesor.php', 'Ir a Mis Asignaturas');
+        }
+
+        return self::enviarCorreo($emailDocente, $asunto, $saludo, $introduccion, $cuerpo, $idAsignatura, $anio, $botonHTML);
+    }
+
+    /**
      * Notifica a Vinculación Académica una solicitud de modificación de situación de revista
      */
     public static function notificarModificacionRevista($profesorNombre, $profesorEmail, $tipo, $detalleAsignatura, $comentario) {

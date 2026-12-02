@@ -307,7 +307,7 @@ if ($resAsignaturas) {
                 <span class="oi oi-check text-success mr-3" style="font-size: 1.2rem;"></span>
                 <div>
                     <h6 class="mb-0 font-weight-bold">Cambio Guardado</h6>
-                    <small class="text-muted">Los profesores responsables se actualizaron con éxito.</small>
+                    <small id="successMsg" class="text-muted">Los profesores responsables se actualizaron con éxito.</small>
                 </div>
             </div>
         </div>
@@ -364,6 +364,11 @@ if ($resAsignaturas) {
                 dataType: 'json',
                 success: function(response) {
                     if (response.success) {
+                        if (response.notificados && response.notificados > 0) {
+                            $('#successMsg').text('Profesores responsables actualizados y notificación enviada por correo al docente.');
+                        } else {
+                            $('#successMsg').text('Los profesores responsables se actualizaron con éxito.');
+                        }
                         showToast('#toastSuccess');
                     } else {
                         $('#errorMsg').text(response.error || 'Ocurrió un error inesperado.');
