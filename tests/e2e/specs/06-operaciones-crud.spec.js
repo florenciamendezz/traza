@@ -14,12 +14,6 @@ test.describe('Módulo 06: Operaciones CRUD y Validaciones de Formularios', () =
     limpiarDatosPruebaAislados();
   });
 
-  test.beforeEach(async ({ page }) => {
-    page.on('dialog', async (dialog) => {
-      await dialog.accept();
-    });
-  });
-
   test.afterEach(async ({ page }) => {
     try {
       await page.goto('app/salir.php');
@@ -179,7 +173,7 @@ test.describe('Módulo 06: Operaciones CRUD y Validaciones de Formularios', () =
     await page.waitForLoadState('networkidle');
 
     const inputMail = page.locator('input#inputMail');
-    await expect(inputMail).toHaveAttribute('pattern', '^[a-z]+@uarg.unpa.edu.ar$');
+    await expect(inputMail).toHaveAttribute('pattern', '^[a-zA-Z0-9._%+-]+@uarg.unpa.edu.ar$');
 
     // Ingresar correo comercial inválido
     await inputMail.fill('usuario_invalido@gmail.com');

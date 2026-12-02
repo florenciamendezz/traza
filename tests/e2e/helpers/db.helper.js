@@ -6,7 +6,7 @@ const PHP_BIN = process.env.PHP_BIN || (process.platform === 'win32' ? 'c:\\xamp
 
 /**
  * Asegura la existencia de las asignaturas base 0174 y 1108 requeridas para los circuitos de prueba,
- * basándose fielmente en scriptBD/02_ESTRUCTURA - bdgef_traza.sql y scriptBD/03_DATOS - bdgef_traza.sql.
+ * basándose fielmente en scriptBD/01_estructura_bdgef_traza.sql y scriptBD/02_datos_base_bdgef_traza.sql.
  */
 function asegurarAsignaturasBase() {
   try {
