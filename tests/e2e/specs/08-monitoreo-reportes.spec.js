@@ -19,6 +19,9 @@ test.describe('Módulo 08: Monitoreo, Filtros Dinámicos e Informes Gerenciales'
     const u = USUARIOS_PRUEBA.vinculacion;
 
     await iniciarSesionComo(page, u.email, u.nombre);
+    page.on('dialog', async (dialog) => {
+      await dialog.accept();
+    });
     await page.goto('vista/monitoreo.circuito.php');
     await page.waitForLoadState('networkidle');
 

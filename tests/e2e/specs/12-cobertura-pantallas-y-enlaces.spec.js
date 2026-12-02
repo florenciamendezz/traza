@@ -328,7 +328,10 @@ test.describe('Módulo 12: Cobertura Total de Pantallas, Botones/Enlaces, UI y M
     await verificarPaginaSana(page, null, 'monitoreo.circuito.php?carrera=016');
     await expect(page.locator('#tablaMonitoreo tbody')).toContainText('Analista de Sistemas');
 
-    // Probar Switch de Vacancia de Escuela (activar y verificar alerta + badge + columna Circuito, luego restaurar)
+    // Probar Switch de Vacancia de Escuela (aceptar confirmación, verificar alerta + badge + columna Circuito, luego restaurar)
+    page.on('dialog', async (dialog) => {
+      await dialog.accept();
+    });
     const switchInput = page.locator('#switchVacancia');
     const estadoInicial = await switchInput.isChecked();
 

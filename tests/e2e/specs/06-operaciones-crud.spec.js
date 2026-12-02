@@ -14,6 +14,12 @@ test.describe('Módulo 06: Operaciones CRUD y Validaciones de Formularios', () =
     limpiarDatosPruebaAislados();
   });
 
+  test.beforeEach(async ({ page }) => {
+    page.on('dialog', async (dialog) => {
+      await dialog.accept();
+    });
+  });
+
   test.afterEach(async ({ page }) => {
     try {
       await page.goto('app/salir.php');

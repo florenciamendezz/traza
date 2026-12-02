@@ -77,22 +77,10 @@ test.describe.serial('Módulo 11: Circuito Completo de 5 Etapas y 7 Requerimient
     // Req. 3: Visor PDF embebido visible antes de descargar
     await expect(page.locator('iframe.embed-responsive-item')).toBeVisible();
 
-    // Req. 4a: Dejar comentario SIN aprobar ni desaprobar (SIN tildar recarga)
+    // Req. 4: Dejar comentario SIN aprobar ni desaprobar (habilita recarga del PDF automáticamente por defecto)
     await page.click('button[data-target="#modalSoloComentario"]');
     await expect(page.locator('#modalSoloComentario textarea#comentarioObservacion')).toBeVisible();
-    await page.fill('#modalSoloComentario textarea#comentarioObservacion', 'TEST E2E: Comentario informativo de Escuela sin cambiar estado.');
-    await page.click('#modalSoloComentario button[name="guardarComentarioAvanzado"]');
-    await page.waitForURL(/vista\/inicio\.php/);
-
-    // Volver al programa y verificar que sigue en etapa Escuela y muestra el comentario en historial
-    await page.goto(`vista/revisar.programa.pdf.php?id=${idProgramaAprobado}`);
-    await page.waitForLoadState('networkidle');
-    await expect(page.locator('body')).toContainText('TEST E2E: Comentario informativo de Escuela sin cambiar estado.');
-
-    // Req. 4b: Dejar comentario SIN aprobar ni desaprobar TILDANDO recarga del PDF (Opción A)
-    await page.click('button[data-target="#modalSoloComentario"]');
     await page.fill('#modalSoloComentario textarea#comentarioObservacion', 'TEST E2E: Por favor ajustar bibliografía y volver a subir el PDF.');
-    await page.locator('label[for="habilitarReentregaObs"]').click();
     await page.click('#modalSoloComentario button[name="guardarComentarioAvanzado"]');
     await page.waitForURL(/vista\/inicio\.php/);
     await cerrarSesion(page);
