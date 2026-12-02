@@ -183,8 +183,8 @@ INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_ins
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1079', 'Historiografía Americana y Argentina', 2, 2, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1080', 'Geografía General', 2, 2, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1103', 'Taller de Practica Docente (A)', 2, 5, b'0');
-INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1107', 'Introducción al Conocimiento Científico', 2, 10, b'0');
-INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1108', 'Ciencia, Universidad y Sociedad', 2, 10, b'0');
+INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1107', 'Introducción al Conocimiento Científico', 2, 10, b'1');
+INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1108', 'Ciencia, Universidad y Sociedad', 2, 10, b'1');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1122', 'Problemática Educativa', 2, 3, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1127', 'Sistemas Contables I', 2, 5, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1133', 'Administración I', 2, 5, b'0');
@@ -580,7 +580,7 @@ INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_ins
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('2710', 'Seminario de Computación Móvil', 1, 8, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('2741', 'Paradigmas de Lenguajes de Programación', 1, 8, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('2783', 'Estadística Avanzada', 1, 8, b'0');
-INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('4090', 'Análisis y Producción del Discurso', 2, 7, b'0');
+INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('4090', 'Análisis y Producción del Discurso', 2, 7, b'1');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('S001', 'Seminario Optativo de Historia Regional: Peronismo Regional, Microhistoria e Historia Comparada', 2, 2, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('S002', 'Seminario Optativo 3: El mapa como construcción social', 2, 4, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('S003', 'Seminario 3: Seminario de Salud Mental y Adicción de Sustancias', 2, 4, b'0');
