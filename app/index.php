@@ -263,16 +263,24 @@ include_once __DIR__ . '/../lib/ControlAcceso.Class.php';
                                     </script>
                                     <div class="list-group">
                                         <button class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" onclick="iniciarSesionPrueba('accesoriosperlados@gmail.com', 'Profesor Sandra Casas')">
-                                             <span><strong>Profesor:</strong> Sandra Casas</span>
+                                             <span><strong>Profesor (Sistemas — CNE):</strong> Sandra Casas</span>
                                             <span class="badge badge-success px-2 py-1">accesoriosperlados@gmail.com</span>
                                         </button>
                                         <button class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" onclick="iniciarSesionPrueba('esstefaniamendez+profesor@gmail.com', 'Profesor Albert Sofia')">
-                                            <span><strong>Profesor:</strong> Albert Sofia</span>
+                                            <span><strong>Profesor (Sistemas — CNE):</strong> Albert Sofia</span>
                                             <span class="badge badge-success px-2 py-1">esstefaniamendez+profesor@gmail.com</span>
                                         </button>
+                                        <button class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" onclick="iniciarSesionPrueba('esstefaniamendez+vcorbacho@gmail.com', 'Verónica Bibiana Corbacho')">
+                                            <span><strong>Profesor (Institucional — CS):</strong> Verónica Corbacho</span>
+                                            <span class="badge badge-success px-2 py-1">esstefaniamendez+vcorbacho@gmail.com</span>
+                                        </button>
                                         <button class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" onclick="iniciarSesionPrueba('luzgarai40@gmail.com', 'Director de Escuela')">
-                                            <span><strong>Director de Escuela</strong></span>
+                                            <span><strong>Director de Escuela (Sistemas)</strong></span>
                                             <span class="badge badge-info px-2 py-1">luzgarai40@gmail.com</span>
+                                        </button>
+                                        <button class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" onclick="iniciarSesionPrueba('esstefaniamendez+hsoto@gmail.com', 'Héctor Soto Pérez')">
+                                            <span><strong>Director de Escuela (Sistemas) + Profesor (Doble Rol):</strong> Héctor Soto</span>
+                                            <span class="badge badge-info px-2 py-1">esstefaniamendez+hsoto@gmail.com</span>
                                         </button>
                                         <button class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" onclick="iniciarSesionPrueba('estiloperladoaccesorios@gmail.com', 'Director Depto Cs Naturales y Exactas')">
                                             <span><strong>Director Depto. Ciencias Naturales y Exactas</strong></span>
