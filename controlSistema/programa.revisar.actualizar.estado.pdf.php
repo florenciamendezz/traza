@@ -134,7 +134,7 @@ if (isset($_POST["guardarComentarioAvanzado"])) {
         $programaPDF->desaprobar($rol, $comentario);
         $habilitarReentrega = 1; // Obligatorio al desaprobar
     } else {
-        // Solo registrar comentario (observacion): insertar en historial
+        // Solo registrar comentario (observacion): insertar en historial y habilitar recarga automáticamente
         $sqlDevolucion = "INSERT INTO programa_devoluciones (id_programa, id_programa_pdf, id_usuario, rol_revisor, fecha, comentario, leido, resuelto) 
                           VALUES (" . ($idLegacyVal ? $idLegacyVal : "NULL") . ", {$idProgramaPDF}, {$idUsuario}, '{$rolEscaped}', NOW(), '{$comentarioEscaped}', 0, 0)";
         BDConexionSistema::getInstancia()->query($sqlDevolucion);
@@ -150,6 +150,7 @@ if (isset($_POST["guardarComentarioAvanzado"])) {
                 BDConexionSistema::getInstancia()->query($sqlUp);
             }
         }
+        $habilitarReentrega = 1; // Habilitado automáticamente al enviar observaciones al docente
     }
     
     // 3. Procesar reentrega si corresponde

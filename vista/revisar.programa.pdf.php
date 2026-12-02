@@ -460,18 +460,11 @@ if ($circuito == 'estandar') {
                         <input type="hidden" name="idPrograma" value="<?= $programaPDF->getId();?>">
                         <input type="hidden" name="accionEstado" value="observacion">
                         <div class="modal-body text-left">
-                            <div class="form-group">
+                            <div class="form-group mb-0">
                                 <label for="comentarioObservacion" class="font-weight-bold">Comentario u observación para el docente:</label>
                                 <textarea class="form-control" id="comentarioObservacion" rows="4" name="comentario" placeholder="Escribí las observaciones o sugerencias para el profesor responsable..." required></textarea>
-                                <small class="form-text text-muted">El comentario quedará guardado en el historial y se enviará automáticamente por correo al profesor responsable.</small>
-                            </div>
-                            <div class="custom-control custom-checkbox mt-3 p-3 bg-light border rounded">
-                                <input type="checkbox" class="custom-control-input" id="habilitarReentregaObs" name="habilitarReentrega" value="1">
-                                <label class="custom-control-label font-weight-bold text-dark" for="habilitarReentregaObs" style="cursor: pointer;">
-                                    Permitir al profesor volver a cargar el PDF (habilitar recarga)
-                                </label>
-                                <small class="form-text text-muted ml-1">
-                                    Si tildás esta casilla, el docente podrá subir una nueva versión corregida del programa desde «Mis Asignaturas». Si la dejás destildada, el estado del circuito se mantiene sin cambios.
+                                <small class="form-text text-muted">
+                                    El comentario quedará guardado en el historial, se enviará automáticamente por correo al profesor responsable y se habilitará la recarga para que pueda subir una nueva versión corregida del PDF desde «Mis Asignaturas».
                                 </small>
                             </div>
                         </div>
