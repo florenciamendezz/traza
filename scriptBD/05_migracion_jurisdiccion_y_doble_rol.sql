@@ -28,7 +28,7 @@ UPDATE `escuela` SET `nombre` = 'Psicopedagogía' WHERE `id` = 3;
 DELETE FROM `rol_permiso`
 WHERE `id_permiso` IN (
     SELECT `id` FROM `permiso`
-    WHERE `nombre` IN ('Gestionar Programa', 'Gestionar Bibliografia', 'Seguir Programa', 'Carga Masiva Programas')
+    WHERE `nombre` IN ('Gestionar Programa', 'Gestionar Bibliografia', 'Seguir Programa', 'Carga Masiva Programas', 'Ver Vigencia de Programas')
 );
 DELETE FROM `permiso`
-WHERE `nombre` IN ('Gestionar Programa', 'Gestionar Bibliografia', 'Seguir Programa', 'Carga Masiva Programas');
+WHERE `nombre` IN ('Gestionar Programa', 'Gestionar Bibliografia', 'Seguir Programa', 'Carga Masiva Programas', 'Ver Vigencia de Programas');

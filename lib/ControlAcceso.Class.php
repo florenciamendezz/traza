@@ -51,7 +51,6 @@ class PermisosSistema {
 
     const PERMISO_ENVIAR_NOTIFICACION = "Enviar Notificacion";
     const PERMISO_GENERAR_INFORME_GERENCIAL = "Generar Informe Gerencial";
-    const PERMISO_VER_VIGENCIA_PROGRAMAS = "Ver Vigencia de Programas";
     
     // Permisos para el Rol "Profesor"
     const PERMISO_GENERAR_PDF = "Generar Programa PDF"; // tambien lo puede relizar "Secretario Academico"

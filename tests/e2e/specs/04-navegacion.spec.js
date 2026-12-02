@@ -56,7 +56,6 @@ test.describe('Módulo 04: Navegación Integral por Vistas y Menús', () => {
     await expect(page).toHaveURL(/vista\/inicio\.php/);
 
     const rutasVA = [
-      { url: 'vista/panelVA.php', textoEsperado: 'Vigencia' },
       { url: 'vista/revisar.programas.php', textoEsperado: 'Programas' },
       { url: 'vista/monitoreo.circuito.php', textoEsperado: 'Circuito' },
       { url: 'vista/informeGerencial.programas.php', textoEsperado: 'Informe' },

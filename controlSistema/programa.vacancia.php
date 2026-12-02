@@ -9,7 +9,7 @@ if (isset($UsuarioSes->roles[0])) {
     $perfil = $UsuarioSes->roles[0]->nombre;
 }
 if ($perfil !== PermisosSistema::ROL_ADMIN && $perfil !== PermisosSistema::ROL_VINCULACION_ACADEMICA) {
-    header("Location: ../vista/panelVA.php");
+    header("Location: ../vista/inicio.php");
     exit();
 }
 

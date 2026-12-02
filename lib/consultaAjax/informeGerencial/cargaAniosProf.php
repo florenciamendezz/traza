@@ -1,6 +1,7 @@
 <?php
 /*
- * En este script se arman los option con los anios correspondientes a los planes de estudio de la carrera seleccionada
+ * En este script se arman los option con los años correspondientes a los planes de estudio
+ * vinculados a las asignaturas del profesor seleccionado (via asignatura_responsable).
  */
 
 include_once '../../ControlAcceso.Class.php';
@@ -11,65 +12,67 @@ include_once '../../../modeloSistema/Carrera.Class.php';
 include_once '../../../modeloSistema/Plan.Class.php';
 include_once '../../../modeloSistema/BDConexionSistema.Class.php';
 
-//$_POST['idProfesor'] = 14;
+$aniosOption = '';
 
-if (isset($_POST['idProfesor'])){
-    $idProfesor = $_POST["idProfesor"];
-    $query = "SELECT idPlan as id, anio_inicio, idCarrera, anio_fin FROM 
-                (asignatura a
-                INNER JOIN (SELECT idPlan, anio_inicio, anio_fin, idAsignatura, idCarrera FROM 
-                plan p INNER JOIN plan_asignatura pa ON p.id = pa.idPlan) ap ON a.id = ap.idAsignatura)
-            WHERE a.idProfesor = '{$idProfesor}'";
+if (isset($_POST['idProfesor'])) {
+    $idProfesor = intval($_POST['idProfesor']);
+    $db = BDConexionSistema::getInstancia();
 
-    $datos = BDConexionSistema::getInstancia()->query($query);
+    $sql = "SELECT DISTINCT p.id, p.anio_inicio, p.idCarrera, p.anio_fin
+            FROM asignatura_responsable ar
+            INNER JOIN plan_asignatura pa ON ar.idAsignatura = pa.idAsignatura
+            INNER JOIN plan p ON pa.idPlan = p.id
+            WHERE ar.idProfesor = ?";
 
-    // validamos el resultado de la query (si retorna false -> Ocurrio un error en la BD) Lanzamos una Excepcion informando el Error
-    if (!$datos) {
-        throw new Exception("Ocurrio un Error al obtener los a&ntilde;os de los Planes de Estudio");
+    $stmt = $db->prepare($sql);
+    if (!$stmt) {
+        throw new Exception("Ocurrió un error al preparar la consulta de años de los Planes de Estudio.");
     }
+    $stmt->bind_param("i", $idProfesor);
+    $stmt->execute();
+    $datos = $stmt->get_result();
 
-    $planes = NULL;
-
-    if ($datos->num_rows > 0) {
-        for ($x = 0; $x < $datos->num_rows; $x++) {
-            //$resultado = $this->datos->fetch_assoc();
-            $planes[] = $datos->fetch_object("Plan"); // creamos objeto
+    $anios = [];
+    $anioActual = intval(date("Y"));
+    if ($datos && $datos->num_rows > 0) {
+        while ($row = $datos->fetch_assoc()) {
+            $inicio = intval($row['anio_inicio']);
+            $fin = is_null($row['anio_fin']) ? $anioActual : intval($row['anio_fin']);
+            if ($inicio > 0 && $fin >= $inicio) {
+                for ($index = $inicio; $index <= $fin; $index++) {
+                    $anios[] = $index;
+                }
+            }
         }
     }
+    $stmt->close();
 
-//    echo '<pre>';
-//    var_dump($planes);
-//    exit();
-    $aniosOption = '';
-    if (!is_null($planes)){
-            foreach ($planes as $plan) {
-                // verificamos si el anio de fin es nulo para agregar 
-                if (is_null($plan->getAnio_fin())){
-                    $anioActual = date("Y"); // obtenemos anio actual del server
-                    for ($index = $plan->getAnio_inicio(); $index <= $anioActual; $index++) {
-                        $anios[] = $index;
-                    }
-                } else {
-                    for ($index = $plan->getAnio_inicio(); $index <= $plan->getAnio_fin(); $index++) {
-                        $anios[] = $index;
-                    }
-                }
-                
+    // Asegurar al menos el año actual si el profesor tiene asignaturas en programa_pdf_detalle
+    $stmtPdf = $db->prepare("SELECT DISTINCT pp.anio
+                             FROM asignatura_responsable ar
+                             INNER JOIN programa_pdf_detalle pp ON ar.idAsignatura = pp.id_asignatura
+                             WHERE ar.idProfesor = ?");
+    if ($stmtPdf) {
+        $stmtPdf->bind_param("i", $idProfesor);
+        $stmtPdf->execute();
+        $resPdf = $stmtPdf->get_result();
+        while ($resPdf && $r = $resPdf->fetch_assoc()) {
+            if (intval($r['anio']) > 0) {
+                $anios[] = intval($r['anio']);
             }
-            
-            // odenamos el array con los anios
-            arsort($anios);
-            $anios = array_unique($anios); // elminamos los anios duplicados
-            
-            foreach ($anios as $anio) {
-                $aniosOption .= '<option value="'.$anio.'">'.$anio.'</option>';
-            }
-            
-    } else {
-        $aniosOption .= '<option value="-1">La/s asignatura/s en las cuales es responsable no esta vinculado a planes de estudio</option>';
+        }
+        $stmtPdf->close();
     }
-    
 
+    if (!empty($anios)) {
+        $anios = array_unique($anios);
+        rsort($anios);
+        foreach ($anios as $anio) {
+            $aniosOption .= '<option value="' . intval($anio) . '">' . intval($anio) . '</option>';
+        }
+    } else {
+        $aniosOption .= '<option value="-1">La/s asignatura/s en las cuales es responsable no están vinculadas a planes de estudio</option>';
+    }
 }
 
 echo $aniosOption;

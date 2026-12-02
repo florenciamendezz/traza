@@ -27,8 +27,8 @@ class Constantes {
     // constante que almacena la direccion de la pantalla principal del rol Administrador
     const HOMEAUTH = "http://localhost/traza/app/usuarios.php";
 
-    // constante que almacena la direccion de la pantalla principal del rol Secretario Academico
-    const HOME_VA = "http://localhost/traza/vista/panelVA.php";
+    // constante que almacena la direccion de la pantalla principal del rol Vinculación Académica
+    const HOME_VA = "http://localhost/traza/vista/inicio.php";
 
     // constante que almacena la direccion de la pantalla principal del rol Profesor
     const HOME_PROF = "http://localhost/traza/vista/asignaturasDeProfesor.php";

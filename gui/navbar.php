@@ -204,15 +204,6 @@ $paginaActual = basename($_SERVER['PHP_SELF'] ?? '');
     <div class="collapse navbar-collapse" id="navbarMain">
         <ul class="navbar-nav mr-auto align-items-center">
 
-            <?php if (ControlAcceso::verificaPermiso(PermisosSistema::PERMISO_VER_VIGENCIA_PROGRAMAS)) { ?>
-                <li class="nav-item <?= ($paginaActual === 'panelVA.php') ? 'active' : ''; ?>">
-                    <a class="nav-link" href="../vista/panelVA.php">
-                        <i data-lucide="bar-chart-2"></i>
-                        Vigencias
-                    </a>
-                </li>
-            <?php } ?>
-
             <?php if (ControlAcceso::verificaPermiso(PermisosSistema::PERMISO_USUARIOS)) { ?>
                 <li class="nav-item dropdown <?= (strpos($paginaActual, 'usuario') !== false || strpos($paginaActual, 'rol') !== false || strpos($paginaActual, 'permiso') !== false) ? 'active' : ''; ?>">
                     <a class="nav-link" href="#">

@@ -238,9 +238,9 @@ test.describe('Módulo 12: Cobertura Total de Pantallas, Botones/Enlaces, UI y M
     expect(metricasAsigProf.scrollWidth, 'El menú de Filtrar por Carrera no debe generar scroll horizontal').toBeLessThanOrEqual(metricasAsigProf.innerWidth + 2);
     expect(metricasAsigProf.menuRight, 'El menú de Filtrar por Carrera no debe desbordar a la derecha').toBeLessThanOrEqual(metricasAsigProf.innerWidth + 2);
 
-    // 6. Verificar Vigencias (panelVA.php)
+    // 6. Verificar que panelVA.php (retirada) redirige limpiamente a Monitoreo del Circuito
     const respPanelVA = await page.goto('vista/panelVA.php', { waitUntil: 'load' });
-    await verificarPaginaSana(page, respPanelVA, 'vista/panelVA.php');
+    await verificarPaginaSana(page, respPanelVA, 'vista/monitoreo.circuito.php');
 
     expect(erroresConsola, `Errores JS en Gestión Académica: ${erroresConsola.join('; ')}`).toHaveLength(0);
   });
