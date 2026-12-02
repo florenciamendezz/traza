@@ -2,10 +2,6 @@
 
 include_once 'BDConexionSistema.Class.php';
 include_once 'Asignatura.Class.php';
-include_once 'Libro.Class.php';
-include_once 'Revista.Class.php';
-include_once 'Recurso.Class.php';
-include_once 'OtroMaterial.Class.php';
 
 /**
  * Description of Programa

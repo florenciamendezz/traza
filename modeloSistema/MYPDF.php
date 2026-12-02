@@ -8,10 +8,6 @@ if (file_exists(__DIR__ . '/../vendor/tecnickcom/tcpdf/tcpdf.php')) {
 }
 include_once 'Programa.Class.php';
 include_once 'Asignatura.Class.php';
-include_once 'Libro.Class.php';
-include_once 'Revista.Class.php';
-include_once 'Recurso.Class.php';
-include_once 'OtroMaterial.Class.php';
 include_once 'Profesor.Class.php';
 include_once 'Departamento.Class.php';
 include_once 'Carrera.Class.php';
