@@ -3,7 +3,8 @@ include_once '../lib/Constantes.Class.php';
 include_once '../modeloSistema/BDConexionSistema.Class.php';
 include_once '../controlSistema/ManejadorPrograma.php';
 include_once '../lib/ControlAcceso.Class.php';
-ControlAcceso::requierePermiso(PermisosSistema::PERMISO_GESTIONAR_BIBLIOGRAFIA);
+http_response_code(410);
+die('Módulo heredado de VASPA deshabilitado en TRAZA.');
 
 //Se recupera ID del programa de la URL
 $idPrograma = $_GET["id"];

@@ -6,6 +6,8 @@ include_once 'Rol.Class.php';
 class Usuario extends BDObjetoGenerico {
 
     protected $email;
+    protected $idEscuela;
+    protected $idDepartamento;
 
     /**
      *
@@ -24,6 +26,22 @@ class Usuario extends BDObjetoGenerico {
 
     function setEmail($email) {
         $this->email = $email;
+    }
+
+    function getIdEscuela() {
+        return $this->idEscuela !== null && $this->idEscuela !== '' ? intval($this->idEscuela) : null;
+    }
+
+    function setIdEscuela($idEscuela) {
+        $this->idEscuela = $idEscuela;
+    }
+
+    function getIdDepartamento() {
+        return $this->idDepartamento !== null && $this->idDepartamento !== '' ? intval($this->idDepartamento) : null;
+    }
+
+    function setIdDepartamento($idDepartamento) {
+        $this->idDepartamento = $idDepartamento;
     }
 
     /**

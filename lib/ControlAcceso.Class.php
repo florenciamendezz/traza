@@ -49,16 +49,12 @@ class PermisosSistema {
     // Permisos para el Rol "Secretario Academico" y "Admin"
     const PERMISO_SUBIR_PROGRAMA_FIRMADO = "Subir Programa Firmado";
 
-    const PERMISO_SEGUIR_PROGRAMA = "Seguir Programa";
     const PERMISO_ENVIAR_NOTIFICACION = "Enviar Notificacion";
-    const PERMISO_CARGA_MASIVA_PROGRAMAS = "Carga Masiva Programas";
     const PERMISO_GENERAR_INFORME_GERENCIAL = "Generar Informe Gerencial";
     const PERMISO_VER_VIGENCIA_PROGRAMAS = "Ver Vigencia de Programas";
     
     // Permisos para el Rol "Profesor"
     const PERMISO_GENERAR_PDF = "Generar Programa PDF"; // tambien lo puede relizar "Secretario Academico"
-    const PERMISO_GESTIONAR_PROGRAMA = "Gestionar Programa";
-    const PERMISO_GESTIONAR_BIBLIOGRAFIA = "Gestionar Bibliografia";
     
     // Permiso para el Rol "Director de Departamento"
     const PERMISO_REVISAR_PROGRAMA = "Revisar Programa"; // tambien lo puede relizar "Secretario Academico"
@@ -78,6 +74,7 @@ class PermisosSistema {
 
 }
 
+#[AllowDynamicProperties]
 class PermisoSesion {
 
     public $id;
@@ -91,6 +88,7 @@ class PermisoSesion {
 
 }
 
+#[AllowDynamicProperties]
 class RolSesion {
 
     public $id;
@@ -141,11 +139,14 @@ class RolSesion {
 
 }
 
+#[AllowDynamicProperties]
 class UsuarioSesion {
 
     public $id;
     public $email;
     public $nombre;
+    public $idEscuela = null;
+    public $idDepartamento = null;
 
     /**
      *
@@ -217,7 +218,15 @@ class UsuarioSesion {
             return null;
         }
 
-        $stmt = $db->prepare("SELECT id, nombre FROM " . Constantes::BD_USERS . ".usuario WHERE LOWER(TRIM(email)) = ? LIMIT 1");
+        // Soporte defensivo por si las columnas idEscuela/idDepartamento existen en la tabla usuario
+        $tieneJurisdiccion = false;
+        $resCols = @$db->query("SHOW COLUMNS FROM " . Constantes::BD_USERS . ".usuario LIKE 'idEscuela'");
+        if ($resCols && $resCols->num_rows > 0) {
+            $tieneJurisdiccion = true;
+        }
+        $selectCols = $tieneJurisdiccion ? "id, nombre, idEscuela, idDepartamento" : "id, nombre";
+
+        $stmt = $db->prepare("SELECT {$selectCols} FROM " . Constantes::BD_USERS . ".usuario WHERE LOWER(TRIM(email)) = ? LIMIT 1");
         if (!$stmt) {
             error_log("Error al preparar buscarUsuarioBd: " . $db->error);
             return null;
@@ -230,11 +239,13 @@ class UsuarioSesion {
         if ($row) {
             // Sobreescribir el nombre con el registrado en la BD, no el que viene de Google
             $this->nombre = $row['nombre'];
+            $this->idEscuela = isset($row['idEscuela']) && $row['idEscuela'] !== null ? (int) $row['idEscuela'] : null;
+            $this->idDepartamento = isset($row['idDepartamento']) && $row['idDepartamento'] !== null ? (int) $row['idDepartamento'] : null;
             return (int) $row['id'];
         }
 
         // Soporte para usuarios con múltiples correos institucionales (ej. rol Vinculación Académica: Secretaría + Vinculación)
-        $stmtMulti = $db->prepare("SELECT id, nombre, email FROM " . Constantes::BD_USERS . ".usuario WHERE email LIKE ? OR email LIKE ?");
+        $stmtMulti = $db->prepare("SELECT {$selectCols}, email FROM " . Constantes::BD_USERS . ".usuario WHERE email LIKE ? OR email LIKE ?");
         if ($stmtMulti) {
             $likeComa = '%,%';
             $likePuntoComa = '%;%';
@@ -247,6 +258,8 @@ class UsuarioSesion {
                     if (in_array($emailBuscado, $correosUsuario, true)) {
                         $stmtMulti->close();
                         $this->nombre = $fila['nombre'];
+                        $this->idEscuela = isset($fila['idEscuela']) && $fila['idEscuela'] !== null ? (int) $fila['idEscuela'] : null;
+                        $this->idDepartamento = isset($fila['idDepartamento']) && $fila['idDepartamento'] !== null ? (int) $fila['idDepartamento'] : null;
                         return (int) $fila['id'];
                     }
                 }
@@ -310,7 +323,14 @@ class UsuarioSesion {
                 . "FROM " . Constantes::BD_USERS . ".usuario u "
                 . "JOIN " . Constantes::BD_USERS . ".usuario_rol ur ON (u.id = ur.id_usuario) "
                 . "JOIN " . Constantes::BD_USERS . ".rol r ON (r.id = ur.id_rol) "
-                . "WHERE u.id = ?");
+                . "WHERE u.id = ? "
+                . "ORDER BY CASE r.nombre "
+                . "  WHEN 'Administrador' THEN 1 "
+                . "  WHEN 'Vinculación Académica' THEN 2 "
+                . "  WHEN 'Director de Departamento' THEN 3 "
+                . "  WHEN 'Director de Escuela' THEN 4 "
+                . "  WHEN 'Profesor' THEN 5 "
+                . "  ELSE 6 END, r.id ASC");
         if ($stmt) {
             $stmt->bind_param("i", $idUsuario);
             $stmt->execute();
@@ -352,6 +372,45 @@ class ControlAcceso {
     public static function esEntornoPruebas(): bool {
         Env::cargar();
         return Env::esLocal();
+    }
+
+    public static function tieneRol(string $nombreRol, $usuario = null): bool {
+        $usr = $usuario ?? ($_SESSION['usuario'] ?? null);
+        if (!$usr || empty($usr->roles) || !is_array($usr->roles)) {
+            return false;
+        }
+        foreach ($usr->roles as $r) {
+            if (isset($r->nombre) && $r->nombre === $nombreRol) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static function obtenerIdEscuelaUsuario($usuario = null): ?int {
+        $usr = $usuario ?? ($_SESSION['usuario'] ?? null);
+        if ($usr && isset($usr->idEscuela) && intval($usr->idEscuela) > 0) {
+            return intval($usr->idEscuela);
+        }
+        return null;
+    }
+
+    public static function obtenerIdDepartamentoUsuario($usuario = null): ?int {
+        $usr = $usuario ?? ($_SESSION['usuario'] ?? null);
+        if (!$usr) {
+            return null;
+        }
+        if (isset($usr->idDepartamento) && intval($usr->idDepartamento) > 0) {
+            return intval($usr->idDepartamento);
+        }
+        $email = strtolower(trim((string) ($usr->email ?? '')));
+        if (defined('MAIL_DEPTO_CNE') && $email !== '' && $email === strtolower(MAIL_DEPTO_CNE)) {
+            return 1;
+        }
+        if (defined('MAIL_DEPTO_CS') && $email !== '' && $email === strtolower(MAIL_DEPTO_CS)) {
+            return 2;
+        }
+        return null;
     }
 
     function __construct() {

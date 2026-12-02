@@ -187,7 +187,7 @@ include_once __DIR__ . '/../lib/ControlAcceso.Class.php';
                             </h5>
                             <span class="badge-seccion-publica">Consulta P&uacute;blica</span>
                         </div>
-                        <p class="text-muted mb-3">Seleccione A&ntilde;o y Carrera para consultar programas vigentes aprobados.</p>
+                        <p class="text-muted mb-3">Seleccione A&ntilde;o, Carrera y opcionalmente Plan de Estudio para consultar programas vigentes aprobados.</p>
                         <form action="visualizar.programa.listar.php" method="post">
                             <div class="form-group">
                                 <label for="selectAnio" class="font-weight-bold">A&ntilde;o</label>
@@ -197,9 +197,15 @@ include_once __DIR__ . '/../lib/ControlAcceso.Class.php';
                                     <?php } ?>
                                 </select>
                             </div>
-                            <div class="form-group mb-2">
+                            <div class="form-group">
                                 <label for="selectCarrera" class="font-weight-bold">Carrera</label>
                                 <select class="selectpicker show-tick form-control" data-live-search="true" data-width="100%" name="idCarrera" id="selectCarrera" title="Seleccione una carrera" required="" data-size="7" data-container="body">
+                                </select>
+                            </div>
+                            <div class="form-group mb-2">
+                                <label for="selectPlan" class="font-weight-bold">Plan de Estudio <span class="text-muted font-weight-normal">(opcional)</span></label>
+                                <select class="selectpicker show-tick form-control" data-live-search="true" data-width="100%" name="idPlan" id="selectPlan" title="Todos los planes" data-size="7" data-container="body">
+                                    <option value="todos">Todos los planes</option>
                                 </select>
                             </div>
                             <div id="programasAsignaturas"></div>
@@ -318,9 +324,37 @@ include_once __DIR__ . '/../lib/ControlAcceso.Class.php';
                     $(this).appendTo('body');
                 });
 
+                function cargarProgramasPublicos() {
+                    var anio = $('#selectAnio').val();
+                    var idCarrera = $('#selectCarrera').val();
+                    var idPlan = $('#selectPlan').val() || 'todos';
+
+                    if (!idCarrera || idCarrera === '' || !anio || anio === '') {
+                        $("#programasAsignaturas").html('');
+                        return;
+                    }
+
+                    $.ajax({
+                      type: 'POST',
+                      url: '../lib/consultaAjax/visualizarPrograma/tablaProgramasAsignaturas.php',
+                      data: {
+                          'anio': anio,
+                          'idCarrera': idCarrera,
+                          'idPlan': idPlan
+                      }
+                    })
+                    .done(function(programas){
+                      $("#programasAsignaturas").html(programas);
+                    })
+                    .fail(function(){
+                      alert('Hubo un error al cargar los programas de asignaturas.')
+                    });
+                }
+
                 $('#selectAnio').change(function () {
                     var anio = $('#selectAnio').val();
                     $("#programasAsignaturas").html('');
+                    $('#selectPlan').html('<option value="todos">Todos los planes</option>').selectpicker('refresh');
                     if (!anio) {
                         $('#selectCarrera').html('').selectpicker('refresh');
                         return;
@@ -339,26 +373,27 @@ include_once __DIR__ . '/../lib/ControlAcceso.Class.php';
                 });
                   
                 $('#selectCarrera').change(function () {
-                    var anio = $('#selectAnio').val();
                     var idCarrera = $('#selectCarrera').val();
-                    
-                    if (!idCarrera || idCarrera === '' || !anio || anio === '') {
+                    $('#selectPlan').html('<option value="todos">Todos los planes</option>').val('todos').selectpicker('refresh');
+                    if (!idCarrera || idCarrera === '') {
                         $("#programasAsignaturas").html('');
                         return;
                     }
 
                     $.ajax({
                       type: 'POST',
-                      url: '../lib/consultaAjax/visualizarPrograma/tablaProgramasAsignaturas.php',
-                      data: {'anio': anio,
-                            'idCarrera': idCarrera}
+                      url: '../lib/consultaAjax/visualizarPrograma/cargarPlanesPublico.php',
+                      data: {'idCarrera': idCarrera}
                     })
-                    .done(function(programas){
-                      $("#programasAsignaturas").html(programas);
-                    })
-                    .fail(function(){
-                      alert('Hubo un error al cargar los programas de asignaturas.')
+                    .done(function(planes){
+                      $('#selectPlan').html(planes).val('todos').selectpicker('refresh');
                     });
+
+                    cargarProgramasPublicos();
+                });
+
+                $('#selectPlan').change(function () {
+                    cargarProgramasPublicos();
                 });
             });
         </script>

@@ -4,6 +4,39 @@ Todos los cambios relevantes realizados en este proyecto (remediaciones de segur
 
 ---
 
+## [2026-12-01] — Jurisdicción por Escuela/Departamento, Doble Rol Director+Profesor, Desvío Seguro de Correos y Carga Integral de Datos (`ADR-031`)
+
+### Creado / Modificado
+- **Esquema de Base de Datos y Scripts SQL (`scriptBD/05_migracion_jurisdiccion_y_doble_rol.sql`, `scriptBD/06_carga_datos_produccion.sql`)**:
+  - Agregadas columnas `usuario.idEscuela` y `usuario.idDepartamento` de forma idempotente, ampliados `asignatura.nombre` (`VARCHAR(255)`) y `profesor.email` (`VARCHAR(150)`), y corregida tilde en `escuela` (`Psicopedagogía`).
+  - Generado script definitivo de producción (`scriptBD/06_carga_datos_produccion.sql`) con los correos reales `@uarg.unpa.edu.ar` (Administrador SIT `lsierpe@uarg.unpa.edu.ar` — Luis Sierpe, 2 departamentos, 13 escuelas, 21 carreras, 24 planes, 507 asignaturas, 755 `carrera_asignatura`, 818 `plan_asignatura`, 165 docentes/directores).
+  - Cargados los datos completos en `bdgef_traza` local con correos redirigidos mediante alias seguros (`esstefaniamendez+<alias>@gmail.com`, `0` correos `@uarg.unpa.edu.ar` activos en local) para que todas las notificaciones lleguen exclusivamente a pruebas.
+- **Soporte de Jurisdicción y Doble Rol (`modelo/Usuario.Class.php`, `lib/ControlAcceso.Class.php`, `gui/navbar.php`, `vista/inicio.php`, `vista/revisar.programas.php`, `lib/consultaAjax/revisarPrograma/tablaProgramasAsignaturas.php`, `controlSistema/programa.revisar.actualizar.estado.pdf.php`)**:
+  - Declaradas las propiedades `idEscuela` e `idDepartamento` directamente en `UsuarioSesion`, agregado `#[AllowDynamicProperties]` en `PermisoSesion`, `RolSesion` y `UsuarioSesion` (compatibilidad PHP 8.2 al deserializar sesiones previas sin avisos `Deprecated`), y agregados helpers `ControlAcceso::tieneRol()`, `obtenerIdEscuelaUsuario()` y `obtenerIdDepartamentoUsuario()` con priorización del rol directivo en `roles[0]` cuando un usuario tiene doble rol (*Director de Escuela / Depto + Profesor*).
+  - Habilitado acceso a **«Mis Asignaturas»** en `gui/navbar.php` para todo usuario que posea el rol `Profesor` (aunque su rol principal sea directivo).
+  - Aplicado filtrado estricto por `a.idEscuela` y `a.es_institucional = 0` para los 13 Directores de Escuela y por `a.idDepartamento` para los 2 Directores de Departamento en bandejas, tablas de revisión y control anti-IDOR.
+- **ABM de Usuarios (`app/usuario.crear.php`, `app/usuario.crear.procesar.php`, `app/usuario.modificar.php`, `app/usuario.modificar.procesar.php`)**:
+  - Incorporados selectores de **Escuela** y **Departamento**, casilla de **doble rol Profesor Responsable** y ampliación del patrón de validación de correo institucional (`^[a-zA-Z0-9._%+-]+@uarg.unpa.edu.ar$`).
+- **Notificaciones y Seguridad de Pruebas (`lib/notificacionesMail/notificacionCircuitoTraza.php`, `.env.example`, `.env`)**:
+  - Corregido `notificarEnvioAEscuela()` para dirigir los correos al Director asignado a la `idEscuela` exacta de la asignatura (reemplazando el `LIMIT 1` genérico) y `notificarEnvioADepto()` para consultar dinámicamente por `idDepartamento`.
+  - Incorporado candado de seguridad **`MAIL_REDIRECT_ALL`** (configurado en `.env` local hacia `esstefaniamendez@gmail.com` y vacío en `.env.example` para producción), impidiendo cualquier envío accidental a destinatarios reales durante pruebas.
+- **Consulta Pública por Plan de Estudio (`app/index.php`, `lib/consultaAjax/visualizarPrograma/cargarPlanesPublico.php`, `lib/consultaAjax/visualizarPrograma/tablaProgramasAsignaturas.php`)**:
+  - Incorporado selector desplegable opcional **`Plan de Estudio`** (`Todos los planes` por defecto) en la sección de Consulta Pública de la portada.
+  - Creado endpoint público seguro `cargarPlanesPublico.php` (con sentencias preparadas) que lista los planes de la carrera elegida y adaptado `tablaProgramasAsignaturas.php` para filtrar por `plan_asignatura` cuando se elige un plan específico.
+- **Depuración de Permisos Heredados de VASPA (`lib/ControlAcceso.Class.php`, `scriptBD/05_migracion_jurisdiccion_y_doble_rol.sql`, `vista/`)**:
+  - Eliminados de `bdgef_traza` (`permiso` y `rol_permiso`), de la migración SQL y de `PermisosSistema` los 4 permisos obsoletos del VASPA viejo: **`Gestionar Programa`**, **`Gestionar Bibliografia`**, **`Seguir Programa`** y **`Carga Masiva Programas`**.
+  - Reemplazado el chequeo de `PERMISO_SEGUIR_PROGRAMA` por `PERMISO_REVISAR_PROGRAMA` en `vista/programa.seguirPdf.php`, `vista/visualizar.programaPdf.listar.seguimiento.php` y `vista/visualizar.programaPdf.listar.ubicacion.php`, y deshabilitadas con HTTP 410 las 4 vistas heredadas en desuso (`cargarBibliografia.php`, `cargarBibliografiaProgramaAnterior.php`, `programa.formulario.cargaMasiva.php`, `programa.procesar.cargaMasiva.php`).
+- **Excel Oficial en Google Drive (`Carreras_Asignaturas_Planes_Responsables.xlsx`) y Padrón Docente (`Disp. N° 07/26 CNE` y `Disp. N° 034/2026 DCS`)**:
+  - Actualizado en Google Drive incorporando nuevas hojas **`ESCUELAS_Y_DIRECTORES`** (2 Directores de Depto + 13 Directores de Escuela con correos `@uarg.unpa.edu.ar`) y **`DOCENTES`** (padrón completo de **165 docentes** con `Apellido`, `Nombre` y `Categoría` reales extraídos de las Disposiciones 07/26 CNE y 034/2026 DCS, manteniendo intactos los correos electrónicos), mapeo de Escuela e Institucional (`0012`, `1107`, `1108`, `0901`, `4090`; carrera `076` en Escuela 1 Enfermería), fusión de 31 pendientes completados, confirmación de `1622` (`jnaguil`, CNE), confirmación de `1221 Estadística` en **Ciencias Exactas y Naturales** (ambas responsables `msandoval` y `mforchino` pertenecen a CNE) y códigos provisorios `S001..S005` para los 5 seminarios sin código SIU.
+  - Regenerados `scriptBD/06_carga_datos_produccion.sql` y la carga local en `bdgef_traza` para mostrar todos los profesores como `Apellido, Nombre` en selectores y listados (sin comas iniciales ni usuarios sin apellido).
+
+### Verificación
+- **Integridad OOXML del Excel**: 13/13 archivos XML internos validados sin errores y actualizado en Drive preservando enlace/permisos.
+- **Ejecución SQL en `bdgef_traza` local**: `05` y carga local ejecutadas con 0 errores (`507` asignaturas, `24` planes, `21` carreras, `13` escuelas, `166` profesores, `173` usuarios, `0` correos `@uarg.unpa.edu.ar` en BD local).
+- **Linting PHP (`php scripts/lint.php`)**: 100% de archivos PHP sin errores de sintaxis en `vaspa` y `traza`.
+
+---
+
 ## [2026-12-01] — Diseño, Vectorización e Integración del Nuevo Logo Institucional TRAZA (`ADR-030`)
 
 ### Creado / Modificado

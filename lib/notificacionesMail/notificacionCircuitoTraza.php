@@ -83,6 +83,22 @@ class notificacionCircuitoTraza {
             return false;
         }
 
+        // Candado de seguridad para entorno de pruebas: si MAIL_REDIRECT_ALL está definido en .env,
+        // todo correo saliente se desvía exclusivamente a esa casilla sin enviar nunca a destinatarios reales.
+        if (class_exists('Env')) {
+            Env::cargar();
+            $redirectAll = trim((string) Env::get('MAIL_REDIRECT_ALL', ''));
+            if ($redirectAll !== '') {
+                $destinatariosOriginales = implode(', ', $listaDestinatarios);
+                $listaRedirigida = self::normalizarDestinatarios($redirectAll);
+                if (!empty($listaRedirigida)) {
+                    $listaDestinatarios = $listaRedirigida;
+                    $asunto = "[PRUEBA] " . $asunto;
+                    $introduccion = "[MODO PRUEBAS — Destinatario original previsto: {$destinatariosOriginales}] " . $introduccion;
+                }
+            }
+        }
+
         $mail = new PHPMailer;
         $mail->isSMTP();
         $mail->Host = 'smtp.gmail.com';
@@ -139,21 +155,50 @@ class notificacionCircuitoTraza {
     }
 
     /**
-     * M11.1 - Profesor envía -> Notificar a Escuela (Rol 12, email dinámico)
+     * M11.1 - Profesor envía -> Notificar al Director de la Escuela correspondiente a la asignatura (Rol 12)
      */
     public static function notificarEnvioAEscuela($idAsignatura, $anio) {
         $conexion = BDConexionSistema::getInstancia();
-        // Obtener email dinámico del director de Escuela (rol 12)
-        $sql = "SELECT u.email FROM usuario u 
-                JOIN usuario_rol ur ON u.id = ur.id_usuario 
-                WHERE ur.id_rol = 12 LIMIT 1";
-        $res = $conexion->query($sql);
-        if ($res && $res->num_rows > 0) {
-            $row = $res->fetch_assoc();
-            $emailEscuela = $row['email'];
-            
+        $idAsigEsc = $conexion->real_escape_string($idAsignatura);
+
+        // 1. Obtener Escuela de la asignatura
+        $idEscuela = null;
+        $nombreEscuela = '';
+        $resAsig = $conexion->query("SELECT a.idEscuela, e.nombre AS nombreEscuela FROM asignatura a LEFT JOIN escuela e ON a.idEscuela = e.id WHERE a.id = '{$idAsigEsc}' LIMIT 1");
+        if ($resAsig && $resAsig->num_rows > 0) {
+            $rowAsig = $resAsig->fetch_assoc();
+            $idEscuela = !empty($rowAsig['idEscuela']) ? intval($rowAsig['idEscuela']) : null;
+            $nombreEscuela = $rowAsig['nombreEscuela'] ?? '';
+        }
+
+        // 2. Buscar correos del Director de esa Escuela específica (con fallback retrocompatible si no existe asignación)
+        $correosEscuela = [];
+        $tieneColEscuela = ($resCol = @$conexion->query("SHOW COLUMNS FROM usuario LIKE 'idEscuela'")) && $resCol->num_rows > 0;
+        if ($tieneColEscuela && $idEscuela !== null) {
+            $stmtEsc = $conexion->prepare("SELECT u.email FROM usuario u JOIN usuario_rol ur ON u.id = ur.id_usuario WHERE ur.id_rol = 12 AND u.idEscuela = ?");
+            if ($stmtEsc) {
+                $stmtEsc->bind_param("i", $idEscuela);
+                $stmtEsc->execute();
+                $resEsc = $stmtEsc->get_result();
+                while ($resEsc && $r = $resEsc->fetch_assoc()) {
+                    $correosEscuela = array_merge($correosEscuela, self::normalizarDestinatarios($r['email'] ?? ''));
+                }
+                $stmtEsc->close();
+            }
+        }
+        if (empty($correosEscuela)) {
+            $sqlFallback = "SELECT u.email FROM usuario u JOIN usuario_rol ur ON u.id = ur.id_usuario WHERE ur.id_rol = 12 LIMIT 1";
+            $res = $conexion->query($sqlFallback);
+            if ($res && $res->num_rows > 0) {
+                $row = $res->fetch_assoc();
+                $correosEscuela = self::normalizarDestinatarios($row['email'] ?? '');
+            }
+        }
+
+        if (!empty($correosEscuela)) {
+            $emailEscuela = implode(', ', array_values(array_unique($correosEscuela)));
             $asunto = "TRAZA: Nuevo programa analítico pendiente de revisión";
-            $saludo = "Estimado/a Director/a de Escuela,";
+            $saludo = $nombreEscuela !== '' ? "Estimado/a Director/a de la Escuela de {$nombreEscuela}," : "Estimado/a Director/a de Escuela,";
             $introduccion = "Le informamos que un Profesor ha subido y enviado a revisión el programa analítico de una asignatura perteneciente a su Escuela.";
             $cuerpo = "Por favor, ingrese al sistema para revisar el documento y adjuntar la versión firmada si corresponde.";
             $botonHTML = '<div class="button-container"><a href="' . Constantes::HOME_SISTEMA . '" class="btn">Ir a Bandeja de Revisión</a></div>';
@@ -187,15 +232,29 @@ class notificacionCircuitoTraza {
             $row = $res->fetch_assoc();
             $idDepto = $row['idDepartamento'];
             
-            $emailDepto = "";
-            $nombreDepto = "";
-            if (in_array((string) $idDepto, ['1', '6', '7', '8', '11'], true)) {
-                $emailDepto = MAIL_DEPTO_CNE;
-                $nombreDepto = "Ciencias Naturales y Exactas";
-            } else {
-                $emailDepto = MAIL_DEPTO_CS;
-                $nombreDepto = "Ciencias Sociales";
+            $idDeptoNorm = in_array((string) $idDepto, ['1', '6', '7', '8', '11'], true) ? 1 : 2;
+            $nombreDepto = ($idDeptoNorm === 1) ? "Ciencias Exactas y Naturales" : "Ciencias Sociales";
+
+            // Buscar dinámicamente Director de Departamento en BD (rol 10 + idDepartamento) con fallback a constantes .env
+            $correosDepto = [];
+            $tieneColDepto = ($resCol = @$conexion->query("SHOW COLUMNS FROM usuario LIKE 'idDepartamento'")) && $resCol->num_rows > 0;
+            if ($tieneColDepto) {
+                $stmtDep = $conexion->prepare("SELECT u.email FROM usuario u JOIN usuario_rol ur ON u.id = ur.id_usuario WHERE ur.id_rol = 10 AND u.idDepartamento = ?");
+                if ($stmtDep) {
+                    $stmtDep->bind_param("i", $idDeptoNorm);
+                    $stmtDep->execute();
+                    $resDep = $stmtDep->get_result();
+                    while ($resDep && $r = $resDep->fetch_assoc()) {
+                        $correosDepto = array_merge($correosDepto, self::normalizarDestinatarios($r['email'] ?? ''));
+                    }
+                    $stmtDep->close();
+                }
             }
+            if (empty($correosDepto)) {
+                $emailConst = ($idDeptoNorm === 1) ? (defined('MAIL_DEPTO_CNE') ? MAIL_DEPTO_CNE : '') : (defined('MAIL_DEPTO_CS') ? MAIL_DEPTO_CS : '');
+                $correosDepto = self::normalizarDestinatarios($emailConst);
+            }
+            $emailDepto = implode(', ', array_values(array_unique($correosDepto)));
             
             if (!empty($emailDepto)) {
                 $asunto = "TRAZA: Programa analítico pendiente de revisión de nómina";

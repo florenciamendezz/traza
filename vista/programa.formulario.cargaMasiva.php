@@ -6,7 +6,8 @@
 // al igual que el tamaño individual de los archivos no debe superar los 2 MB
 
 include_once '../lib/ControlAcceso.Class.php';
-ControlAcceso::requierePermiso(PermisosSistema::PERMISO_CARGA_MASIVA_PROGRAMAS);
+http_response_code(410);
+die('Módulo heredado de VASPA deshabilitado en TRAZA.');
 include_once '../modeloSistema/BDConexionSistema.Class.php';
 
 ?>

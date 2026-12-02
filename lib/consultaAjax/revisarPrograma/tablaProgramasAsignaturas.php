@@ -31,9 +31,10 @@ if (isset($_POST['codCarrera'])){
     if ($isVA) {
         $rol = 'VA';
     } elseif ($rolSesion == PermisosSistema::ROL_DIRECTOR_DEPARTAMENTO) {
-        if (defined('MAIL_DEPTO_CNE') && $emailUsuario === strtolower(MAIL_DEPTO_CNE)) {
+        $idDeptoUsr = ControlAcceso::obtenerIdDepartamentoUsuario($UsuarioSes);
+        if ($idDeptoUsr === 1) {
             $rol = 'DCNE';
-        } elseif (defined('MAIL_DEPTO_CS') && $emailUsuario === strtolower(MAIL_DEPTO_CS)) {
+        } elseif ($idDeptoUsr === 2) {
             $rol = 'DCS';
         } else {
             $rol = $_POST['rol'] ?? 'DCNE';
@@ -43,6 +44,7 @@ if (isset($_POST['codCarrera'])){
     } else {
         $rol = $_POST['rol'] ?? $rolSesion;
     }
+    $idEscuelaSesion = ControlAcceso::obtenerIdEscuelaUsuario($UsuarioSes);
 
     // Tab a retornar en la pantalla Revisar Programas
     $html = '<ul class="nav nav-tabs nav-pills nav-fill mb-3" id="myTab" role="tablist">
@@ -271,8 +273,9 @@ if (isset($_POST['codCarrera'])){
                 $esPendiente = false;
                 
                 if ($rol == 'DEscuela' || $rol == 'Director de Escuela') {
-                    // Escuela: en_revision = 1, aprobado_escuela IS NULL y no es institucional
-                    if ($data['enRevision'] == 1 && $data['aprobadoEscuela'] === null && $data['fueDesaprobado'] == 0 && empty($asignatura['es_institucional'])) {
+                    // Escuela: en_revision = 1, aprobado_escuela IS NULL, no es institucional y pertenece a la Escuela del director
+                    $perteneceEscuela = ($idEscuelaSesion === null || intval($asignatura['idEscuela'] ?? 0) === $idEscuelaSesion);
+                    if ($perteneceEscuela && $data['enRevision'] == 1 && $data['aprobadoEscuela'] === null && $data['fueDesaprobado'] == 0 && empty($asignatura['es_institucional'])) {
                         $esPendiente = true;
                     }
                 } elseif ($rol == 'DCNE' || $rol == 'DCS' || $rol == 'Director de Departamento' || $rol == 10) {

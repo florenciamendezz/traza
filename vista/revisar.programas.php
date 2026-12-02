@@ -29,11 +29,12 @@ if ($rol == PermisosSistema::ROL_ADMIN || $rol == PermisosSistema::ROL_VINCULACI
                 OR
                 (ppd.id IS NULL AND p.enRevision = 1 AND p.aprobadoEscuela = 1 AND p.aprobadoVa IS NULL AND p.fueDesaprobado = 0) ";
 } elseif ($rol == PermisosSistema::ROL_DIRECTOR_DEPARTAMENTO) {
+    $idDeptoUsr = ControlAcceso::obtenerIdDepartamentoUsuario($Usuario);
     $deptoFiltro = "";
-    if ($Usuario->email == MAIL_DEPTO_CNE){
+    if ($idDeptoUsr === 1) {
         $rol = 'DCNE';
         $deptoFiltro = " a.idDepartamento = '1' AND ";
-    } elseif ($Usuario->email == MAIL_DEPTO_CS) {
+    } elseif ($idDeptoUsr === 2) {
         $rol = 'DCS';
         $deptoFiltro = " a.idDepartamento = '2' AND ";
     }
@@ -43,9 +44,13 @@ if ($rol == PermisosSistema::ROL_ADMIN || $rol == PermisosSistema::ROL_VINCULACI
                 (ppd.id IS NULL AND p.enRevision = 1 AND p.aprobadoVa = 1 AND p.aprobadoDepto IS NULL AND p.fueDesaprobado = 0)
               ) ";
 } elseif ($rol == PermisosSistema::ROL_DIRECTOR_ESCUELA) {
-    $filtro = " (ppd.id IS NOT NULL AND ppd.en_revision = 1 AND ppd.aprobado_escuela IS NULL AND ppd.fue_desaprobado = 0)
+    $idEscuelaUsr = ControlAcceso::obtenerIdEscuelaUsuario($Usuario);
+    $escuelaFiltro = ($idEscuelaUsr !== null && $idEscuelaUsr > 0) ? " a.idEscuela = {$idEscuelaUsr} AND a.es_institucional = 0 AND " : " a.es_institucional = 0 AND ";
+    $filtro = " {$escuelaFiltro} (
+                (ppd.id IS NOT NULL AND ppd.en_revision = 1 AND ppd.aprobado_escuela IS NULL AND ppd.fue_desaprobado = 0)
                 OR
-                (ppd.id IS NULL AND p.enRevision = 1 AND p.aprobadoEscuela IS NULL AND p.fueDesaprobado = 0) ";
+                (ppd.id IS NULL AND p.enRevision = 1 AND p.aprobadoEscuela IS NULL AND p.fueDesaprobado = 0)
+              ) ";
 }
 
 $anioActual = date("Y"); //obtenemos el anio (4 digitos) del servidor (anio actual)

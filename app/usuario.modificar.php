@@ -9,13 +9,36 @@ include_once '../lib/ControlAcceso.Class.php';
 ControlAcceso::requierePermiso(PermisosSistema::PERMISO_USUARIOS);
 include_once '../modelo/Usuario.Class.php';
 include_once '../modelo/ColeccionRoles.php';
+include_once '../modeloSistema/BDConexionSistema.Class.php';
 $id = $_GET["id"];
 $Usuario = new Usuario($id);
 
-// obtenemos el rol del Usuario
-$rolUsuario = $Usuario->getRoles()[0]->getNombre();
+$dbSis = BDConexionSistema::getInstancia();
+$escuelasLista = [];
+if ($rEsc = @$dbSis->query("SELECT id, nombre FROM escuela ORDER BY id")) {
+    while ($e = $rEsc->fetch_assoc()) $escuelasLista[] = $e;
+}
+$deptosLista = [];
+if ($rDep = @$dbSis->query("SELECT id, nombre FROM departamento ORDER BY id")) {
+    while ($d = $rDep->fetch_assoc()) $deptosLista[] = $d;
+}
 
-$habilitarRoles; // boolean para mostrar o no los roles (Si es profesor no se permitira cambiar roles)
+// Determinar rol principal (si tiene doble rol Director + Profesor, el principal es el directivo)
+$rolesUsuarioArr = $Usuario->getRoles() ?: [];
+$rolUsuario = '';
+$tieneTambienProfesor = false;
+foreach ($rolesUsuarioArr as $rObj) {
+    if ($rObj->getNombre() === 'Profesor') {
+        $tieneTambienProfesor = true;
+    } elseif ($rolUsuario === '') {
+        $rolUsuario = $rObj->getNombre();
+    }
+}
+if ($rolUsuario === '' && !empty($rolesUsuarioArr)) {
+    $rolUsuario = $rolesUsuarioArr[0]->getNombre();
+}
+
+$habilitarRoles; // boolean para mostrar o no los roles (Si es solo profesor no se permitira cambiar roles)
 if ($rolUsuario == "Profesor"){
     $habilitarRoles = FALSE;
 } else {
@@ -64,7 +87,7 @@ $emailsAdicionalesRestantes = array_slice($emailsActuales, 2);
                         </div>
                         <div class="form-group">
                             <label for="inputEmail" id="labelEmailPrincipal">Email</label>
-                            <input type="email" name="email" class="form-control" id="inputEmail" value="<?= e($emailPrincipal); ?>" placeholder="Ingrese el email del usuario" required="" pattern="^[a-z]+@uarg.unpa.edu.ar$" title="nombreusuario@uarg.unpa.edu.ar">
+                            <input type="email" name="email" class="form-control" id="inputEmail" value="<?= e($emailPrincipal); ?>" placeholder="Ingrese el email del usuario" required="" pattern="^[a-zA-Z0-9._%+-]+@uarg.unpa.edu.ar$" title="correo@uarg.unpa.edu.ar">
                             <small id="ayudaEmailPrincipal" class="form-text text-muted" style="display: none;">
                                 Primer correo institucional (ej. Secretar&iacute;a Acad&eacute;mica: <code>secretaria@uarg.unpa.edu.ar</code>).
                             </small>
@@ -112,6 +135,30 @@ $emailsAdicionalesRestantes = array_slice($emailsActuales, 2);
                         <?php } // fin if
                         } // fin foreach
                         ?>
+                        <div id="contenedorEscuela" class="form-group mt-3" style="display: none;">
+                            <label for="selectEscuela" class="font-weight-bold">Escuela asignada</label>
+                            <select name="idEscuela" id="selectEscuela" class="form-control">
+                                <option value="">-- Seleccione una Escuela --</option>
+                                <?php foreach ($escuelasLista as $esc) { ?>
+                                    <option value="<?= intval($esc['id']); ?>" <?= ($Usuario->getIdEscuela() === intval($esc['id'])) ? 'selected' : ''; ?>><?= e($esc['nombre']); ?></option>
+                                <?php } ?>
+                            </select>
+                        </div>
+                        <div id="contenedorDepartamento" class="form-group mt-3" style="display: none;">
+                            <label for="selectDepartamento" class="font-weight-bold">Departamento asignado</label>
+                            <select name="idDepartamento" id="selectDepartamento" class="form-control">
+                                <option value="">-- Seleccione un Departamento --</option>
+                                <?php foreach ($deptosLista as $dep) { ?>
+                                    <option value="<?= intval($dep['id']); ?>" <?= ($Usuario->getIdDepartamento() === intval($dep['id'])) ? 'selected' : ''; ?>><?= e($dep['nombre']); ?></option>
+                                <?php } ?>
+                            </select>
+                        </div>
+                        <div id="contenedorDobleRolProfesor" class="custom-control custom-checkbox mt-3" style="display: none;">
+                            <input type="checkbox" class="custom-control-input" id="chkTambienProfesor" name="tambien_profesor" value="1" <?= $tieneTambienProfesor ? 'checked' : ''; ?>>
+                            <label class="custom-control-label" for="chkTambienProfesor">
+                                Tambi&eacute;n es <b>Profesor Responsable</b> (habilita el men&uacute; &laquo;Mis Asignaturas&raquo; con la misma cuenta)
+                            </label>
+                        </div>
                         <?php } // fin if ?>
                     </div>
                     <div class="card-footer">
@@ -139,6 +186,8 @@ $emailsAdicionalesRestantes = array_slice($emailsActuales, 2);
                     var nombreRol = rolSeleccionado.length ? (rolSeleccionado.data('rol-nombre') || '') : rolInicial;
                     var idRol = rolSeleccionado.length ? rolSeleccionado.val() : '';
                     var esVinculacion = (idRol == '11' || nombreRol.indexOf('Vinculaci') !== -1);
+                    var esEscuela = (idRol == '12' || nombreRol.indexOf('Escuela') !== -1);
+                    var esDepto = (idRol == '10' || nombreRol.indexOf('Departamento') !== -1);
 
                     if (esVinculacion) {
                         $('#contenedorEmailsVinculacion').slideDown(150);
@@ -150,10 +199,21 @@ $emailsAdicionalesRestantes = array_slice($emailsActuales, 2);
                         $('#contenedorEmailsVinculacion').slideUp(150);
                         $('#ayudaEmailPrincipal').hide();
                         $('#labelEmailPrincipal').text('Email');
-                        $('#inputEmail').attr('pattern', '^[a-z]+@uarg.unpa.edu.ar$');
+                        $('#inputEmail').attr('pattern', '^[a-zA-Z0-9._%+-]+@uarg.unpa.edu.ar$');
                         $('#inputEmail2').prop('required', false).val('');
                         $('#listaEmailsExtra').empty();
                     }
+
+                    $('#contenedorEscuela').toggle(esEscuela);
+                    $('#selectEscuela').prop('required', esEscuela);
+                    if (!esEscuela) $('#selectEscuela').val('');
+
+                    $('#contenedorDepartamento').toggle(esDepto);
+                    $('#selectDepartamento').prop('required', esDepto);
+                    if (!esDepto) $('#selectDepartamento').val('');
+
+                    $('#contenedorDobleRolProfesor').toggle(esEscuela || esDepto);
+                    if (!esEscuela && !esDepto) $('#chkTambienProfesor').prop('checked', false);
                 }
 
                 $('input[name="rol"]').on('change', actualizarModoVinculacion);

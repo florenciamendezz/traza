@@ -113,17 +113,28 @@ if ($validacionPreviaOk) {
                 exit();
             }
 
-            // Iniciamos transacción para insertar el usuario y su rol en la BD
+            // Iniciamos transacción para insertar el usuario y su(s) rol(es) en la BD
+            $idEscuelaInput = (!empty($DatosFormulario["idEscuela"]) && intval($DatosFormulario["idEscuela"]) > 0) ? intval($DatosFormulario["idEscuela"]) : null;
+            $idDeptoInput = (!empty($DatosFormulario["idDepartamento"]) && intval($DatosFormulario["idDepartamento"]) > 0) ? intval($DatosFormulario["idDepartamento"]) : null;
+            $tambienProfesor = !empty($DatosFormulario["tambien_profesor"]);
+            $tieneColsJuris = ($rCJ = @$db->query("SHOW COLUMNS FROM usuario LIKE 'idEscuela'")) && $rCJ->num_rows > 0;
+
             $db->autocommit(false);
             $db->begin_transaction();
 
-            $stmtIns = $db->prepare("INSERT INTO usuario (id, nombre, email) VALUES (NULL, ?, ?)");
+            $stmtIns = $tieneColsJuris
+                ? $db->prepare("INSERT INTO usuario (id, nombre, email, idEscuela, idDepartamento) VALUES (NULL, ?, ?, ?, ?)")
+                : $db->prepare("INSERT INTO usuario (id, nombre, email) VALUES (NULL, ?, ?)");
             if (!$stmtIns) {
                 $db->rollback();
                 $consulta = false;
                 $mensaje = "Error al preparar la creación del usuario.";
             } else {
-                $stmtIns->bind_param("ss", $nombreInput, $emailInput);
+                if ($tieneColsJuris) {
+                    $stmtIns->bind_param("ssii", $nombreInput, $emailInput, $idEscuelaInput, $idDeptoInput);
+                } else {
+                    $stmtIns->bind_param("ss", $nombreInput, $emailInput);
+                }
                 if (!$stmtIns->execute()) {
                     $stmtIns->close();
                     $db->rollback();
@@ -147,6 +158,20 @@ if ($validacionPreviaOk) {
                             $mensaje = "Error al asignar el rol al usuario.";
                         } else {
                             $stmtRol->close();
+                            if ($tambienProfesor) {
+                                $rProfRol = $db->query("SELECT id FROM rol WHERE nombre = 'Profesor' LIMIT 1");
+                                if ($rProfRol && ($rowPR = $rProfRol->fetch_assoc())) {
+                                    $idRolProf = intval($rowPR['id']);
+                                    if ($idRolProf > 0 && $idRolProf !== $idRol) {
+                                        $stmtPR = $db->prepare("INSERT IGNORE INTO usuario_rol (id_usuario, id_rol) VALUES (?, ?)");
+                                        if ($stmtPR) {
+                                            $stmtPR->bind_param("ii", $idUsuario, $idRolProf);
+                                            $stmtPR->execute();
+                                            $stmtPR->close();
+                                        }
+                                    }
+                                }
+                            }
                             $db->commit();
                             $db->autocommit(true);
                             $consulta = true;

@@ -6,9 +6,11 @@ include_once __DIR__ . '/../../../controlSistema/ManejadorProgramaPDF.php';
 include_once __DIR__ . '/../../../modeloSistema/Asignatura.Class.php';
 include_once __DIR__ . '/../../../modeloSistema/ProgramaPDF.Class.php';
 include_once __DIR__ . '/../../../modeloSistema/ProgramaPDFDetalle.Class.php';
+include_once __DIR__ . '/../../../modeloSistema/BDConexionSistema.Class.php';
 
 $anio = isset($_POST['anio']) ? trim($_POST['anio']) : '';
 $codCarrera = isset($_POST['idCarrera']) ? trim($_POST['idCarrera']) : '';
+$codPlan = isset($_POST['idPlan']) ? trim($_POST['idPlan']) : 'todos';
 
 if (empty($anio) || empty($codCarrera)) {
     echo '';
@@ -17,6 +19,25 @@ if (empty($anio) || empty($codCarrera)) {
 
 $manejadorAsignatura = new ManejadorAsignatura();
 $asignaturas = $manejadorAsignatura->getAsignaturasDeCarrera($codCarrera, $anio);
+
+// Si el usuario seleccionó un Plan de Estudio específico, filtramos las asignaturas de ese plan
+if (!empty($asignaturas) && $codPlan !== '' && strtolower($codPlan) !== 'todos') {
+    $db = BDConexionSistema::getInstancia();
+    $idsPlan = [];
+    $stmtPlan = $db->prepare("SELECT idAsignatura FROM plan_asignatura WHERE idPlan = ?");
+    if ($stmtPlan) {
+        $stmtPlan->bind_param("s", $codPlan);
+        $stmtPlan->execute();
+        $resPlan = $stmtPlan->get_result();
+        while ($resPlan && $rowP = $resPlan->fetch_assoc()) {
+            $idsPlan[(string) $rowP['idAsignatura']] = true;
+        }
+        $stmtPlan->close();
+    }
+    $asignaturas = array_values(array_filter($asignaturas, function ($asig) use ($idsPlan) {
+        return isset($idsPlan[(string) $asig->getId()]);
+    }));
+}
 
 $html = '';
 
@@ -32,14 +53,18 @@ if (is_null($asignaturas) || empty($asignaturas)){
     // Creamos el manejador de los programas pdf con soporte de multivigencia y triple aprobación
     $manejadorProgramaPDF = new ManejadorProgramaPDF($codCarrera, $anio);
     
+    $tituloPlan = ($codPlan !== '' && strtolower($codPlan) !== 'todos')
+        ? ' — Plan ' . htmlspecialchars($codPlan, ENT_QUOTES, 'UTF-8')
+        : '';
+
     $html = '
-<div class="row justify-content-center"><button type="button" class="btn btn-outline-primary" data-toggle="modal" data-target=".bd-example-modal-lg">Ver Programas de Asignaturas</button></div>
+<div class="row justify-content-center mt-2"><button type="button" class="btn btn-outline-primary" data-toggle="modal" data-target=".bd-example-modal-lg">Ver Programas de Asignaturas' . $tituloPlan . '</button></div>
 
 <div class="modal fade bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="exampleModalLongTitle">Visualizar Programa de Asignatura</h5>
+        <h5 class="modal-title" id="exampleModalLongTitle">Visualizar Programa de Asignatura' . $tituloPlan . '</h5>
         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
           <span aria-hidden="true">&times;</span>
         </button>

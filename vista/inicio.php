@@ -399,11 +399,14 @@ if ($rol == PermisosSistema::ROL_PROFESOR) {
         }
     }
 } elseif ($rol == PermisosSistema::ROL_DIRECTOR_ESCUELA) {
-    // Director de Escuela
+    // Director de Escuela (aislamiento estricto por idEscuela y excluyendo institucionales)
+    $idEscuelaUsr = ControlAcceso::obtenerIdEscuelaUsuario($usuario);
+    $escuelaFiltro = ($idEscuelaUsr !== null && $idEscuelaUsr > 0) ? "a.idEscuela = {$idEscuelaUsr} AND a.es_institucional = 0" : "a.es_institucional = 0";
+
     $sqlPDF = "SELECT DISTINCT ppd.id as idProgramaPDF, ppd.anio, ppd.fecha_carga, ppd.aprobado_escuela, ppd.en_revision, ppd.aprobado_va, ppd.fue_desaprobado, a.id as idAsignatura, a.nombre as nombreAsignatura
                FROM programa_pdf_detalle ppd
                JOIN asignatura a ON ppd.id_asignatura = a.id
-               WHERE (
+               WHERE ({$escuelaFiltro}) AND (
                    (ppd.en_revision = 1 AND ppd.aprobado_escuela IS NULL AND ppd.fue_desaprobado = 0)
                    OR
                    (ppd.aprobado_escuela = 1 AND ppd.en_revision = 0 AND ppd.aprobado_va IS NULL AND ppd.fue_desaprobado = 0)
@@ -415,7 +418,7 @@ if ($rol == PermisosSistema::ROL_PROFESOR) {
                   FROM programa p
                   JOIN asignatura a ON p.idAsignatura = a.id
                   LEFT JOIN programa_pdf_detalle ppd ON p.idAsignatura = ppd.id_asignatura AND p.anio = ppd.anio
-                  WHERE ppd.id IS NULL AND (
+                  WHERE ppd.id IS NULL AND ({$escuelaFiltro}) AND (
                       (p.enRevision = 1 AND p.aprobadoEscuela IS NULL AND p.fueDesaprobado = 0)
                   ) AND p.anio <= {$anioActual}
                   ORDER BY p.fechaCarga DESC";
@@ -494,13 +497,9 @@ if ($rol == PermisosSistema::ROL_PROFESOR) {
         }
     }
 } elseif ($rol == PermisosSistema::ROL_DIRECTOR_DEPARTAMENTO) {
-    // Director de Departamento
-    $deptoFiltro = "1=1";
-    if ($emailUsuario == MAIL_DEPTO_CNE) {
-        $deptoFiltro = "a.idDepartamento = 1";
-    } elseif ($emailUsuario == MAIL_DEPTO_CS) {
-        $deptoFiltro = "a.idDepartamento = 2";
-    }
+    // Director de Departamento (prioriza idDepartamento del usuario, con fallback a constantes MAIL_DEPTO_*)
+    $idDeptoUsr = ControlAcceso::obtenerIdDepartamentoUsuario($usuario);
+    $deptoFiltro = ($idDeptoUsr !== null && $idDeptoUsr > 0) ? "a.idDepartamento = {$idDeptoUsr}" : "1=1";
 
     $sqlPDF = "SELECT DISTINCT ppd.id as idProgramaPDF, ppd.anio, ppd.fecha_carga, ppd.aprobado_va, ppd.aprobado_depto, ppd.aprobado_va_firma, ppd.en_revision, ppd.fue_desaprobado, a.id as idAsignatura, a.nombre as nombreAsignatura
                FROM programa_pdf_detalle ppd

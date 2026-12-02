@@ -1,8 +1,8 @@
 # Memoria de Trabajo y Estado de Avance — TRAZA (ex VASPA)
 
-> **Última actualización:** 2026-11-27  
-> **Identidad actual del sistema:** **TRAZA — Sistema de Trazabilidad de Programas Analíticos** (`ADR-025`, rutas `/traza`, BD `bdgef_traza`).  
-> **Fase actual:** Finalización exitosa de **Fase 4** + **Mejoras Funcionales y Visuales** + **Rebranding Integral a TRAZA (Código, BD `bdgef_traza`, Despliegue Local `/traza`, Manuales con Capturas TRAZA, PDFs y Google Drive)**. **PROYECTO 100% COMPLETADO** *(carga definitiva de profesores responsables pendiente de afectaciones docentes de ambos Departamentos)*.  
+> **Última actualización:** 2026-12-01  
+> **Identidad actual del sistema:** **TRAZA — Sistema de Trazabilidad de Programas Analíticos** (`ADR-025`, `ADR-030` logo SVG oficial, `ADR-031` jurisdicción de 13 Escuelas / 2 Deptos, doble rol y preparación de datos productivos, rutas `/traza`, BD `bdgef_traza`).  
+> **Fase actual:** Preparación de **Implementación en Producción UNPA-UARG** (`507` asignaturas, `24` planes, `21` carreras, `13` escuelas, `2` departamentos y `165` docentes/directores normalizados en Excel de Drive y `scriptBD/06_carga_datos_produccion.sql`; entorno local operando con correos redirigidos vía `MAIL_REDIRECT_ALL=esstefaniamendez@gmail.com`).  
 > **Suite E2E de referencia:** 48/48 tests aprobados en `C:\xampp\htdocs\traza\tests\e2e` (`npx playwright test`).  
 > **Requerimiento futuro pendiente de definición (`RF-28`):** Plazos de presentación diferenciados por 1.° y 2.° cuatrimestre por asignatura (aún sin período definido institucionalmente).
 

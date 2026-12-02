@@ -300,7 +300,7 @@ $paginaActual = basename($_SERVER['PHP_SELF'] ?? '');
                 </li>
             <?php } ?>
 
-            <?php if ($perfil == PermisosSistema::ROL_PROFESOR) { ?>
+            <?php if (ControlAcceso::tieneRol(PermisosSistema::ROL_PROFESOR)) { ?>
                 <li class="nav-item <?= ($paginaActual === 'asignaturasDeProfesor.php') ? 'active' : ''; ?>">
                     <a class="nav-link" href="../vista/asignaturasDeProfesor.php">
                         <i data-lucide="book-marked"></i>

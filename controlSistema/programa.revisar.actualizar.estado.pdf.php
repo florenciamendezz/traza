@@ -31,12 +31,8 @@ $email = strtolower(trim($Usuario->email ?? ''));
 
 // Validación contextual de Jurisdicción (Anti-IDOR - SEC-011)
 if ($rol === 'Director de Departamento') {
-    $idDeptoUsuario = null;
-    if (defined('MAIL_DEPTO_CNE') && $email === strtolower(MAIL_DEPTO_CNE)) {
-        $idDeptoUsuario = 1;
-    } elseif (defined('MAIL_DEPTO_CS') && $email === strtolower(MAIL_DEPTO_CS)) {
-        $idDeptoUsuario = 2;
-    } else {
+    $idDeptoUsuario = ControlAcceso::obtenerIdDepartamentoUsuario($Usuario);
+    if ($idDeptoUsuario === null) {
         $db = BDConexionSistema::getInstancia();
         $stmt = $db->prepare("SELECT idDepartamento FROM profesor WHERE email = ? LIMIT 1");
         if ($stmt) {
@@ -61,7 +57,8 @@ if ($rol === 'Director de Departamento') {
         http_response_code(403);
         die("Acceso denegado: Las asignaturas institucionales no corresponden al ámbito de Escuela.");
     }
-    if (isset($_SESSION['usuario']->idEscuela) && intval($_SESSION['usuario']->idEscuela) !== intval($asignatura->getIdEscuela())) {
+    $idEscuelaUsuario = ControlAcceso::obtenerIdEscuelaUsuario($Usuario);
+    if ($idEscuelaUsuario !== null && $idEscuelaUsuario !== intval($asignatura->getIdEscuela())) {
         http_response_code(403);
         die("Acceso denegado: La asignatura no pertenece a su Escuela asignada.");
     }
