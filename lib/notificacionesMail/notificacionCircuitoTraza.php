@@ -58,6 +58,45 @@ class notificacionCircuitoTraza {
     }
 
     /**
+     * Genera un botón de acción con estilos inline fieles a la identidad visual de TRAZA (UNPA-UARG),
+     * garantizando compatibilidad completa con Gmail, Outlook y webmails.
+     */
+    private static function renderizarBotonHTML(string $url, string $texto): string {
+        $urlSafe = htmlspecialchars($url, ENT_QUOTES, 'UTF-8');
+        $textoSafe = htmlspecialchars($texto, ENT_QUOTES, 'UTF-8');
+        return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%; margin:24px 0 8px 0;">'
+             . '<tr><td align="center">'
+             . '<a href="' . $urlSafe . '" class="btn-traza" style="display:inline-block; background-color:#1d262d; color:#ffffff; padding:13px 28px; text-decoration:none; border-radius:7px; border-bottom:3px solid #9ab300; font-family:\'Roboto\', Arial, sans-serif; font-weight:700; font-size:15px; letter-spacing:0.2px;">'
+             . $textoSafe
+             . '</a>'
+             . '</td></tr></table>';
+    }
+
+    /**
+     * Envuelve un contenido HTML personalizado (ej. reportes o avisos de revista) en la tarjeta
+     * full-width con la identidad oficial de TRAZA (UNPA-UARG).
+     */
+    private static function envolverEnPlantillaTraza(string $titulo, string $contenidoHTML): string {
+        $tituloSafe = htmlspecialchars($titulo, ENT_QUOTES, 'UTF-8');
+        return '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>' . $tituloSafe . '</title></head>'
+             . '<body style="margin:0; padding:0; width:100%; background-color:#f2f2f2; font-family:\'Roboto\', -apple-system, BlinkMacSystemFont, \'Segoe UI\', Arial, sans-serif; color:#263238;">'
+             . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%; background-color:#f2f2f2;"><tr><td style="padding:12px;">'
+             . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%; max-width:100%; background-color:#ffffff; border:1px solid #dcdcdc; border-radius:10px; overflow:hidden;">'
+             . '<tr><td style="background-color:#1d262d; background:linear-gradient(135deg, #1d262d 0%, #263238 100%); border-bottom:4px solid #9ab300; padding:22px 28px; text-align:left;">'
+             . '<div style="margin:0; font-size:24px; font-weight:800; color:#ffffff; letter-spacing:0.8px; line-height:1.15;">TRAZA <span style="font-size:13px; font-weight:600; color:#cbd5e1; letter-spacing:0.4px; margin-left:6px;">UNPA-UARG</span></div>'
+             . '<div style="margin-top:4px; font-size:12px; font-weight:500; color:#9ab300; letter-spacing:0.3px;">Sistema de Trazabilidad de Programas Anal&iacute;ticos</div>'
+             . '</td></tr>'
+             . '<tr><td style="padding:28px 28px 24px 28px; line-height:1.65; color:#263238; font-size:15px;">'
+             . $contenidoHTML
+             . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%; margin-top:26px; border-top:1px solid #e2e8f0;"><tr><td style="padding-top:16px; font-size:14px; color:#546e7a;">Atentamente,<br><strong style="color:#1d262d;">Equipo de Gesti&oacute;n TRAZA</strong></td></tr></table>'
+             . '</td></tr>'
+             . '<tr><td style="background-color:#f4f7f9; border-top:1px solid #dcdcdc; padding:16px 28px; text-align:center; font-size:12px; color:#607d8b; line-height:1.5;">'
+             . '<div style="font-weight:700; color:#1d262d; margin-bottom:4px;">TRAZA&copy; Servicio de Inform&aacute;tica y Telecomunicaciones (SIT) - UNPA UARG</div>'
+             . '<div>Este es un correo autom&aacute;tico generado por el Sistema de Trazabilidad de Programas Anal&iacute;ticos &middot; Universidad Nacional de la Patagonia Austral (UNPA-UARG).</div>'
+             . '</td></tr></table></td></tr></table></body></html>';
+    }
+
+    /**
      * Envía un correo electrónico unificado utilizando la plantilla base
      */
     private static function enviarCorreo($destinatario, $asunto, $saludo, $introduccion, $cuerpo, $idAsignatura, $anio, $botonHTML = "", $rutaAdjunto = "") {
@@ -85,6 +124,7 @@ class notificacionCircuitoTraza {
 
         // Candado de seguridad para entorno de pruebas: si MAIL_REDIRECT_ALL está definido en .env,
         // todo correo saliente se desvía exclusivamente a esa casilla sin enviar nunca a destinatarios reales.
+        $bannerPruebasHTML = '';
         if (class_exists('Env')) {
             Env::cargar();
             $redirectAll = trim((string) Env::get('MAIL_REDIRECT_ALL', ''));
@@ -94,12 +134,17 @@ class notificacionCircuitoTraza {
                 if (!empty($listaRedirigida)) {
                     $listaDestinatarios = $listaRedirigida;
                     $asunto = "[PRUEBA] " . $asunto;
-                    $introduccion = "[MODO PRUEBAS — Destinatario original previsto: {$destinatariosOriginales}] " . $introduccion;
+                    $bannerPruebasHTML = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%; margin:0 0 18px 0; background-color:#fffbeb; border:1px solid #fde68a; border-left:4px solid #d97706; border-radius:0 6px 6px 0;">'
+                                       . '<tr><td style="padding:10px 14px; font-size:13px; color:#92400e; line-height:1.45;">'
+                                       . '<strong>[MODO PRUEBAS]</strong> Destinatario original previsto: ' . htmlspecialchars($destinatariosOriginales, ENT_QUOTES, 'UTF-8')
+                                       . '</td></tr></table>';
                 }
             }
         }
 
         $mail = new PHPMailer;
+        $mail->CharSet = 'UTF-8';
+        $mail->Encoding = 'base64';
         $mail->isSMTP();
         $mail->Host = 'smtp.gmail.com';
         $mail->SMTPAuth = true;
@@ -128,19 +173,18 @@ class notificacionCircuitoTraza {
         $message = file_get_contents($templatePath);
         
         // Reemplazar placeholders en la plantilla
-        $message = str_replace('{{subject}}', htmlspecialchars($asunto), $message);
-        $message = str_replace('{{saludo}}', htmlspecialchars($saludo), $message);
-        $message = str_replace('{{introduccion}}', htmlspecialchars($introduccion), $message);
-        $message = str_replace('{{codAsignatura}}', htmlspecialchars($idAsignatura), $message);
-        $message = str_replace('{{nombreAsignatura}}', htmlspecialchars($nombreAsignatura), $message);
-        $message = str_replace('{{anio}}', htmlspecialchars($anio), $message);
-        $message = str_replace('{{cuerpo}}', htmlspecialchars($cuerpo), $message);
+        $message = str_replace('{{subject}}', htmlspecialchars($asunto, ENT_QUOTES, 'UTF-8'), $message);
+        $message = str_replace('{{bannerPruebas}}', $bannerPruebasHTML, $message);
+        $message = str_replace('{{saludo}}', htmlspecialchars($saludo, ENT_QUOTES, 'UTF-8'), $message);
+        $message = str_replace('{{introduccion}}', nl2br(htmlspecialchars($introduccion, ENT_QUOTES, 'UTF-8')), $message);
+        $message = str_replace('{{codAsignatura}}', htmlspecialchars((string) $idAsignatura, ENT_QUOTES, 'UTF-8'), $message);
+        $message = str_replace('{{nombreAsignatura}}', htmlspecialchars((string) $nombreAsignatura, ENT_QUOTES, 'UTF-8'), $message);
+        $message = str_replace('{{anio}}', htmlspecialchars((string) $anio, ENT_QUOTES, 'UTF-8'), $message);
+        $message = str_replace('{{cuerpo}}', nl2br(htmlspecialchars($cuerpo, ENT_QUOTES, 'UTF-8')), $message);
         $message = str_replace('{{botonHTML}}', $botonHTML, $message);
         
-        $message = utf8_decode($message);
-        
         $mail->isHTML(true);
-        $mail->Subject = utf8_decode($asunto);
+        $mail->Subject = $asunto;
         $mail->msgHTML($message);
         
         if (!$mail->send()) {
@@ -201,7 +245,7 @@ class notificacionCircuitoTraza {
             $saludo = $nombreEscuela !== '' ? "Estimado/a Director/a de la Escuela de {$nombreEscuela}," : "Estimado/a Director/a de Escuela,";
             $introduccion = "Le informamos que un Profesor ha subido y enviado a revisión el programa analítico de una asignatura perteneciente a su Escuela.";
             $cuerpo = "Por favor, ingrese al sistema para revisar el documento y adjuntar la versión firmada si corresponde.";
-            $botonHTML = '<div class="button-container"><a href="' . Constantes::HOME_SISTEMA . '" class="btn">Ir a Bandeja de Revisión</a></div>';
+            $botonHTML = self::renderizarBotonHTML(Constantes::HOME_SISTEMA, 'Ir a Bandeja de Revisión');
             
             return self::enviarCorreo($emailEscuela, $asunto, $saludo, $introduccion, $cuerpo, $idAsignatura, $anio, $botonHTML);
         }
@@ -216,7 +260,7 @@ class notificacionCircuitoTraza {
         $saludo = "Estimado/a Revisor/a de Vinculación Académica,";
         $introduccion = "El programa analítico ha avanzado en el circuito y ya se encuentra disponible en su bandeja de entrada.";
         $cuerpo = "El circuito avanzó desde el rol: {$origen}. Por favor, ingrese al sistema para acreditar el contenido o realizar la firma definitiva según corresponda.";
-        $botonHTML = '<div class="button-container"><a href="' . Constantes::HOME_SISTEMA . '" class="btn">Ir al Sistema TRAZA</a></div>';
+        $botonHTML = self::renderizarBotonHTML(Constantes::HOME_SISTEMA, 'Ir al Sistema TRAZA');
         
         return self::enviarCorreo(self::obtenerDestinatariosVA(), $asunto, $saludo, $introduccion, $cuerpo, $idAsignatura, $anio, $botonHTML);
     }
@@ -261,7 +305,7 @@ class notificacionCircuitoTraza {
                 $saludo = "Estimado/a Director/a del Departamento de {$nombreDepto},";
                 $introduccion = "Vinculación Académica ha acreditado el programa analítico y lo ha derivado a su departamento para la revisión de la nómina docente.";
                 $cuerpo = "Por favor, acceda al sistema para validar la nómina y firmar el documento.";
-                $botonHTML = '<div class="button-container"><a href="' . Constantes::HOME_SISTEMA . '" class="btn">Revisar Programa</a></div>';
+                $botonHTML = self::renderizarBotonHTML(Constantes::HOME_SISTEMA, 'Revisar Programa');
                 
                 return self::enviarCorreo($emailDepto, $asunto, $saludo, $introduccion, $cuerpo, $idAsignatura, $anio, $botonHTML);
             }
@@ -314,7 +358,7 @@ class notificacionCircuitoTraza {
 
         // Link de descarga directa pública (habilitada para programas con aprobación definitiva, sin requerir login)
         $downloadUrl = Constantes::APPURL . "/vista/programa.descargarPDF.php?id=" . intval($idProgramaPDF) . "&tipo=pdf";
-        $botonHTML = '<div class="button-container"><a href="' . $downloadUrl . '" class="btn">Descargar Programa Aprobado (PDF)</a></div>';
+        $botonHTML = self::renderizarBotonHTML($downloadUrl, 'Descargar Programa Aprobado (PDF)');
         
         $envioDocente = true;
         if (!empty($emailDocente)) {
@@ -340,7 +384,7 @@ class notificacionCircuitoTraza {
         $saludo = "Estimado/a Profesor/a,";
         $introduccion = "Le informamos que se han registrado observaciones en el programa analítico presentado.";
         $cuerpo = "Motivo de la devolución:\n\"" . $comentario . "\"\n\nPor favor, realice las correcciones indicadas y vuelva a subir el archivo corregido a través del sistema.";
-        $botonHTML = '<div class="button-container"><a href="' . Constantes::HOME_SISTEMA . '" class="btn">Ir a Mis Asignaturas</a></div>';
+        $botonHTML = self::renderizarBotonHTML(Constantes::HOME_SISTEMA, 'Ir a Mis Asignaturas');
         
         return self::enviarCorreo($emailDocente, $asunto, $saludo, $introduccion, $cuerpo, $idAsignatura, $anio, $botonHTML);
     }
@@ -372,7 +416,7 @@ class notificacionCircuitoTraza {
         
         $introduccion = $estadoTexto . $reentregaTexto;
         $cuerpo = "Detalle del comentario:\n\n\"" . $comentario . "\"";
-        $botonHTML = '<div class="button-container"><a href="' . Constantes::HOME_SISTEMA . '" class="btn">Ir a Mis Asignaturas</a></div>';
+        $botonHTML = self::renderizarBotonHTML(Constantes::HOME_SISTEMA, 'Ir a Mis Asignaturas');
         
         return self::enviarCorreo($emailDocente, $asunto, $saludo, $introduccion, $cuerpo, $idAsignatura, $anio, $botonHTML);
     }
@@ -385,7 +429,7 @@ class notificacionCircuitoTraza {
         $saludo = "Estimado/a Revisor/a de Vinculación Académica,";
         $introduccion = "El Director del Departamento ha rechazado/desaprobado un programa analítico en revisión.";
         $cuerpo = "Observaciones del Departamento:\n\"" . $comentario . "\"\n\nPor favor, actúe como intermediario para comunicar estas observaciones al Profesor responsable fuera del sistema.";
-        $botonHTML = '<div class="button-container"><a href="' . Constantes::HOME_SISTEMA . '" class="btn">Ver en Monitoreo</a></div>';
+        $botonHTML = self::renderizarBotonHTML(Constantes::HOME_SISTEMA, 'Ver en Monitoreo');
         
         return self::enviarCorreo(self::obtenerDestinatariosVA(), $asunto, $saludo, $introduccion, $cuerpo, $idAsignatura, $anio, $botonHTML);
     }
@@ -401,7 +445,7 @@ class notificacionCircuitoTraza {
         if (!empty($emailRevisor)) {
             // Notificar al Revisor
             $cuerpoRevisor = "El programa analítico de la asignatura se encuentra actualmente en su bandeja como: {$rolRevisor}. Agradecemos su revisión a la brevedad.";
-            $botonHTML = '<div class="button-container"><a href="' . Constantes::HOME_SISTEMA . '" class="btn">Ingresar a TRAZA</a></div>';
+            $botonHTML = self::renderizarBotonHTML(Constantes::HOME_SISTEMA, 'Ingresar a TRAZA');
             self::enviarCorreo($emailRevisor, $asunto, $saludo, $introduccion, $cuerpoRevisor, $idAsignatura, $anio, $botonHTML);
         }
         
@@ -425,6 +469,8 @@ class notificacionCircuitoTraza {
         }
         
         $mail = new PHPMailer;
+        $mail->CharSet = 'UTF-8';
+        $mail->Encoding = 'base64';
         $mail->isSMTP();
         $mail->Host = 'smtp.gmail.com';
         $mail->SMTPAuth = true;
@@ -437,22 +483,22 @@ class notificacionCircuitoTraza {
             $mail->addAddress($correoDestino);
         }
         
-        $cuerpo = "<p>Estimado/a Revisor/a de Vinculación Académica,</p>";
-        $cuerpo .= "<p>El sistema ha detectado los siguientes programas analíticos activos en revisión sin movimientos durante los últimos 15 días:</p>";
-        $cuerpo .= "<table border='1' cellpadding='8' cellspacing='0' style='border-collapse:collapse; width:100%; font-family:Arial, sans-serif; font-size:14px;'>";
-        $cuerpo .= "<tr style='background-color:#edf2f7; font-weight:bold;'><td>Código</td><td>Asignatura</td><td>Estado</td><td>Días inactivo</td></tr>";
+        $cuerpo = "<p style='margin:0 0 14px 0; font-weight:600; color:#1d262d;'>Estimado/a Revisor/a de Vinculaci&oacute;n Acad&eacute;mica,</p>";
+        $cuerpo .= "<p style='margin:0 0 18px 0; color:#37474f;'>El sistema ha detectado los siguientes programas anal&iacute;ticos activos en revisi&oacute;n sin movimientos durante los &uacute;ltimos 15 d&iacute;as:</p>";
+        $cuerpo .= "<table width='100%' cellpadding='10' cellspacing='0' border='0' style='width:100%; border-collapse:collapse; border:1px solid #d5dce0; font-size:14px; margin-bottom:20px;'>";
+        $cuerpo .= "<tr style='background-color:#263238; color:#ffffff; border-bottom:3px solid #9ab300; font-weight:700;'><td style='padding:10px;'>C&oacute;digo</td><td style='padding:10px;'>Asignatura</td><td style='padding:10px;'>Estado</td><td style='padding:10px;'>D&iacute;as inactivo</td></tr>";
         
         foreach ($programasRetrasados as $p) {
-            $cuerpo .= "<tr><td>{$p['idAsignatura']}</td><td>{$p['nombreAsignatura']}</td><td>{$p['estado']}</td><td>{$p['dias']}</td></tr>";
+            $cuerpo .= "<tr style='border-bottom:1px solid #e2e8f0;'><td style='padding:10px; font-weight:700; color:#1d262d;'>" . htmlspecialchars((string) $p['idAsignatura'], ENT_QUOTES, 'UTF-8') . "</td><td style='padding:10px;'>" . htmlspecialchars((string) $p['nombreAsignatura'], ENT_QUOTES, 'UTF-8') . "</td><td style='padding:10px;'>" . htmlspecialchars((string) $p['estado'], ENT_QUOTES, 'UTF-8') . "</td><td style='padding:10px;'>" . htmlspecialchars((string) $p['dias'], ENT_QUOTES, 'UTF-8') . "</td></tr>";
         }
         
         $cuerpo .= "</table>";
-        $cuerpo .= "<p>Por favor, ingrese al Panel de Monitoreo para tomar las acciones correspondientes (ej: enviar avisos manuales).</p>";
-        $cuerpo .= "<div style='text-align:center; margin:25px 0;'><a href='http://localhost/traza/vista/monitoreo.circuito.php' style='background-color:#3182ce; color:#ffffff; padding:10px 20px; text-decoration:none; border-radius:5px; font-weight:bold;'>Ver Panel de Monitoreo</a></div>";
+        $cuerpo .= "<p style='margin:0 0 18px 0; color:#37474f;'>Por favor, ingrese al Panel de Monitoreo para tomar las acciones correspondientes (ej.: enviar avisos manuales).</p>";
+        $cuerpo .= self::renderizarBotonHTML(Constantes::APPURL . '/vista/monitoreo.circuito.php', 'Ver Panel de Monitoreo');
         
         $mail->isHTML(true);
-        $mail->Subject = utf8_decode($asunto);
-        $mail->Body = utf8_decode($cuerpo);
+        $mail->Subject = $asunto;
+        $mail->Body = self::envolverEnPlantillaTraza($asunto, $cuerpo);
         
         if (!$mail->send()) {
             error_log("Error al enviar aviso automático de retraso a VA: " . $mail->ErrorInfo);
@@ -472,14 +518,14 @@ class notificacionCircuitoTraza {
         $estado = ($vacanciaActiva == '1') ? "ACTIVADO" : "DESACTIVADO";
         $introduccion = "Se ha registrado un cambio en el modo Vacancia de Escuela del sistema.";
         
-        $cuerpo = "El modo Vacancia de Escuela ha sido: <strong>{$estado}</strong> por un Administrador o miembro de Vinculación Académica.\n\n";
+        $cuerpo = "El modo Vacancia de Escuela ha sido: {$estado} por un Administrador o miembro de Vinculación Académica.\n\n";
         if ($vacanciaActiva == '1') {
             $cuerpo .= "A partir de este momento, todos los nuevos programas analíticos subidos por profesores saltearán el paso de Escuela y pasarán directamente a su bandeja de Vinculación Académica. Los programas que se encontraban en bandeja de Escuela han sido redirigidos automáticamente.";
         } else {
             $cuerpo .= "El circuito vuelve a su flujo estándar de 5 pasos, requiriendo la firma de la Escuela correspondiente antes de llegar a Vinculación Académica.";
         }
         
-        $botonHTML = '<div class="button-container"><a href="http://localhost/traza/vista/monitoreo.circuito.php" class="btn">Ver Panel de Monitoreo</a></div>';
+        $botonHTML = self::renderizarBotonHTML(Constantes::APPURL . '/vista/monitoreo.circuito.php', 'Ver Panel de Monitoreo');
         
         // Usamos una materia genérica o ficticia para cumplir la firma de enviarCorreo
         return self::enviarCorreo($destinatario, $asunto, $saludo, $introduccion, $cuerpo, "SISTEMA", date("Y"), $botonHTML);
@@ -493,7 +539,7 @@ class notificacionCircuitoTraza {
         $saludo = "Estimado/a Profesor/a,";
         $introduccion = "Vinculación Académica ha habilitado una entrega excepcional para su programa analítico.";
         $cuerpo = "Se ha restablecido el registro del año actual. A partir de este momento, puede volver a subir y enviar a revisión un nuevo archivo PDF firmado o borrador para su asignatura.";
-        $botonHTML = '<div class="button-container"><a href="' . Constantes::HOME_SISTEMA . '" class="btn">Acceder al Sistema</a></div>';
+        $botonHTML = self::renderizarBotonHTML(Constantes::HOME_SISTEMA, 'Acceder al Sistema');
         
         return self::enviarCorreo($emailDocente, $asunto, $saludo, $introduccion, $cuerpo, $idAsignatura, $anio, $botonHTML);
     }
@@ -518,6 +564,8 @@ class notificacionCircuitoTraza {
         }
 
         $mail = new PHPMailer;
+        $mail->CharSet = 'UTF-8';
+        $mail->Encoding = 'base64';
         $mail->isSMTP();
         $mail->Host = 'smtp.gmail.com';
         $mail->SMTPAuth = true;
@@ -531,19 +579,23 @@ class notificacionCircuitoTraza {
             $mail->addAddress($correoDestino);
         }
         
-        $cuerpo = "<p>Estimado/a Revisor/a de Vinculación Académica,</p>";
-        $cuerpo .= "<p>El profesor <strong>" . htmlspecialchars($profesorNombre) . "</strong> (" . htmlspecialchars($profesorEmail) . ") ha enviado una solicitud de modificación de situación de revista.</p>";
-        $cuerpo .= "<p><strong>Tipo de modificación:</strong> " . ($tipo === 'eliminar' ? 'Eliminarse de una materia' : 'Agregar a una materia nueva') . "</p>";
-        $cuerpo .= "<p><strong>Materia detallada:</strong> " . htmlspecialchars($detalleAsignatura) . "</p>";
+        $tipoTexto = ($tipo === 'eliminar' ? 'Eliminarse de una materia' : 'Agregar a una materia nueva');
+        $cuerpo = "<p style='margin:0 0 14px 0; font-weight:600; color:#1d262d;'>Estimado/a Revisor/a de Vinculaci&oacute;n Acad&eacute;mica,</p>";
+        $cuerpo .= "<p style='margin:0 0 18px 0; color:#37474f;'>El profesor <strong style='color:#1d262d;'>" . htmlspecialchars($profesorNombre, ENT_QUOTES, 'UTF-8') . "</strong> (" . htmlspecialchars($profesorEmail, ENT_QUOTES, 'UTF-8') . ") ha enviado una solicitud de modificaci&oacute;n de situaci&oacute;n de revista.</p>";
+        $cuerpo .= "<table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0' style='width:100%; margin:0 0 20px 0; background-color:#f4f7f9; border:1px solid #d5dce0; border-left:4px solid #9ab300; border-radius:0 8px 8px 0;'><tr><td style='padding:16px 20px; font-size:14.5px;'>";
+        $cuerpo .= "<div style='font-size:12px; font-weight:700; color:#1d262d; text-transform:uppercase; letter-spacing:0.7px; margin-bottom:8px;'>Detalle de la Solicitud</div>";
+        $cuerpo .= "<div style='margin-bottom:6px;'><strong style='color:#546e7a;'>Tipo de modificaci&oacute;n:</strong> <span style='color:#1d262d; font-weight:600;'>" . $tipoTexto . "</span></div>";
+        $cuerpo .= "<div><strong style='color:#546e7a;'>Materia detallada:</strong> <span style='color:#1d262d; font-weight:600;'>" . htmlspecialchars($detalleAsignatura, ENT_QUOTES, 'UTF-8') . "</span></div>";
         if (!empty($comentario)) {
-            $cuerpo .= "<p><strong>Comentarios/Observaciones:</strong><br>" . nl2br(htmlspecialchars($comentario)) . "</p>";
+            $cuerpo .= "<div style='margin-top:10px; padding-top:10px; border-top:1px solid #d5dce0;'><strong style='color:#546e7a;'>Comentarios/Observaciones:</strong><br><span style='color:#263238;'>" . nl2br(htmlspecialchars($comentario, ENT_QUOTES, 'UTF-8')) . "</span></div>";
         }
-        $cuerpo .= "<p>Por favor, ingrese al sistema para realizar la reasignación correspondiente.</p>";
-        $cuerpo .= "<div style='text-align:center; margin:25px 0;'><a href='http://localhost/traza/vista/asignaturas.profesores.php' style='background-color:#3182ce; color:#ffffff; padding:10px 20px; text-decoration:none; border-radius:5px; font-weight:bold;'>Ver Panel de Profesores Responsables</a></div>";
+        $cuerpo .= "</td></tr></table>";
+        $cuerpo .= "<p style='margin:0 0 18px 0; color:#37474f;'>Por favor, ingrese al sistema para realizar la reasignaci&oacute;n correspondiente.</p>";
+        $cuerpo .= self::renderizarBotonHTML(Constantes::APPURL . '/vista/asignaturas.profesores.php', 'Ver Panel de Profesores Responsables');
         
         $mail->isHTML(true);
-        $mail->Subject = utf8_decode($asunto);
-        $mail->Body = utf8_decode($cuerpo);
+        $mail->Subject = $asunto;
+        $mail->Body = self::envolverEnPlantillaTraza($asunto, $cuerpo);
         
         if (!$mail->send()) {
             $mail->isMail();
