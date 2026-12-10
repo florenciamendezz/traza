@@ -10,6 +10,7 @@ set_include_path(get_include_path() . PATH_SEPARATOR . $path);
 
 include_once '../../../lib/ControlAcceso.Class.php';
 ControlAcceso::verificaLogin();
+include_once '../../../lib/PlazoHelper.Class.php';
 include_once '../../../lib/notificacionesMail/constantesMail.php';
 
 include_once '../../../modeloSistema/BDConexionSistema.Class.php';
@@ -80,20 +81,23 @@ if (isset($_POST['codCarrera'])){
     $db = BDConexionSistema::getInstancia();
     $codCarreraEsc = $db->real_escape_string($codCarrera);
     
-    // Si se especificó un plan concreto (distinto de 'todos' y de '-1')
+    // Solo planes actuales/vigentes (plan.anio_fin IS NULL)
+    $condPlanVigente = PlazoHelper::sqlCondicionAsignaturaPlanVigente('a');
     if (!empty($codPlan) && $codPlan !== 'todos' && $codPlan !== '-1') {
         $codPlanEsc = $db->real_escape_string($codPlan);
-        $queryAsignaturas = "SELECT DISTINCT a.id, a.nombre, a.idDepartamento, a.es_institucional 
+        $queryAsignaturas = "SELECT DISTINCT a.id, a.nombre, a.idDepartamento, a.idEscuela, a.es_institucional 
                                FROM asignatura a
                                JOIN plan_asignatura pa ON a.id = pa.idAsignatura
-                               WHERE pa.idPlan = '{$codPlanEsc}'
+                               JOIN plan pl ON pa.idPlan = pl.id
+                               WHERE pa.idPlan = '{$codPlanEsc}' AND pl.anio_fin IS NULL
                                ORDER BY a.nombre ASC";
     } else {
-        // Obtener todas las asignaturas de la carrera
-        $queryAsignaturas = "SELECT DISTINCT a.id, a.nombre, a.idDepartamento, a.es_institucional 
+        // Obtener todas las asignaturas vigentes de la carrera (excluyendo exclusivas de planes viejos)
+        $queryAsignaturas = "SELECT DISTINCT a.id, a.nombre, a.idDepartamento, a.idEscuela, a.es_institucional 
                                FROM asignatura a
                                JOIN carrera_asignatura ca ON a.id = ca.idAsignatura
                                WHERE ca.idCarrera = '{$codCarreraEsc}' AND ca.activo = 1
+                                 AND {$condPlanVigente}
                                ORDER BY a.nombre ASC";
     }
     

@@ -1,6 +1,7 @@
 <?php
 header('Content-Type: text/html; charset=UTF-8');
 include_once '../lib/ControlAcceso.Class.php';
+include_once '../lib/PlazoHelper.Class.php';
 include_once '../modeloSistema/BDConexionSistema.Class.php';
 include_once '../modeloSistema/ProgramaPDFDetalle.Class.php';
 include_once '../modeloSistema/Profesor.Class.php';
@@ -34,17 +35,22 @@ if ($resCarreras) {
     }
 }
 
-// Obtener planes disponibles según carrera seleccionada
+// Obtener planes actuales (vigentes) disponibles según carrera seleccionada
 $planesList = [];
 if ($carreraFiltro !== 'todas') {
     $cEsc = $conexion->real_escape_string($carreraFiltro);
-    $resPl = $conexion->query("SELECT id, anio_inicio, anio_fin FROM plan WHERE idCarrera = '{$cEsc}' ORDER BY id ASC");
+    $resPl = $conexion->query("SELECT id, anio_inicio, anio_fin FROM plan WHERE idCarrera = '{$cEsc}' AND anio_fin IS NULL ORDER BY id ASC");
     if ($resPl) {
         while ($pRow = $resPl->fetch_assoc()) {
             $planesList[] = $pRow;
         }
     }
 }
+
+// Configuración de plazos por cuatrimestre (RF-28)
+$cfgPlazos = PlazoHelper::obtenerConfiguracionPlazos(true);
+$ventana1c = PlazoHelper::obtenerVentanaParaCuatrimestre('1');
+$ventana2c = PlazoHelper::obtenerVentanaParaCuatrimestre('2');
 
 // 1. Obtener estado de vacancia de Escuela
 $vacanciaActiva = false;
@@ -71,20 +77,23 @@ if ($resOcultas && $resOcultas->num_rows > 0) {
 // Obtener si se debe mostrar las asignaturas ocultas por GET o sesión
 $mostrarOcultas = isset($_GET['mostrar_ocultas']) && $_GET['mostrar_ocultas'] == '1';
 
-// 3. Armar filtros WHERE de Carrera y Plan
-$whereFiltro = " ca.activo = 1 ";
+// 3. Armar filtros WHERE de Carrera y Plan (solo planes actuales / vigentes)
+$condPlanVigente = PlazoHelper::sqlCondicionAsignaturaPlanVigente('a');
+$whereFiltro = " ca.activo = 1 AND {$condPlanVigente} ";
 if ($carreraFiltro !== 'todas') {
     $cEsc = $conexion->real_escape_string($carreraFiltro);
     $whereFiltro .= " AND c.id = '{$cEsc}' ";
 }
 if ($planFiltro !== 'todos') {
     $pEsc = $conexion->real_escape_string($planFiltro);
-    $whereFiltro .= " AND pa.idPlan = '{$pEsc}' ";
+    $whereFiltro .= " AND pa.idPlan = '{$pEsc}' AND pl.anio_fin IS NULL ";
 }
-// Si $planFiltro === 'todos', NO filtramos por vigencia del plan: los planes de estudio no influyen en el circuito (RF-23).
 
-// 4. Obtener todas las asignaturas activas sin duplicarlas cuando pertenecen a múltiples planes
-$sqlAsignaturas = "SELECT a.id as idAsignatura, a.nombre as nombreAsignatura, 
+$colCuatSelect = PlazoHelper::existeColumnaCuatrimestre() ? ", a.cuatrimestre" : ", '1' as cuatrimestre";
+$colCuatGroup = PlazoHelper::existeColumnaCuatrimestre() ? ", a.cuatrimestre" : "";
+
+// 4. Obtener todas las asignaturas activas de planes actuales sin duplicarlas cuando pertenecen a múltiples planes vigentes
+$sqlAsignaturas = "SELECT a.id as idAsignatura, a.nombre as nombreAsignatura{$colCuatSelect}, 
                     GROUP_CONCAT(DISTINCT CONCAT(p.apellido, ', ', p.nombre) SEPARATOR '; ') as nombresProfesores,
                     GROUP_CONCAT(DISTINCT p.email SEPARATOR '; ') as emailsProfesores,
                     COALESCE(GROUP_CONCAT(DISTINCT pl.id ORDER BY pl.id SEPARATOR ', '), 'Sin Plan') as codPlan, c.nombre as nombreCarrera, a.es_institucional,
@@ -95,12 +104,12 @@ $sqlAsignaturas = "SELECT a.id as idAsignatura, a.nombre as nombreAsignatura,
                    JOIN asignatura a ON ca.idAsignatura = a.id
                    JOIN carrera c ON ca.idCarrera = c.id
                    LEFT JOIN plan_asignatura pa ON a.id = pa.idAsignatura
-                   LEFT JOIN plan pl ON pa.idPlan = pl.id AND pl.idCarrera = c.id
+                   LEFT JOIN plan pl ON pa.idPlan = pl.id AND pl.idCarrera = c.id AND pl.anio_fin IS NULL
                    LEFT JOIN asignatura_responsable ar ON a.id = ar.idAsignatura
                    LEFT JOIN profesor p ON ar.idProfesor = p.id
                    LEFT JOIN programa_pdf_detalle ppd ON a.id = ppd.id_asignatura AND ppd.anio = {$anioActual}
                    WHERE {$whereFiltro}
-                   GROUP BY a.id, a.nombre, a.es_institucional, c.id, c.nombre, ppd.id, ppd.ruta_archivo, ppd.en_revision, ppd.aprobado_escuela, ppd.aprobado_va, ppd.aprobado_depto, ppd.aprobado_va_firma, ppd.fue_desaprobado, ppd.comentario_desaprobacion, ppd.fecha_ultimo_movimiento_circuito
+                   GROUP BY a.id, a.nombre{$colCuatGroup}, a.es_institucional, c.id, c.nombre, ppd.id, ppd.ruta_archivo, ppd.en_revision, ppd.aprobado_escuela, ppd.aprobado_va, ppd.aprobado_depto, ppd.aprobado_va_firma, ppd.fue_desaprobado, ppd.comentario_desaprobacion, ppd.fecha_ultimo_movimiento_circuito
                    ORDER BY c.nombre ASC, a.nombre ASC";
 
 $resAsignaturas = $conexion->query($sqlAsignaturas);
@@ -238,7 +247,23 @@ $resAsignaturas = $conexion->query($sqlAsignaturas);
                                         </div>
                                     </form>
                                 </div>
+
+                                <!-- Botón Configurar Plazos (RF-28) -->
+                                <div class="bg-white p-3 border rounded card-shadow">
+                                    <button type="button" class="btn btn-outline-primary btn-sm font-weight-bold" data-toggle="modal" data-target="#modalConfigurarPlazos">
+                                        <span class="oi oi-calendar mr-1"></span> Configurar Plazos
+                                    </button>
+                                </div>
                             </div>
+                        </div>
+                        <div class="mt-3 pt-2 border-top d-flex flex-wrap justify-content-between align-items-center small text-muted">
+                            <div>
+                                <strong class="text-dark">Plazos vigentes (solo planes actuales):</strong>
+                                <span class="ml-2"><strong>1.° Cuatrimestre / Anual:</strong> <?php echo htmlspecialchars($ventana1c['rango_largo']); ?></span>
+                                <span class="mx-2">|</span>
+                                <span><strong>2.° Cuatrimestre:</strong> <?php echo htmlspecialchars($ventana2c['rango_largo']); ?></span>
+                            </div>
+                            <span>Excepciones activas por VA: <strong><?php echo count($cfgPlazos['excepciones']); ?></strong></span>
                         </div>
                     </div>
                 </div>
@@ -262,6 +287,12 @@ $resAsignaturas = $conexion->query($sqlAsignaturas);
                         break;
                     case 'aviso_enviado':
                         echo "<strong>¡Notificación Enviada!</strong> Se envió un correo electrónico de aviso de retraso al Revisor actual y al Profesor de la asignatura.";
+                        break;
+                    case 'plazos_actualizados':
+                        echo "<strong>¡Plazos Actualizados!</strong> Se guardaron correctamente las fechas de presentación del 1.° y 2.° cuatrimestre.";
+                        break;
+                    case 'excepcion_plazo_actualizada':
+                        echo "<strong>¡Excepción de Plazo Actualizada!</strong> Se actualizó la habilitación excepcional fuera de término para la asignatura seleccionada.";
                         break;
                     default:
                         echo "Operación realizada con éxito.";
@@ -394,6 +425,10 @@ $resAsignaturas = $conexion->query($sqlAsignaturas);
                                                 $estadoVisual = '<span class="badge badge-danger px-2 py-2">Falta Programa</span>';
                                             }
                                             
+                                            // Evaluar cuatrimestre y estado de plazo (RF-28)
+                                            $cuatAsig = PlazoHelper::normalizarCuatrimestre($fila['cuatrimestre'] ?? '1');
+                                            $evalPlazoFila = PlazoHelper::evaluarPlazoAsignatura($idAsignatura, $tienePrograma ? $fila : null, $cuatAsig);
+                                            $tieneExcepcionVA = $evalPlazoFila['excepcion_va'];
                                             ?>
                                             <tr <?php echo $estaOculta ? 'class="table-warning" style="opacity: 0.75;"' : ''; ?>>
                                                 <td class="font-weight-bold"><?php echo htmlspecialchars($idAsignatura); ?></td>
@@ -402,6 +437,12 @@ $resAsignaturas = $conexion->query($sqlAsignaturas);
                                                     <?php if ($estaOculta): ?>
                                                         <span class="badge badge-dark ml-1">Ocultado</span>
                                                     <?php endif; ?>
+                                                    <div class="mt-1">
+                                                        <span class="badge badge-light border text-dark font-weight-normal"><?php echo htmlspecialchars($evalPlazoFila['etiqueta_corta']); ?> (<?php echo htmlspecialchars($evalPlazoFila['rango_corto']); ?>)</span>
+                                                        <span class="badge <?php echo htmlspecialchars($evalPlazoFila['badge_class']); ?> font-weight-normal" title="<?php echo htmlspecialchars($evalPlazoFila['motivo']); ?>">
+                                                            <?php echo htmlspecialchars($evalPlazoFila['estado_badge']); ?>
+                                                        </span>
+                                                    </div>
                                                 </td>
                                                 <td>
                                                     <?php echo $docenteNom; ?>
@@ -450,6 +491,20 @@ $resAsignaturas = $conexion->query($sqlAsignaturas);
                                                             </form>
                                                         <?php endif; ?>
                                                         
+                                                        <!-- Acción: Habilitar / Quitar excepción de plazo fuera de término (solo si no tiene programa) -->
+                                                        <?php if (!$tienePrograma && (!$evalPlazoFila['en_plazo'] || $tieneExcepcionVA)): ?>
+                                                            <form action="../controlSistema/programa.habilitar.plazo.php" method="POST" onsubmit="return confirm('<?php echo $tieneExcepcionVA ? '¿Desea revocar la habilitación excepcional fuera de plazo para esta asignatura?' : '¿Está seguro de habilitar excepcionalmente la carga fuera de plazo para esta asignatura?'; ?>');" style="margin:0;">
+                                                                <?= ControlAcceso::campoCsrf(); ?>
+                                                                <input type="hidden" name="idAsignatura" value="<?php echo htmlspecialchars($idAsignatura); ?>">
+                                                                <input type="hidden" name="habilitar" value="<?php echo $tieneExcepcionVA ? '0' : '1'; ?>">
+                                                                <input type="hidden" name="anio" value="<?php echo $anioActual; ?>">
+                                                                <button type="submit" class="btn <?php echo $tieneExcepcionVA ? 'btn-primary' : 'btn-outline-primary'; ?> btn-sm" title="<?php echo $tieneExcepcionVA ? 'Quitar habilitación excepcional de plazo' : 'Habilitar carga fuera de plazo'; ?>">
+                                                                    <span class="oi oi-clock"></span>
+                                                                    <?php echo $tieneExcepcionVA ? 'Quitar Excep.' : 'Habilitar Plazo'; ?>
+                                                                </button>
+                                                            </form>
+                                                        <?php endif; ?>
+
                                                         <!-- Acción: Ocultar / Mostrar asignatura sin programa -->
                                                         <?php if (!$tienePrograma): ?>
                                                             <form action="../controlSistema/programa.ocultar.asignatura.php" method="POST" onsubmit="return confirm('<?php echo $estaOculta ? '¿Desea volver a mostrar esta asignatura en el listado principal de monitoreo?' : '¿Está seguro de ocultar esta asignatura sin programa del listado principal de monitoreo?'; ?>');" style="margin:0;">
@@ -493,6 +548,92 @@ $resAsignaturas = $conexion->query($sqlAsignaturas);
         });
     </script>
     
+    <!-- Modal Configurar Plazos por Cuatrimestre (RF-28) -->
+    <?php
+    list($m1i, $d1i) = explode('-', $cfgPlazos['plazo_1c_inicio']);
+    list($m1f, $d1f) = explode('-', $cfgPlazos['plazo_1c_fin']);
+    list($m2i, $d2i) = explode('-', $cfgPlazos['plazo_2c_inicio']);
+    list($m2f, $d2f) = explode('-', $cfgPlazos['plazo_2c_fin']);
+    $mesesNombres = [
+        1 => 'Enero', 2 => 'Febrero', 3 => 'Marzo', 4 => 'Abril',
+        5 => 'Mayo', 6 => 'Junio', 7 => 'Julio', 8 => 'Agosto',
+        9 => 'Septiembre', 10 => 'Octubre', 11 => 'Noviembre', 12 => 'Diciembre'
+    ];
+    $renderSelectorFechaMD = function ($prefijo, $diaSel, $mesSel) use ($mesesNombres) {
+        $html = '<div class="form-row">';
+        $html .= '<div class="col-5"><select name="' . $prefijo . '_dia" class="form-control form-control-sm" required>';
+        for ($d = 1; $d <= 31; $d++) {
+            $sel = (intval($diaSel) === $d) ? 'selected' : '';
+            $html .= '<option value="' . $d . '" ' . $sel . '>' . str_pad((string)$d, 2, '0', STR_PAD_LEFT) . '</option>';
+        }
+        $html .= '</select></div>';
+        $html .= '<div class="col-7"><select name="' . $prefijo . '_mes" class="form-control form-control-sm" required>';
+        foreach ($mesesNombres as $num => $nom) {
+            $sel = (intval($mesSel) === $num) ? 'selected' : '';
+            $html .= '<option value="' . $num . '" ' . $sel . '>' . $nom . '</option>';
+        }
+        $html .= '</select></div></div>';
+        return $html;
+    };
+    ?>
+    <div class="modal fade" id="modalConfigurarPlazos" tabindex="-1" role="dialog" aria-labelledby="modalConfigurarPlazosLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title" id="modalConfigurarPlazosLabel">
+                        <span class="oi oi-calendar mr-2"></span> Configurar Plazos de Presentación por Cuatrimestre
+                    </h5>
+                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Cerrar">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <form action="../controlSistema/programa.configurar.plazos.php" method="POST" onsubmit="return confirm('¿Está seguro de actualizar los plazos institucionales de carga de programas?');">
+                    <?= ControlAcceso::campoCsrf(); ?>
+                    <input type="hidden" name="anio" value="<?php echo $anioActual; ?>">
+                    <div class="modal-body">
+                        <div class="alert alert-info small mb-3">
+                            Defina la ventana anual de presentación para cada cuatrimestre. Las materias <strong>Anuales</strong> utilizan automáticamente el plazo del <strong>1.° Cuatrimestre</strong>. Las correcciones de programas devueltos y las reentregas habilitadas por VA permanecen siempre permitidas.
+                        </div>
+                        <div class="card mb-3">
+                            <div class="card-header font-weight-bold">1.° Cuatrimestre y Asignaturas Anuales</div>
+                            <div class="card-body">
+                                <div class="form-row">
+                                    <div class="col-md-6 mb-2 mb-md-0">
+                                        <label class="small font-weight-bold">Fecha de Inicio (Día / Mes)</label>
+                                        <?= $renderSelectorFechaMD('plazo_1c_inicio', $d1i, $m1i); ?>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="small font-weight-bold">Fecha de Cierre (Día / Mes)</label>
+                                        <?= $renderSelectorFechaMD('plazo_1c_fin', $d1f, $m1f); ?>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header font-weight-bold">2.° Cuatrimestre</div>
+                            <div class="card-body">
+                                <div class="form-row">
+                                    <div class="col-md-6 mb-2 mb-md-0">
+                                        <label class="small font-weight-bold">Fecha de Inicio (Día / Mes)</label>
+                                        <?= $renderSelectorFechaMD('plazo_2c_inicio', $d2i, $m2i); ?>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="small font-weight-bold">Fecha de Cierre (Día / Mes)</label>
+                                        <?= $renderSelectorFechaMD('plazo_2c_fin', $d2f, $m2f); ?>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar Plazos</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <?php include_once '../gui/footer.php'; ?>
 </body>
 </html>

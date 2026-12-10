@@ -1,10 +1,10 @@
 # Memoria de Trabajo y Estado de Avance — TRAZA (ex VASPA)
 
-> **Última actualización:** 2026-12-01  
-> **Identidad actual del sistema:** **TRAZA — Sistema de Trazabilidad de Programas Analíticos** (`ADR-025`, `ADR-030` logo SVG oficial, `ADR-031` jurisdicción de 13 Escuelas / 2 Deptos, doble rol y preparación de datos productivos, rutas `/traza`, BD `bdgef_traza`).  
-> **Fase actual:** Preparación de **Implementación en Producción UNPA-UARG** (`507` asignaturas, `24` planes, `21` carreras, `13` escuelas, `2` departamentos y `165` docentes/directores normalizados en Excel de Drive y `scriptBD/06_carga_datos_produccion.sql`; entorno local operando con correos redirigidos vía `MAIL_REDIRECT_ALL=esstefaniamendez@gmail.com`).  
-> **Suite E2E de referencia:** 48/48 tests aprobados en `C:\xampp\htdocs\traza\tests\e2e` (`npx playwright test`).  
-> **Requerimiento futuro pendiente de definición (`RF-28`):** Plazos de presentación diferenciados por 1.° y 2.° cuatrimestre por asignatura (aún sin período definido institucionalmente).
+> **Última actualización:** 2026-12-09  
+> **Identidad actual del sistema:** **TRAZA — Sistema de Trazabilidad de Programas Analíticos** (`ADR-025`, `ADR-030` logo SVG oficial, `ADR-031` jurisdicción de 13 Escuelas / 2 Deptos y doble rol, `ADR-032` restricción exclusiva a planes actuales y plazos por cuatrimestre `RF-28`, rutas `/traza`, BD `bdgef_traza`).  
+> **Fase actual:** Preparación de **Implementación en Producción UNPA-UARG** (`483` asignaturas vigentes, `21` planes actuales, `21` carreras, `13` escuelas, `2` departamentos y `165` docentes/directores normalizados en `scriptBD/06_carga_datos_produccion.sql` + migración `scriptBD/07_migracion_planes_actuales_y_plazos.sql`; entorno local operando con correos redirigidos vía `MAIL_REDIRECT_ALL=esstefaniamendez@gmail.com`).  
+> **Suite E2E de referencia:** 53 tests en `tests/e2e/specs/` (`01` a `13`, incluyendo `CP-E2E-48` a `CP-E2E-52` verificados 5/5 en verde contra `http://localhost/traza/`, junto con no-regresión 7/7 en módulos `05`, `08` y `12`).  
+> **Requerimiento `RF-28` (COMPLETADO — `ADR-032`):** Plazos de presentación por cuatrimestre implementados y configurables por VA (`1.° Cuatrimestre / Anual`: **30 de noviembre al 30 de marzo**; `2.° Cuatrimestre`: **30 de junio al 31 de agosto**), con carga oficial de regímenes desde **Disp. 034/2026 DCS** y **Disp. 07/26 CNE** sobre las 483 asignaturas vigentes (`266` 1.° Cuat., `173` 2.° Cuat., `44` Anuales), bloqueo de carga nueva fuera de plazo, continuidad garantizada para devoluciones/reentregas, excepciones manuales por VA y restricción exclusiva a planes de estudio actuales.
 
 ---
 
@@ -93,4 +93,5 @@
   ```powershell
   npx playwright test
   ```
+- **Documentación de Versionado (`VERSIONADO.md`)**: Relevamiento completo y verificado de runtimes (PHP, Apache, MariaDB/MySQL, Docker, CI/CD), dependencias Composer (`composer.lock`), librerías frontend en `lib/`, CDNs externos, Playwright y scripts SQL `01`–`07`.
 - **Regla de Oro**: Antes de dar por cerrado cualquier ítem de la lista superior, actualizar [`CHANGELOG.md`](./CHANGELOG.md), [`DECISIONES.md`](./DECISIONES.md) (si hubo decisión de diseño) y marcar el ítem en este archivo [`MEMORIA_TRABAJO.md`](./MEMORIA_TRABAJO.md).

@@ -8,7 +8,7 @@ if (isset($_POST['codCarrera'])) {
     $carrera = new Carrera($_POST['codCarrera']);
 
     try {
-        $planes = $carrera->getPlanesDeEstudio();
+        $planes = $carrera->getPlanesDeEstudioVigentes();
     } catch (Exception $e) {
         echo '<option value="-1">Error al cargar planes</option>';
         exit;

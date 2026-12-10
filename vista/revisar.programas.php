@@ -9,6 +9,7 @@ header ('Content-Type: text/html; charset=UTF-8');
 include_once '../lib/ControlAcceso.Class.php';
 ControlAcceso::requierePermiso(PermisosSistema::PERMISO_REVISAR_PROGRAMA);
 include_once '../modeloSistema/BDConexionSistema.Class.php';
+include_once '../lib/PlazoHelper.Class.php';
 require_once '../controlSistema/ManejadorCarrera.php';
 include_once '../lib/funcionesUtiles/constantesMail.php'; // Incluido aquí para asegurar disponibilidad
 
@@ -54,6 +55,7 @@ if ($rol == PermisosSistema::ROL_ADMIN || $rol == PermisosSistema::ROL_VINCULACI
 }
 
 $anioActual = date("Y"); //obtenemos el anio (4 digitos) del servidor (anio actual)
+$condPlanVigente = PlazoHelper::sqlCondicionAsignaturaPlanVigente('a');
 
 $query = "SELECT DISTINCT (p.id) as idPrograma, a.nombre, a.id, p.anio, p.vigencia, p.fechaCarga, ppd.id as idProgramaPDF 
                  FROM asignatura a 
@@ -61,6 +63,7 @@ $query = "SELECT DISTINCT (p.id) as idPrograma, a.nombre, a.id, p.anio, p.vigenc
                  JOIN programa p ON a.id = p.idAsignatura 
                  LEFT JOIN programa_pdf_detalle ppd ON p.idAsignatura = ppd.id_asignatura AND p.anio = ppd.anio
                  WHERE ( {$filtro} )
+                 AND {$condPlanVigente}
                  AND p.anio <= {$anioActual} 
                  AND (p.anio+p.vigencia-1) >= {$anioActual} 
                  ORDER BY p.fechaCarga DESC 

@@ -4,6 +4,62 @@ Todos los cambios relevantes realizados en este proyecto (remediaciones de segur
 
 ---
 
+## [2026-12-09] — Documentación Integral de Versionado del Sistema (`VERSIONADO.md`)
+
+### Creado / Modificado
+- **Matriz e Inventario de Versionado (`VERSIONADO.md`)**:
+  - Creado documento integral `VERSIONADO.md` con el relevamiento verificado de todo el versionado utilizado en **TRAZA**:
+    - Matriz de runtimes y servidores (Entorno local XAMPP: PHP `8.2.12`, Apache `2.4.58`, MariaDB `10.4.32`; Docker: `php:8.2-apache`, `mariadb:10.6`; CI/CD GitHub Actions: `ubuntu-latest`, PHP `8.2`, Node.js `20`, `mariadb:10.6`; compatibilidad producción: PHP `^8.2`, Apache `2.4+`, MariaDB `10.6+` / MySQL `8.0`–`9.5`) junto con extensiones PHP y módulos Apache.
+    - Dependencias backend PHP completas de `composer.json` y `composer.lock` (`phpmailer/phpmailer v6.12.0`, `tecnickcom/tcpdf 6.11.4`, `vlucas/phpdotenv v5.8.0`, 5 transitivas de producción, `phpunit/phpunit 11.5.57` y sus 26 transitivas de desarrollo) y documentación del puente retrocompatible sobre copias legacy en `lib/` (`PHPMailer 5.2.23` y `TCPDF 6.2.25`).
+    - Inventario verificado de librerías frontend embebidas en `lib/` con conteo real de uso sobre los 238 archivos fuente (`jQuery v3.7.1` en `jquery-3.3.1.js`, `Bootstrap v4.1.1`, `Popper.js v1.x`, `Bootstrap Select v1.13.8`, `Bootbox v5.0.0`, `DataTables v1.10.16` + `Buttons v1.6.2` + `FileSaver v1.3.3` + `JSZip v3.1.3` + `pdfmake v0.1.53`, `Lucide Icons v1.48.0`, `Open Iconic v1.1.1`, `Summernote v0.8.12`, `jQuery Quicksearch`), detección de copias huérfanas/legacy pendientes de unificación y versionado de cache-busting (`premium.css?v=20261202`, `login.js?v=20261201`).
+    - Servicios y CDNs externos (`Google Charts 'current'`, `Google Sign-In platform.js`, `Google Fonts CSS API v2` para Outfit y Roboto).
+    - Stack de testing E2E (`traza-e2e-tests 1.0.0`, `@playwright/test 1.60.0`, `marked 18.0.5`) y acciones fijadas en `.github/workflows/ci.yml` (`actions/checkout@v4`, `shivammathur/setup-php@v2`, `docker/setup-buildx-action@v3`, `actions/setup-node@v4`, `actions/upload-artifact@v4`).
+    - Secuencia de scripts SQL versionados (`scriptBD/01` a `07`), estrategia de trazabilidad histórica (`VASPA` → `TRAZA`, `ADR-001` a `ADR-032`) y recomendaciones de mantenimiento de versiones.
+- **Trazabilidad (`CHANGELOG.md`, `MEMORIA_TRABAJO.md`)**:
+  - Registrada la creación del documento en el historial de cambios y actualizada la referencia documental en la memoria de trabajo.
+
+### Verificación
+- Relevamiento automatizado verificado directamente contra `composer.json`, `composer.lock`, `Dockerfile`, `docker-compose.yml`, `.github/workflows/ci.yml`, `tests/e2e/package.json`, `pruebas-playwright/package-lock.json`, cabeceras de archivos en `lib/`, encabezados de `scriptBD/*.sql` y salidas de `php.exe -v`, `httpd.exe -v` y `mysqld.exe -V`.
+- Sin modificaciones en código PHP/JS/SQL de la aplicación (cero riesgo de regresión funcional).
+
+---
+
+## [2026-12-08] — Restricción Exclusiva a Planes Actuales y Control de Plazos por Cuatrimestre (`RF-28` / `ADR-032`)
+
+### Creado / Modificado
+- **Esquema y Scripts de Base de Datos (`scriptBD/07_migracion_planes_actuales_y_plazos.sql`, `scriptBD/02_ESTRUCTURA - bdgef_traza.sql`, `scriptBD/04_migracion_circuito_traza.sql`, `scriptBD/06_carga_datos_produccion.sql`)**:
+  - Creada migración idempotente `scriptBD/07_migracion_planes_actuales_y_plazos.sql` que agrega la columna `asignatura.cuatrimestre ENUM('1','2','A') NOT NULL DEFAULT '1'`, pre-carga como anuales (`'A'`) las 28 materias con `(A)` en el nombre, registra en `configuracion_sistema` las ventanas institucionales (`plazo_1c_inicio = '11-30'`, `plazo_1c_fin = '03-30'`, `plazo_2c_inicio = '06-30'`, `plazo_2c_fin = '08-31'` y `asignaturas_plazo_habilitado`), marca como finalizados (`anio_fin = 2022`) los planes viejos reemplazados por planes `2023` (`016P1`, `069P1`, `072P1`) y desactiva en `carrera_asignatura` las 24 asignaturas exclusivas de planes viejos.
+  - Depurado `scriptBD/06_carga_datos_produccion.sql` eliminando los 3 planes viejos (`016P1`, `069P1`, `072P1`) y sus 24 asignaturas exclusivas, dejando únicamente los **21 planes actuales** y **483 asignaturas vigentes**, más la pre-carga de anuales y configuración de plazos.
+- **Helper Central de Planes Vigentes y Plazos (`lib/PlazoHelper.Class.php`, `modeloSistema/Asignatura.Class.php`)**:
+  - Creada clase `PlazoHelper` con evaluación de ventanas de fecha (incluyendo cruce de fin de año del 30/11 al 30/03 para 1.° Cuatrimestre y Anuales, y del 30/06 al 31/08 para 2.° Cuatrimestre), gestión de excepciones individuales por VA y validación/cláusula SQL reutilizable de planes actuales (`plan.anio_fin IS NULL`).
+  - Incorporada propiedad `cuatrimestre` (`getCuatrimestre()` / `setCuatrimestre()`) en `modeloSistema/Asignatura.Class.php`.
+- **Ocultamiento y Bloqueo de Planes Viejos en Todas las Pantallas (`modeloSistema/Profesor.Class.php`, `modeloSistema/Carrera.Class.php`, `controlSistema/ManejadorAsignatura.php`, `vista/carrera.verPlanes.php`, `vista/carrera.verAsignaturas.php`, `vista/revisar.programas.php`, `vista/asignaturas.profesores.php`, `vista/profesor.asignaturas.php`, `vista/inicio.php`, `vista/monitoreo.circuito.php`, `vista/asignaturasDeProfesor.php`, `lib/consultaAjax/`)**:
+  - Agregado `Carrera::getPlanesDeEstudioVigentes()` y filtrados todos los listados, selectores y consultas (Carga del Profesor, Buzón de Inicio, Revisar Programas, Monitoreo del Circuito, Gestión de Planes, Materias por Carrera, Asociar Profesores, Informe Gerencial / Reporte 5 Años y Consulta Pública) para mostrar y operar exclusivamente con planes actuales (`anio_fin IS NULL`) y asignaturas pertenecientes a ellos.
+- **Control de Plazos por Cuatrimestre y Administración desde VA (`vista/asignaturasDeProfesor.php`, `vista/inicio.php`, `vista/programa.crear.php`, `controlSistema/programa.crear.procesar.pdf.php`, `vista/monitoreo.circuito.php`, `controlSistema/programa.configurar.plazos.php`, `controlSistema/programa.habilitar.plazo.php`, `vista/carreras.materias.php`, `lib/consultaAjax/carrerasMaterias/`)**:
+  - Bloqueada en frontend y backend (`HTTP 403`) la carga nueva de programas de asignaturas de planes finalizados o fuera del plazo de su cuatrimestre, permitiendo siempre la corrección/reemplazo de programas **Devueltos al Profesor**, **Borradores / Reentregas habilitadas por VA** y asignaturas con **excepción de plazo habilitada por VA**.
+  - Incorporado en **Materias por Carrera** (`vista/carreras.materias.php` + endpoints AJAX) el selector editable de **Cuatrimestre / Régimen** (`1.° Cuatrimestre`, `2.° Cuatrimestre`, `Anual`) por asignatura y en el modal de creación rápida (asociando nuevas materias al plan vigente de la carrera).
+  - Incorporado en **Monitoreo del Circuito** (`vista/monitoreo.circuito.php`) el modal **Configurar Plazos** (CSRF + RBAC VA/Admin), indicadores de cuatrimestre/plazo por fila y el botón **Habilitar Plazo / Quitar Excep.** para excepciones individuales fuera de término.
+- **Carga Masiva de Regímenes Oficiales por Cuatrimestre (`scriptBD/07_migracion_planes_actuales_y_plazos.sql`, `scriptBD/06_carga_datos_produccion.sql`, `bdgef_traza`)**:
+  - Extraídos y cruzados todos los regímenes (`1° C`, `2° C`, `Anual`) desde las disposiciones oficiales de afectaciones 2026 (**Disp. N° 034/2026 DCS** — Anexos I, II y III — y **Disp. N° 07/26 CNE**), desambiguando materias homónimas por carrera/escuela/docente (`Antropología`, `Sociología`, `Estadística`, `Inglés I/II`, `Psicología Evolutiva`, `Introducción a la Psicología`, `Ecología`, `Taller de Práctica Docente`, `Seminario de Tesis`, `Práctica Profesional`).
+  - Aplicados sobre las **483 asignaturas vigentes** en `bdgef_traza`, `07_migracion_planes_actuales_y_plazos.sql` y `06_carga_datos_produccion.sql`: **266** de `1.° Cuatrimestre`, **173** de `2.° Cuatrimestre` y **44** `Anuales`.
+- **Pruebas E2E (`tests/e2e/helpers/seed_base.php`, `tests/e2e/specs/13-planes-actuales-y-plazos.spec.js`)**:
+  - Actualizado `seed_base.php` asegurando la asociación de `0174` y `1108` al plan vigente `016P9` y creada suite dedicada en `13-planes-actuales-y-plazos.spec.js` con 5 casos completos (`CP-E2E-48` a `CP-E2E-52`).
+
+### Verificación
+- **Pruebas E2E Playwright en navegador real contra `http://localhost/traza/` (12/12 en verde)**:
+  - **Módulo 13 (`13-planes-actuales-y-plazos.spec.js` — 5/5 aprobados)**:
+    - `CP-E2E-48`: ocultamiento de planes viejos (`016P1`, `069P1`, `072P1`) y materias exclusivas (`1535`) en Consulta Pública, Gestión de Planes, Revisar Programas, Monitoreo y bloqueo directo en `vista/programa.crear.php?id=1535`.
+    - `CP-E2E-49`: control visual y funcional de plazos para Profesor (`2657` 1.° Cuat. y `1682` Anual en plazo con carga habilitada vs `2138` 2.° Cuat. bloqueada fuera de plazo) en Mis Asignaturas, Inicio y `programa.crear.php`.
+    - `CP-E2E-50`: habilitación de excepción de plazo por VA desde Monitoreo, desbloqueo inmediato en Mis Asignaturas y `programa.crear.php` para el Profesor, y revocación limpia.
+    - `CP-E2E-51`: modal **Configurar Plazos** en Monitoreo (`30/11–30/03` y `30/06–31/08` con guardado CSRF) y edición/restauración en vivo del selector de **Cuatrimestre** en Materias por Carrera (`cambiarDatosMateria.php`).
+    - `CP-E2E-52`: rechazo estricto en backend (`HTTP 403`) ante `POST` directo a `programa.crear.procesar.pdf.php` para materia de plan viejo (`1535`) y materia fuera de plazo (`2138`).
+  - **No-regresión sobre pantallas afectadas (7/7 aprobados)**: `05-busqueda-publica` (`CP-E2E-16`), `08-monitoreo-reportes` (`CP-E2E-31`, `CP-E2E-32`, `CP-E2E-33`) y `12-cobertura-pantallas-y-enlaces` (`CP-E2E-44`, `CP-E2E-46`, `CP-E2E-47`), confirmando `0` errores PHP y `0` avisos `Deprecated`.
+- **Linting PHP (`php -l`)**: 32/32 archivos creados y modificados con `0` errores de sintaxis.
+- **Migración y pruebas funcionales sobre `bdgef_traza` local**: `07_migracion_planes_actuales_y_plazos.sql` ejecutada con 0 errores (`21` planes vigentes, `3` finalizados con `anio_fin = 2022`, `24` materias exclusivas de planes viejos bloqueadas con `0` fugas en `Profesor::obtenerAsignaturasDePlanVigente()` y en consultas filtradas, `28` anuales pre-cargadas). Verificadas 17/17 fechas borde de las ventanas `30/11–30/03` y `30/06–31/08`, 7/7 reglas de `PlazoHelper::evaluarPlazoAsignatura()` y alta/baja de excepciones VA.
+- **Integridad de `06_carga_datos_produccion.sql`**: verificado con `21` planes actuales y `483` asignaturas vigentes, sin residuos de `016P1`, `069P1`, `072P1` ni sus 24 materias exclusivas.
+
+---
+
 ## [2026-12-01] — Jurisdicción por Escuela/Departamento, Doble Rol Director+Profesor, Desvío Seguro de Correos y Carga Integral de Datos (`ADR-031`)
 
 ### Creado / Modificado

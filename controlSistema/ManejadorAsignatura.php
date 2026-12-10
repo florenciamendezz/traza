@@ -159,22 +159,24 @@ class ManejadorAsignatura {
      * @return Asignatura[]
      */
     function getAsignaturasDeCarrera($codCarrera, $anio) {
-        // Devuelve todas las asignaturas activas asociadas a la carrera (sin quedar bloqueadas por planes de estudio),
-        // manteniendo compatibilidad con asignaturas vinculadas a planes vigentes para a?os hist?ricos.
+        // Devuelve únicamente asignaturas activas correspondientes a planes de estudio actuales/vigentes (plan.anio_fin IS NULL).
+        include_once __DIR__ . '/../lib/PlazoHelper.Class.php';
         $db = BDConexionSistema::getInstancia();
         $anioInt = intval($anio);
+        $condPlanVigente = PlazoHelper::sqlCondicionAsignaturaPlanVigente('a');
         $stmt = $db->prepare(
             "SELECT DISTINCT a.id, a.nombre
              FROM asignatura a
              LEFT JOIN carrera_asignatura ca ON a.id = ca.idAsignatura AND ca.idCarrera = ? AND ca.activo = 1
              LEFT JOIN plan_asignatura pa ON a.id = pa.idAsignatura
-             LEFT JOIN plan p ON pa.idPlan = p.id AND p.idCarrera = ? AND p.anio_inicio <= ? AND (p.anio_fin >= ? OR p.anio_fin IS NULL)
-             WHERE ca.idAsignatura IS NOT NULL OR p.id IS NOT NULL
+             LEFT JOIN plan p ON pa.idPlan = p.id AND p.idCarrera = ? AND p.anio_fin IS NULL AND p.anio_inicio <= ?
+             WHERE (ca.idAsignatura IS NOT NULL OR p.id IS NOT NULL)
+               AND {$condPlanVigente}
              ORDER BY a.nombre ASC"
         );
         $Asignaturas = NULL;
         if ($stmt) {
-            $stmt->bind_param("ssii", $codCarrera, $codCarrera, $anioInt, $anioInt);
+            $stmt->bind_param("ssi", $codCarrera, $codCarrera, $anioInt);
             $stmt->execute();
             $this->datos = $stmt->get_result();
             if ($this->datos && $this->datos->num_rows > 0) {

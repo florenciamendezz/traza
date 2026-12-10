@@ -37,6 +37,7 @@ CREATE TABLE `asignatura` (
   `idDepartamento` int unsigned NOT NULL,
   `idEscuela` int unsigned NOT NULL,
   `es_institucional` bit(1) NOT NULL DEFAULT b'0' COMMENT 'Si es 1, el circuito omite Escuela y comienza directamente en VA',
+  `cuatrimestre` enum('1','2','A') NOT NULL DEFAULT '1' COMMENT '1: 1er cuatrimestre, 2: 2do cuatrimestre, A: Anual (plazo 1er cuatrimestre)',
   PRIMARY KEY (`id`),
   KEY `fk_ASIGNATURA_DEPARTAMENTO1_idx` (`idEscuela`),
   KEY `fk_ASIGNATURA_DEPARTAMENTO` (`idDepartamento`),

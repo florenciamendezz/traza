@@ -2,6 +2,7 @@
 header('Content-Type: text/html; charset=ISO-8859-1');
 include_once '../lib/ControlAcceso.Class.php';
 ControlAcceso::verificaLogin();
+include_once '../lib/PlazoHelper.Class.php';
 
 include_once '../modeloSistema/BDConexionSistema.Class.php';
 require_once '../modeloSistema/Profesor.Class.php';
@@ -304,6 +305,7 @@ function getStatusInfoInicio($data) {
 // RECOPILACIÓN DE PENDIENTES SEGÚN ROL
 // =================================================================================
 $pendientesBuzon = [];
+$condPlanVigente = PlazoHelper::sqlCondicionAsignaturaPlanVigente('a');
 
 if ($rol == PermisosSistema::ROL_PROFESOR) {
     // Es un profesor
@@ -321,6 +323,7 @@ if ($rol == PermisosSistema::ROL_PROFESOR) {
                 }
                 $asignaturasProcesadas[] = $asig->getId();
                 $programaDetalle = getLatestProgramDataInicio($asig->getId(), $anioActual);
+                $evalPlazo = PlazoHelper::evaluarPlazoAsignatura($asig->getId(), $programaDetalle, $asig->getCuatrimestre());
                 
                 $esPendiente = false;
                 $accionNombre = "";
@@ -335,7 +338,9 @@ if ($rol == PermisosSistema::ROL_PROFESOR) {
                     $estadoNombre = "No Cargado";
                     $claseEstado = "badge-secondary";
                     $link = "programa.crear.php?id=" . $asig->getId();
-                    $motivoPendiente = "Falta cargar el programa para el año actual.";
+                    $motivoPendiente = $evalPlazo['permitido']
+                        ? "Falta cargar el programa para el año actual. Plazo ({$evalPlazo['etiqueta_cuatrimestre']}): {$evalPlazo['rango_largo']}."
+                        : $evalPlazo['motivo'];
                 } else {
                     $estadoReal = $programaDetalle['estado'] = getStatusInfoInicio($programaDetalle)['estado'];
                     $estadoNombre = $estadoReal;
@@ -392,7 +397,8 @@ if ($rol == PermisosSistema::ROL_PROFESOR) {
                         'link' => $link,
                         'motivo' => $motivoPendiente,
                         'data' => $programaDetalle,
-                        'original_id' => $programaDetalle ? $programaDetalle['id'] : null
+                        'original_id' => $programaDetalle ? $programaDetalle['id'] : null,
+                        'evalPlazo' => $evalPlazo
                     ];
                 }
             }
@@ -410,7 +416,7 @@ if ($rol == PermisosSistema::ROL_PROFESOR) {
                    (ppd.en_revision = 1 AND ppd.aprobado_escuela IS NULL AND ppd.fue_desaprobado = 0)
                    OR
                    (ppd.aprobado_escuela = 1 AND ppd.en_revision = 0 AND ppd.aprobado_va IS NULL AND ppd.fue_desaprobado = 0)
-               ) AND ppd.anio <= {$anioActual}
+               ) AND {$condPlanVigente} AND ppd.anio <= {$anioActual}
                ORDER BY ppd.fecha_carga DESC";
     $resPDF = BDConexionSistema::getInstancia()->query($sqlPDF);
 
@@ -420,7 +426,7 @@ if ($rol == PermisosSistema::ROL_PROFESOR) {
                   LEFT JOIN programa_pdf_detalle ppd ON p.idAsignatura = ppd.id_asignatura AND p.anio = ppd.anio
                   WHERE ppd.id IS NULL AND ({$escuelaFiltro}) AND (
                       (p.enRevision = 1 AND p.aprobadoEscuela IS NULL AND p.fueDesaprobado = 0)
-                  ) AND p.anio <= {$anioActual}
+                  ) AND {$condPlanVigente} AND p.anio <= {$anioActual}
                   ORDER BY p.fechaCarga DESC";
     $resLegacy = BDConexionSistema::getInstancia()->query($sqlLegacy);
 
@@ -508,7 +514,7 @@ if ($rol == PermisosSistema::ROL_PROFESOR) {
                    (ppd.en_revision = 1 AND ppd.aprobado_va = 1 AND ppd.aprobado_depto IS NULL AND ppd.fue_desaprobado = 0)
                    OR
                    (ppd.aprobado_depto = 1 AND ppd.en_revision = 0 AND ppd.aprobado_va_firma IS NULL AND ppd.fue_desaprobado = 0)
-               ) AND ppd.anio <= {$anioActual}
+               ) AND {$condPlanVigente} AND ppd.anio <= {$anioActual}
                ORDER BY ppd.fecha_carga DESC";
     $resPDF = BDConexionSistema::getInstancia()->query($sqlPDF);
 
@@ -518,7 +524,7 @@ if ($rol == PermisosSistema::ROL_PROFESOR) {
                   LEFT JOIN programa_pdf_detalle ppd ON p.idAsignatura = ppd.id_asignatura AND p.anio = ppd.anio
                   WHERE ppd.id IS NULL AND ({$deptoFiltro}) AND (
                       (p.enRevision = 1 AND p.aprobadoVa = 1 AND p.aprobadoDepto IS NULL AND p.fueDesaprobado = 0)
-                  ) AND p.anio <= {$anioActual}
+                  ) AND {$condPlanVigente} AND p.anio <= {$anioActual}
                   ORDER BY p.fechaCarga DESC";
     $resLegacy = BDConexionSistema::getInstancia()->query($sqlLegacy);
 
@@ -605,7 +611,7 @@ if ($rol == PermisosSistema::ROL_PROFESOR) {
                    (ppd.aprobado_va = 1 AND ppd.en_revision = 0 AND ppd.aprobado_depto IS NULL AND ppd.fue_desaprobado = 0)
                    OR
                    (ppd.en_revision = 1 AND ppd.aprobado_depto = 1 AND ppd.aprobado_va_firma IS NULL AND ppd.fue_desaprobado = 0)
-               ) AND ppd.anio <= {$anioActual}
+               ) AND {$condPlanVigente} AND ppd.anio <= {$anioActual}
                ORDER BY ppd.fecha_carga DESC";
     $resPDF = BDConexionSistema::getInstancia()->query($sqlPDF);
 
@@ -615,7 +621,7 @@ if ($rol == PermisosSistema::ROL_PROFESOR) {
                   LEFT JOIN programa_pdf_detalle ppd ON p.idAsignatura = ppd.id_asignatura AND p.anio = ppd.anio
                   WHERE ppd.id IS NULL AND (
                       (p.enRevision = 1 AND p.aprobadoVa IS NULL AND p.fueDesaprobado = 0 AND (p.aprobadoEscuela = 1 OR p.idAsignatura = '1108'))
-                  ) AND p.anio <= {$anioActual}
+                  ) AND {$condPlanVigente} AND p.anio <= {$anioActual}
                   ORDER BY p.fechaCarga DESC";
     $resLegacy = BDConexionSistema::getInstancia()->query($sqlLegacy);
 
@@ -1118,6 +1124,11 @@ if ($rol == PermisosSistema::ROL_PROFESOR) {
                                         <span class="text-muted" style="font-size: 0.8rem; font-weight: 500;">
                                             Cód: <?= htmlspecialchars($item['id']); ?> <span class="mx-1.5 text-muted-light">•</span> Año: <?= htmlspecialchars($item['anio']); ?>
                                         </span>
+                                        <?php if (!empty($item['evalPlazo'])): $ep = $item['evalPlazo']; ?>
+                                            <span class="badge <?= htmlspecialchars($ep['badge_class']); ?> px-2 py-1" style="border-radius: 6px; font-size: 0.72rem;" title="<?= htmlspecialchars($ep['motivo']); ?>">
+                                                <?= htmlspecialchars($ep['etiqueta_corta'] . ' · ' . $ep['estado_badge']); ?> (<?= htmlspecialchars($ep['rango_corto']); ?>)
+                                            </span>
+                                        <?php endif; ?>
                                     </div>
                                     
                                     <h5 class="nombre-asignatura mb-2"><?= htmlspecialchars($item['nombre']); ?></h5>
@@ -1167,9 +1178,15 @@ if ($rol == PermisosSistema::ROL_PROFESOR) {
                                             </button>
                                         <?php endif; ?>
                                     <?php elseif ($item['accion'] == 'Subir Programa'): ?>
-                                        <a href="<?= $item['link']; ?>" class="btn-premium-action btn-premium-success btn-block">
-                                            <span class="oi oi-plus mr-2"></span> <?= htmlspecialchars($item['accion']); ?>
-                                        </a>
+                                        <?php if (isset($item['evalPlazo']) && !$item['evalPlazo']['permitido']): ?>
+                                            <button type="button" class="btn-premium-action btn-secondary btn-block" disabled title="<?= htmlspecialchars($item['evalPlazo']['motivo']); ?>" style="opacity: 0.65; cursor: not-allowed;">
+                                                <span class="oi oi-lock-locked mr-2"></span> Fuera de Plazo
+                                            </button>
+                                        <?php else: ?>
+                                            <a href="<?= $item['link']; ?>" class="btn-premium-action btn-premium-success btn-block">
+                                                <span class="oi oi-plus mr-2"></span> <?= htmlspecialchars($item['accion']); ?>
+                                            </a>
+                                        <?php endif; ?>
                                     <?php elseif ($item['accion'] == 'Enviar a Vinculación' || $item['accion'] == 'Enviar a Departamento' || $item['accion'] == 'Enviar a VA (Firma Final)'): ?>
                                         <a href="<?= $item['link']; ?>" class="btn-premium-action btn-premium-warning btn-block text-white">
                                             <span class="oi oi-share mr-2"></span> <?= htmlspecialchars($item['accion']); ?>

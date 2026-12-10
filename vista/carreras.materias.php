@@ -220,6 +220,14 @@ if ($resProfs && $resProfs->num_rows > 0) {
                                 </div>
                             </div>
                             <div class="form-group">
+                                <label for="newCuatrimestre">Cuatrimestre / Régimen de Cursada (Plazo de entrega)</label>
+                                <select id="newCuatrimestre" class="form-control">
+                                    <option value="1" selected>1.° Cuatrimestre (30/11 al 30/03)</option>
+                                    <option value="2">2.° Cuatrimestre (30/06 al 31/08)</option>
+                                    <option value="A">Anual (Plazo 1.° Cuatrimestre: 30/11 al 30/03)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
                                 <label for="newResponsables">Profesores Responsables</label>
                                 <select id="newResponsables" class="selectpicker" data-width="100%" data-live-search="true" multiple title="Seleccione uno o más Responsables" data-actions-box="true">
                                     <?php foreach ($profesores as $p) {
@@ -289,7 +297,7 @@ if ($resProfs && $resProfs->num_rows > 0) {
                         });
 
                         // Re-inicializar selectpickers en la tabla dinámica
-                        $('.depto-select, .responsables-select').each(function(){ $(this).data('prevVal', $(this).val()); }).selectpicker();
+                        $('.cuatrimestre-select, .depto-select, .responsables-select').each(function(){ $(this).data('prevVal', $(this).val()); }).selectpicker();
                     });
                 }
 
@@ -343,6 +351,7 @@ if ($resProfs && $resProfs->num_rows > 0) {
                     var nombre = $('#newNombre').val().trim();
                     var idDepto = $('#newDepto').val();
                     var idEscuela = $('#newEscuela').val();
+                    var cuatrimestre = $('#newCuatrimestre').val() || '1';
                     var responsables = $('#newResponsables').val();
 
                     if(id.length !== 4 || nombre === "" || idDepto === "" || idEscuela === "") {
@@ -357,6 +366,7 @@ if ($resProfs && $resProfs->num_rows > 0) {
                         nombre: nombre,
                         idDepartamento: idDepto,
                         idEscuela: idEscuela,
+                        cuatrimestre: cuatrimestre,
                         responsables: responsables
                     }, function(res) {
                         var respuesta = JSON.parse(res);
@@ -395,8 +405,8 @@ if ($resProfs && $resProfs->num_rows > 0) {
                     });
                 });
 
-                // Guardar cambios en Depto o Responsables de la fila (con confirmación obligatoria)
-                $(document).on('change', '.depto-select, .responsables-select', function() {
+                // Guardar cambios en Cuatrimestre, Depto o Responsables de la fila (con confirmación obligatoria)
+                $(document).on('change', '.cuatrimestre-select, .depto-select, .responsables-select', function() {
                     var selectElem = $(this);
                     var prevVal = selectElem.data('prevVal');
                     var idAsignatura = selectElem.attr('data-id') || selectElem.data('id') || selectElem.closest('tr').attr('data-id') || selectElem.closest('tr').find('td:first').text().trim();
@@ -406,7 +416,9 @@ if ($resProfs && $resProfs->num_rows > 0) {
                         return;
                     }
 
-                    var tipoCambio = selectElem.hasClass('depto-select') ? 'el departamento' : 'los profesores responsables';
+                    var tipoCambio = selectElem.hasClass('cuatrimestre-select')
+                        ? 'el cuatrimestre / régimen'
+                        : (selectElem.hasClass('depto-select') ? 'el departamento' : 'los profesores responsables');
                     if (!confirm('¿Está seguro de modificar ' + tipoCambio + ' de la asignatura ' + idAsignatura + '?')) {
                         selectElem.val(prevVal);
                         if (selectElem.data('selectpicker')) {
@@ -415,14 +427,17 @@ if ($resProfs && $resProfs->num_rows > 0) {
                         return;
                     }
 
+                    var cuatElem = $('.cuatrimestre-select[data-id="' + idAsignatura + '"]');
                     var deptoElem = $('.depto-select[data-id="' + idAsignatura + '"]');
                     var respElem = $('.responsables-select[data-id="' + idAsignatura + '"]');
 
+                    var cuatrimestre = cuatElem.length ? cuatElem.val() : selectElem.closest('tr').find('.cuatrimestre-select').val();
                     var idDepto = deptoElem.length ? deptoElem.val() : selectElem.closest('tr').find('.depto-select').val();
                     var responsables = (respElem.length ? respElem.val() : selectElem.closest('tr').find('.responsables-select').val()) || [];
 
                     var datos = {
                         idAsignatura: idAsignatura,
+                        cuatrimestre: cuatrimestre,
                         idDepartamento: idDepto,
                         responsables: responsables
                     };

@@ -23,7 +23,16 @@ $carrera = new Carrera($codigoCarrera);
 
 $ManejadorPlan = new ManejadorPlan();
 
-$planes = $ManejadorPlan->getPlanesSegunCarrera($codigoCarrera);
+$planesTodos = $ManejadorPlan->getPlanesSegunCarrera($codigoCarrera);
+$planes = null;
+if (!is_null($planesTodos)) {
+    foreach ($planesTodos as $plItem) {
+        // Ocultar planes viejos / finalizados (dejar solo planes actuales con anio_fin IS NULL)
+        if (is_null($plItem->getAnio_fin()) || $plItem->getAnio_fin() === '') {
+            $planes[] = $plItem;
+        }
+    }
+}
 
 ?>
 

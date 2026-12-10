@@ -1,6 +1,7 @@
 <?php
 include_once '../../../modeloSistema/BDConexionSistema.Class.php';
 include_once '../../../lib/ControlAcceso.Class.php';
+include_once '../../../lib/PlazoHelper.Class.php';
 
 if (!ControlAcceso::verificaPermiso(PermisosSistema::PERMISO_CARRERAS)) {
     echo "Permiso denegado.";
@@ -32,12 +33,16 @@ if (isset($_POST['codCarrera'])) {
     $joinPlan = "";
     if (!empty($codPlan) && $codPlan !== 'todos' && $codPlan !== '-1') {
         $codPlanEsc = $db->real_escape_string($codPlan);
-        $joinPlan = " INNER JOIN plan_asignatura pa ON a.id = pa.idAsignatura ";
-        $where .= " AND pa.idPlan = '{$codPlanEsc}' ";
+        $joinPlan = " INNER JOIN plan_asignatura pa ON a.id = pa.idAsignatura INNER JOIN plan pl ON pa.idPlan = pl.id ";
+        $where .= " AND pa.idPlan = '{$codPlanEsc}' AND pl.anio_fin IS NULL ";
+    } else {
+        $where .= " AND " . PlazoHelper::sqlCondicionAsignaturaPlanVigente('a') . " ";
     }
 
-    // Obtener materias asociadas a la carrera / plan
-    $query = "SELECT DISTINCT a.id, a.nombre, a.idDepartamento, ca.activo 
+    $colCuatrimestre = PlazoHelper::existeColumnaCuatrimestre() ? ", a.cuatrimestre" : ", '1' AS cuatrimestre";
+
+    // Obtener materias asociadas a la carrera / plan actual
+    $query = "SELECT DISTINCT a.id, a.nombre, a.idDepartamento, ca.activo{$colCuatrimestre}
               FROM carrera_asignatura ca
               INNER JOIN asignatura a ON ca.idAsignatura = a.id
               {$joinPlan}
@@ -66,6 +71,7 @@ if (isset($_POST['codCarrera'])) {
                 <tr>
                     <th>Código</th>
                     <th>Asignatura</th>
+                    <th>Cuatrimestre</th>
                     <th>Departamento</th>
                     <th>Profesores Responsables</th>
                     <th class="text-center">Activa</th>
@@ -79,6 +85,7 @@ if (isset($_POST['codCarrera'])) {
                     $nombreAsignatura = $materia['nombre'];
                     $idDepto = $materia['idDepartamento'];
                     $activo = $materia['activo'];
+                    $cuatrimestre = PlazoHelper::normalizarCuatrimestre($materia['cuatrimestre'] ?? '1');
 
                     // Obtener los responsables de esta materia
                     $resResp = $db->query("SELECT idProfesor FROM asignatura_responsable WHERE idAsignatura = '{$idAsignatura}'");
@@ -90,6 +97,13 @@ if (isset($_POST['codCarrera'])) {
                     <tr data-id="<?php echo $idAsignatura; ?>">
                         <td class="font-weight-bold"><?php echo $idAsignatura; ?></td>
                         <td><?php echo $nombreAsignatura; ?></td>
+                        <td style="min-width: 155px;">
+                            <select class="selectpicker cuatrimestre-select" data-id="<?php echo $idAsignatura; ?>" data-width="100%" data-container="body">
+                                <option value="1" <?php echo ($cuatrimestre === '1') ? 'selected' : ''; ?>>1.° Cuatrimestre</option>
+                                <option value="2" <?php echo ($cuatrimestre === '2') ? 'selected' : ''; ?>>2.° Cuatrimestre</option>
+                                <option value="A" <?php echo ($cuatrimestre === 'A') ? 'selected' : ''; ?>>Anual (Plazo 1.°)</option>
+                            </select>
+                        </td>
                         <td>
                             <select class="selectpicker depto-select" data-id="<?php echo $idAsignatura; ?>" data-width="100%" data-live-search="true" data-container="body">
                                 <?php foreach ($deptos as $d) {

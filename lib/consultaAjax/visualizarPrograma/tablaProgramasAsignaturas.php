@@ -24,7 +24,7 @@ $asignaturas = $manejadorAsignatura->getAsignaturasDeCarrera($codCarrera, $anio)
 if (!empty($asignaturas) && $codPlan !== '' && strtolower($codPlan) !== 'todos') {
     $db = BDConexionSistema::getInstancia();
     $idsPlan = [];
-    $stmtPlan = $db->prepare("SELECT idAsignatura FROM plan_asignatura WHERE idPlan = ?");
+    $stmtPlan = $db->prepare("SELECT pa.idAsignatura FROM plan_asignatura pa INNER JOIN plan pl ON pa.idPlan = pl.id WHERE pa.idPlan = ? AND pl.anio_fin IS NULL");
     if ($stmtPlan) {
         $stmtPlan->bind_param("s", $codPlan);
         $stmtPlan->execute();

@@ -112,6 +112,39 @@ class Carrera {
 
         return $planes;
     }
+
+    /**
+     * Retorna únicamente los planes de estudio actuales/vigentes de la carrera (anio_fin IS NULL).
+     * @return Plan[]|null
+     */
+    function getPlanesDeEstudioVigentes(){
+        include_once __DIR__.'/Plan.Class.php';
+
+        $db = BDConexionSistema::getInstancia();
+        $idEsc = $db->real_escape_string((string) $this->id);
+        $this->query = "SELECT id, anio_inicio, idCarrera, anio_fin "
+                . "FROM plan "
+                . "WHERE idCarrera = '{$idEsc}' AND anio_fin IS NULL "
+                . "ORDER BY anio_inicio DESC, id DESC";
+
+        $this->datos = $db->query($this->query);
+
+        if (!$this->datos) {
+            throw new Exception("Ocurrio un Error al obtener los Planes de Estudio vigentes de la Carrera: '{$this->id}' - '{$this->nombre}'.");
+        }
+
+        $planes = NULL;
+        if ($this->datos->num_rows > 0) {
+            for ($x = 0; $x < $this->datos->num_rows; $x++) {
+                $planes[] = $this->datos->fetch_object("Plan");
+            }
+        }
+
+        unset($this->query);
+        unset($this->datos);
+
+        return $planes;
+    }
     
     /*
      * Funcion que retorna el plan vigente (revision del plan) de la carrera

@@ -65,7 +65,6 @@ INSERT INTO `carrera` (`id`, `nombre`) VALUES ('096', 'Licenciatura en Historia'
 INSERT INTO `plan` (`id`, `anio_inicio`, `idCarrera`, `anio_fin`) VALUES ('001P1', 2017, '001', NULL);
 INSERT INTO `plan` (`id`, `anio_inicio`, `idCarrera`, `anio_fin`) VALUES ('003P1', 2000, '003', NULL);
 INSERT INTO `plan` (`id`, `anio_inicio`, `idCarrera`, `anio_fin`) VALUES ('004P1', 2006, '004', NULL);
-INSERT INTO `plan` (`id`, `anio_inicio`, `idCarrera`, `anio_fin`) VALUES ('016P1', 2012, '016', NULL);
 INSERT INTO `plan` (`id`, `anio_inicio`, `idCarrera`, `anio_fin`) VALUES ('023P1', 2008, '023', NULL);
 INSERT INTO `plan` (`id`, `anio_inicio`, `idCarrera`, `anio_fin`) VALUES ('045P1', 2006, '045', NULL);
 INSERT INTO `plan` (`id`, `anio_inicio`, `idCarrera`, `anio_fin`) VALUES ('049P1', 2006, '049', NULL);
@@ -73,8 +72,6 @@ INSERT INTO `plan` (`id`, `anio_inicio`, `idCarrera`, `anio_fin`) VALUES ('060P1
 INSERT INTO `plan` (`id`, `anio_inicio`, `idCarrera`, `anio_fin`) VALUES ('061P1', 2005, '061', NULL);
 INSERT INTO `plan` (`id`, `anio_inicio`, `idCarrera`, `anio_fin`) VALUES ('062P1', 2005, '062', NULL);
 INSERT INTO `plan` (`id`, `anio_inicio`, `idCarrera`, `anio_fin`) VALUES ('064P1', 2006, '064', NULL);
-INSERT INTO `plan` (`id`, `anio_inicio`, `idCarrera`, `anio_fin`) VALUES ('069P1', 2008, '069', NULL);
-INSERT INTO `plan` (`id`, `anio_inicio`, `idCarrera`, `anio_fin`) VALUES ('072P1', 2012, '072', NULL);
 INSERT INTO `plan` (`id`, `anio_inicio`, `idCarrera`, `anio_fin`) VALUES ('074P1', 2007, '074', NULL);
 INSERT INTO `plan` (`id`, `anio_inicio`, `idCarrera`, `anio_fin`) VALUES ('076P1', 2012, '076', NULL);
 INSERT INTO `plan` (`id`, `anio_inicio`, `idCarrera`, `anio_fin`) VALUES ('912P1', 2001, '912', NULL);
@@ -360,7 +357,6 @@ INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_ins
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1532', 'Física I', 1, 11, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1533', 'Física II', 1, 7, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1534', 'Termodinámica', 1, 7, b'0');
-INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1535', 'Química Analítica I', 1, 7, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1536', 'Química Orgánica I', 1, 7, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1550', 'Introducción a la Filosofía', 2, 10, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1556', 'Optativa I', 1, 11, b'0');
@@ -385,11 +381,7 @@ INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_ins
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1620', 'Estadística Aplicada', 1, 7, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1621', 'Fenómenos del Transporte', 1, 7, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1622', 'Cálculo Numérico', 1, 7, b'0');
-INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1623', 'Química Analítica II', 1, 7, b'0');
-INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1624', 'Sistemas de Representación y Fundamentos de Informática', 1, 7, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1625', 'Operaciones Unitarias I', 1, 7, b'0');
-INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1626', 'Tecnología de la electricidad y servicios auxiliares', 1, 7, b'0');
-INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1627', 'Tecnología de Materiales y Mecánica', 1, 7, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1628', 'Principios de Biotecnología', 1, 7, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1629', 'Operaciones Unitarias II', 1, 7, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1630', 'Operaciones Unitarias III', 1, 7, b'0');
@@ -401,44 +393,30 @@ INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_ins
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1636', 'Optativa I', 1, 7, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1637', 'Optativa II', 1, 7, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1638', 'Proyecto Final', 1, 7, b'0');
-INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1639', 'Gestión de la Calidad (optativa)', 2, 7, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1643', 'Geometría II', 1, 11, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1644', 'Geometría III', 1, 11, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1645', 'Fundamentos e Historia de la Matemática', 1, 11, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1646', 'Calculo Numérico', 1, 11, b'0');
-INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1649', 'Resolución de Problemas y Algoritmos (A)', 1, 8, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1650', 'Matemática Discreta', 1, 8, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1652', 'Programación Orientada a Objetos', 1, 8, b'0');
-INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1654', 'Requerimientos de Software', 1, 8, b'0');
-INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1655', 'Aspectos Profesionales', 1, 8, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1656', 'Estructura de Datos', 1, 8, b'0');
-INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1657', 'Sistemas Operativos', 1, 8, b'0');
-INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1658', 'Análisis y Diseño de Software', 1, 8, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1659', 'Bases de Datos', 1, 8, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1660', 'Laboratorio de Programación', 1, 8, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1661', 'Redes y Telecomunicaciones', 1, 8, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1662', 'Fundamentos de Ciencias de la Computación', 1, 8, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1663', 'Validación y Verificación de Software', 1, 8, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1664', 'Gestión de Organizaciones', 2, 8, b'0');
-INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1665', 'Estadística I', 1, 8, b'0');
-INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1666', 'Sistemas Operativos Distribuidos', 1, 8, b'0');
-INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1667', 'Laboratorio de Desarrollo de Software', 1, 8, b'0');
-INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1668', 'Gestión de Proyectos de Software', 1, 8, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1670', 'Programación Lógica y Funcional', 1, 8, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1671', 'Laboratorio de Redes', 1, 8, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1672', 'Bases de Datos Distribuidas', 1, 8, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1673', 'Gestión de Calidad', 1, 8, b'0');
-INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1674', 'Estadística II', 1, 8, b'0');
-INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1675', 'Fundamentos de Lenguaje de Programación', 1, 8, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1676', 'Sistemas de Información', 2, 8, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1677', 'Taller de Metodología de la Investigación', 1, 8, b'0');
-INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1678', 'Intérpretes y Compiladores', 1, 8, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1679', 'Seminario de Programación', 1, 8, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1680', 'Seminario de Hardware y Redes de Datos', 1, 8, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1681', 'Seminario de Sistemas', 1, 8, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1682', 'Tesina de Grado', 1, 8, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1683', 'Practica profesional', 1, 8, b'0');
-INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1684', 'Proceso de Desarrollo de Software', 1, 8, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1687', 'Organización de las Computadoras', 1, 8, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1763', 'Fundamentos y Construcción Histórica del Trabajo Social', 2, 4, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1782', 'Taller de Integración I', 2, 4, b'0');
@@ -502,11 +480,8 @@ INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_ins
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1905', 'Manejo de Recursos Hídricos', 1, 6, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1906', 'Manejo de Recursos Bioacuaticos', 1, 6, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1907', 'Evaluación y Manejo de Pastizales', 1, 6, b'0');
-INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1908', 'Seminario de Energía Renovables', 1, 7, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1909', 'Optativa I', 1, 6, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1910', 'Optativa II', 1, 6, b'0');
-INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1987', 'Organización de las Computadoras', 1, 8, b'0');
-INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('1989', 'Aspectos Profesionales', 1, 8, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('2051', 'Seminario Optativo II Trabajo y Genero', 2, 4, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('2137', 'Arquitectura de Computadoras', 1, 8, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('2138', 'Laboratorio de Desarrollo de Software', 1, 8, b'0');
@@ -570,8 +545,6 @@ INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_ins
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('2618', 'Fundamentos de Programación', 1, 7, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('2619', 'Introducción a las Tecnociencias y la Ingeniería', 2, 7, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('2620', 'Tecnología de Materiales', 1, 7, b'0');
-INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('2621', 'Química Analítica', 1, 7, b'0');
-INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('2622', 'Formulación y Evaluación de Proyectos', 2, 7, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('2623', 'Tecnología de la Electricidad', 1, 7, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('2632', 'Servicios Auxiliares', 1, 7, b'0');
 INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('2648', 'Resolución de Problemas y Algoritmos', 1, 8, b'0');
@@ -698,30 +671,19 @@ INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) 
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('004', '1508', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('016', '1107', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('016', '1528', b'1');
-INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('016', '1684', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('016', '1530', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('016', '1650', b'1');
-INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('016', '1987', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('016', '0901', b'1');
-INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('016', '1649', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('016', '1652', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('016', '2137', b'1');
-INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('016', '1654', b'1');
-INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('016', '1989', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('016', '1108', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('016', '1656', b'1');
-INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('016', '1657', b'1');
-INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('016', '1658', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('016', '1659', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('016', '1660', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('016', '1661', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('016', '1662', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('016', '1663', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('016', '1664', b'1');
-INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('016', '1665', b'1');
-INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('016', '1666', b'1');
-INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('016', '1667', b'1');
-INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('016', '1668', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('016', '0453', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('023', '1910', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('023', '1909', b'1');
@@ -969,11 +931,9 @@ INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) 
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('069', '1536', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('069', '1529', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('069', '1530', b'1');
-INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('069', '1624', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('069', '0901', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('069', '1531', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('069', '1532', b'1');
-INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('069', '1535', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('069', '1533', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('069', '1534', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('069', '1618', b'1');
@@ -985,18 +945,12 @@ INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) 
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('069', '1622', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('069', '2620', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('069', '2556', b'1');
-INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('069', '2621', b'1');
-INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('069', '1623', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('069', '1625', b'1');
-INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('069', '1626', b'1');
-INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('069', '1627', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('069', '2632', b'1');
-INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('069', '2622', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('069', '1628', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('069', '1629', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('069', '1630', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('069', '1631', b'1');
-INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('069', '1639', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('069', '1632', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('069', '1634', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('069', '1635', b'1');
@@ -1004,45 +958,30 @@ INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) 
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('069', '1636', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('069', '1637', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('069', '1638', b'1');
-INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('069', '1908', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('069', '1208', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '1107', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '1528', b'1');
-INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '1684', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '1530', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '1650', b'1');
-INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '1987', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '0901', b'1');
-INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '1649', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '1531', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '1652', b'1');
-INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '1654', b'1');
-INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '1655', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '2137', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '1108', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '1656', b'1');
-INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '1657', b'1');
-INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '1658', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '1659', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '1660', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '1661', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '1662', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '1663', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '1664', b'1');
-INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '1665', b'1');
-INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '1666', b'1');
-INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '1667', b'1');
-INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '1668', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '1670', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '1671', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '1672', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '1673', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '1345', b'1');
-INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '1674', b'1');
-INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '1675', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '1676', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '1677', b'1');
-INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '1678', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '1679', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '1680', b'1');
 INSERT IGNORE INTO `carrera_asignatura` (`idCarrera`, `idAsignatura`, `activo`) VALUES ('072', '1681', b'1');
@@ -1452,33 +1391,6 @@ INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativ
 INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('004P1', '1501', b'0');
 INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('004P1', '1502', b'0');
 INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('004P1', '1508', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('016P1', '1107', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('016P1', '1528', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('016P1', '1684', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('016P1', '1530', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('016P1', '1650', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('016P1', '1987', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('016P1', '0901', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('016P1', '1649', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('016P1', '1652', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('016P1', '2137', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('016P1', '1654', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('016P1', '1989', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('016P1', '1108', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('016P1', '1656', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('016P1', '1657', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('016P1', '1658', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('016P1', '1659', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('016P1', '1660', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('016P1', '1661', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('016P1', '1662', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('016P1', '1663', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('016P1', '1664', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('016P1', '1665', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('016P1', '1666', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('016P1', '1667', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('016P1', '1668', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('016P1', '0453', b'0');
 INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('023P1', '1910', b'0');
 INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('023P1', '1909', b'0');
 INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('023P1', '1907', b'0');
@@ -1718,93 +1630,6 @@ INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativ
 INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('064P1', '1504', b'0');
 INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('064P1', '1508', b'0');
 INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('064P1', '2195', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '1107', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '1527', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '1528', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '1108', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '1536', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '1529', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '1530', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '1624', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '0901', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '1531', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '1532', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '1535', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '1533', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '1534', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '1618', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '1613', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '1619', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '1620', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '1633', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '1621', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '1622', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '2620', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '2556', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '2621', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '1623', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '1625', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '1626', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '1627', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '2632', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '2622', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '1628', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '1629', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '1630', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '1631', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '1639', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '1632', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '1634', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '1635', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '2623', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '1636', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '1637', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '1638', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '1908', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('069P1', '1208', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1107', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1528', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1684', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1530', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1650', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1987', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '0901', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1649', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1531', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1652', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1654', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1655', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '2137', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1108', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1656', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1657', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1658', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1659', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1660', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1661', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1662', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1663', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1664', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1665', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1666', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1667', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1668', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1670', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1671', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1672', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1673', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1345', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1674', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1675', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1676', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1677', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1678', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1679', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1680', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1681', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1683', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '1682', b'0');
-INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('072P1', '0453', b'0');
 INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('074P1', '1107', b'0');
 INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('074P1', '1763', b'0');
 INSERT IGNORE INTO `plan_asignatura` (`idPlan`, `idAsignatura`, `tieneCorrelativa`) VALUES ('074P1', '1782', b'0');
@@ -2434,17 +2259,10 @@ INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUE
 INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1508', 14);
 INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1508', 46);
 INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1528', 136);
-INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1684', 77);
-INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1684', 35);
 INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1530', 136);
 INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1650', 149);
-INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1649', 32);
 INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1652', 150);
-INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1654', 77);
-INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1989', 65);
 INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1656', 64);
-INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1657', 65);
-INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1658', 35);
 INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1659', 164);
 INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1660', 64);
 INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1661', 27);
@@ -2452,10 +2270,6 @@ INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUE
 INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1663', 35);
 INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1663', 132);
 INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1664', 1);
-INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1665', 103);
-INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1666', 65);
-INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1667', 121);
-INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1668', 121);
 INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('0453', 46);
 INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1906', 126);
 INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1904', 84);
@@ -2585,7 +2399,6 @@ INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUE
 INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('2195', 100);
 INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1536', 90);
 INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1529', 107);
-INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1535', 118);
 INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1533', 116);
 INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1618', 90);
 INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1620', 103);
@@ -2595,20 +2408,13 @@ INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUE
 INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1622', 72);
 INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('2620', 143);
 INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('2556', 90);
-INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('2621', 118);
 INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1625', 37);
-INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1626', 144);
-INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1627', 143);
-INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('2622', 54);
 INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1628', 141);
 INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1629', 37);
-INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1639', 54);
 INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1632', 72);
 INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1634', 5);
 INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1635', 79);
 INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('2623', 144);
-INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1908', 136);
-INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1655', 65);
 INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1670', 62);
 INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1671', 27);
 INSERT IGNORE INTO `asignatura_responsable` (`idAsignatura`, `idProfesor`) VALUES ('1672', 164);
@@ -3126,5 +2932,37 @@ INSERT INTO `usuario` (`id`, `nombre`, `email`, `idEscuela`, `idDepartamento`) V
 INSERT INTO `usuario_rol` (`id_usuario`, `id_rol`) VALUES (166, 9);
 INSERT INTO `usuario` (`id`, `nombre`, `email`, `idEscuela`, `idDepartamento`) VALUES (167, 'Walter Altamirano', 'waltamirano@uarg.unpa.edu.ar', NULL, NULL);
 INSERT INTO `usuario_rol` (`id_usuario`, `id_rol`) VALUES (167, 9);
+
+
+-- Regímenes oficiales por cuatrimestre (Disp. 034/2026 DCS + Disp. 07/26 CNE) y plazos (RF-28 / ADR-032)
+-- Carga oficial de regímenes por cuatrimestre según Disp. N° 034/2026 (DCS) y Disp. N° 07/26 (CNE)
+UPDATE `asignatura` SET `cuatrimestre` = '1';
+UPDATE `asignatura` SET `cuatrimestre` = '2' WHERE `id` IN (
+  '0003', '0139', '0324', '0390', '0394', '0395', '0397', '0398', '0406', '0407', '0408', '0415', '0418', '0433', '0439',
+  '0442', '0912', '0917', '0919', '0921', '0923', '0967', '1020', '1021', '1025', '1026', '1027', '1032', '1033', '1034',
+  '1038', '1039', '1067', '1070', '1072', '1073', '1074', '1079', '1108', '1122', '1133', '1138', '1139', '1149', '1150',
+  '1151', '1152', '1158', '1159', '1160', '1197', '1221', '1233', '1236', '1237', '1245', '1249', '1250', '1261', '1262',
+  '1279', '1284', '1345', '1375', '1376', '1377', '1382', '1383', '1385', '1388', '1390', '1391', '1394', '1440', '1441',
+  '1442', '1443', '1450', '1451', '1452', '1457', '1459', '1462', '1466', '1469', '1470', '1479', '1483', '1484', '1488',
+  '1494', '1495', '1496', '1499', '1501', '1502', '1504', '1505', '1517', '1522', '1523', '1524', '1529', '1530', '1533',
+  '1534', '1550', '1562', '1599', '1610', '1617', '1618', '1620', '1621', '1622', '1628', '1629', '1643', '1644', '1646',
+  '1656', '1661', '1662', '1670', '1676', '1677', '1683', '1687', '1784', '1785', '1786', '1787', '1793', '1797', '1798',
+  '1805', '1806', '1807', '1808', '1814', '1815', '1835', '1836', '1837', '1839', '1846', '1903', '1904', '2138', '2195',
+  '2319', '2342', '2343', '2348', '2349', '2352', '2358', '2359', '2364', '2366', '2370', '2526', '2527', '2530', '2531',
+  '2534', '2618', '2651', '2706', '2707', 'S001', 'S003', 'S004'
+);
+UPDATE `asignatura` SET `cuatrimestre` = 'A' WHERE `id` IN (
+  '0901', '0903', '0926', '1103', '1264', '1393', '1439', '1445', '1446', '1447', '1448', '1449', '1453', '1454', '1512',
+  '1514', '1515', '1516', '1521', '1559', '1560', '1563', '1616', '1682', '1792', '1800', '1833', '1840', '1841', '1843',
+  '1844', '2340', '2341', '2344', '2350', '2351', '2353', '2354', '2355', '2361', '2365', '2368', '2369', '4090'
+) OR `nombre` LIKE '%(A)%';
+
+INSERT INTO `configuracion_sistema` (`clave`, `valor`, `descripcion`) VALUES
+  ('plazo_1c_inicio', '11-30', 'Fecha de inicio (MM-DD) del plazo de presentación para 1.° Cuatrimestre y Anuales (30 de noviembre)'),
+  ('plazo_1c_fin', '03-30', 'Fecha de cierre (MM-DD) del plazo de presentación para 1.° Cuatrimestre y Anuales (30 de marzo)'),
+  ('plazo_2c_inicio', '06-30', 'Fecha de inicio (MM-DD) del plazo de presentación para 2.° Cuatrimestre (30 de junio)'),
+  ('plazo_2c_fin', '08-31', 'Fecha de cierre (MM-DD) del plazo de presentación para 2.° Cuatrimestre (31 de agosto)'),
+  ('asignaturas_plazo_habilitado', '', 'Lista de códigos de asignaturas con carga excepcional habilitada fuera de plazo por VA, separados por coma')
+ON DUPLICATE KEY UPDATE `valor` = VALUES(`valor`), `descripcion` = VALUES(`descripcion`);
 
 SET FOREIGN_KEY_CHECKS = 1;

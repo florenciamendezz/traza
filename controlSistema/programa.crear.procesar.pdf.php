@@ -2,6 +2,7 @@
 include_once __DIR__ . '/../lib/ControlAcceso.Class.php';
 ControlAcceso::verificaLogin();
 ControlAcceso::requiereCsrf();
+include_once __DIR__ . '/../lib/PlazoHelper.Class.php';
 include_once __DIR__ . '/../modeloSistema/ProgramaPDFDetalle.Class.php';
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
@@ -18,6 +19,15 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $programaExistente = ProgramaPDFDetalle::obtenerPorAsignaturaYAnio($idAsignatura, $anio);
     if ($programaExistente && $programaExistente->getEnRevision() == 1) {
         echo "<script>alert('Ya hay un programa en curso. No podés subir otro hasta que sea aprobado o devuelto.'); window.history.back();</script>";
+        exit;
+    }
+
+    // 1b. Validar plan vigente (solo planes actuales) y plazo de presentación por cuatrimestre (RF-28 / ADR-032)
+    $evalPlazo = PlazoHelper::evaluarPlazoAsignatura($idAsignatura, $programaExistente);
+    if (!$evalPlazo['permitido']) {
+        $motivoJs = json_encode($evalPlazo['motivo'], JSON_UNESCAPED_UNICODE);
+        http_response_code(403);
+        echo "<script>alert({$motivoJs}); window.location.href = '../vista/asignaturasDeProfesor.php';</script>";
         exit;
     }
 
@@ -124,7 +134,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         if ($resultado) {
             // 4. Verificar si la asignatura es compartida
             $idAsignaturaEscaped = $conexion->real_escape_string($idAsignatura);
-            $sqlCompartida = "SELECT COUNT(DISTINCT idPlan) as planes_count FROM plan_asignatura WHERE idAsignatura = '{$idAsignaturaEscaped}'";
+            $sqlCompartida = "SELECT COUNT(DISTINCT pa.idPlan) as planes_count FROM plan_asignatura pa INNER JOIN plan pl ON pa.idPlan = pl.id WHERE pa.idAsignatura = '{$idAsignaturaEscaped}' AND pl.anio_fin IS NULL";
             $resCompartida = $conexion->query($sqlCompartida);
             $esCompartida = false;
             if ($resCompartida && $rowC = $resCompartida->fetch_assoc()) {

@@ -7,6 +7,7 @@ include_once '../../../modeloSistema/Carrera.Class.php';
 include_once '../../../modeloSistema/Plan.Class.php';
 include_once '../../../modeloSistema/Asignatura.Class.php';
 include_once '../../../modeloSistema/Profesor.Class.php';
+include_once '../../../lib/PlazoHelper.Class.php';
 
 $print = ''; // valor a devolver
 if (isset($_POST['codCarrera']) && isset($_POST['anio'])){
@@ -19,12 +20,14 @@ if (isset($_POST['codCarrera']) && isset($_POST['anio'])){
     $codCarreraEsc = $conexion->real_escape_string($codCarrera);
     
     $joinPlan = "";
-    $wherePlan = " ca.idCarrera = '{$codCarreraEsc}' ";
+    $wherePlan = " ca.idCarrera = '{$codCarreraEsc}' AND ca.activo = 1 ";
     
     if (!empty($codPlan) && $codPlan !== 'todos' && $codPlan !== '-1') {
         $codPlanEsc = $conexion->real_escape_string($codPlan);
-        $joinPlan = " INNER JOIN plan_asignatura pa ON a.id = pa.idAsignatura ";
-        $wherePlan = " pa.idPlan = '{$codPlanEsc}' ";
+        $joinPlan = " INNER JOIN plan_asignatura pa ON a.id = pa.idAsignatura INNER JOIN plan pl ON pa.idPlan = pl.id ";
+        $wherePlan = " pa.idPlan = '{$codPlanEsc}' AND pl.anio_fin IS NULL ";
+    } else {
+        $wherePlan .= " AND " . PlazoHelper::sqlCondicionAsignaturaPlanVigente('a') . " ";
     }
     
     // Consulta optimizada para traer todas las asignaturas de la carrera / plan y su respectivo estado de circuito

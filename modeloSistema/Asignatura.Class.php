@@ -9,6 +9,7 @@ include_once 'Profesor.Class.php';
  *
  * @author fabricio
  */
+#[AllowDynamicProperties]
 class Asignatura {
 
     protected $id;
@@ -19,6 +20,7 @@ class Asignatura {
     protected $profesoresResponsables = null;
     protected $horasSemanales;
     protected $es_institucional;
+    protected $cuatrimestre = '1';
     private $query;
 
     /**
@@ -83,6 +85,16 @@ class Asignatura {
 
     function setEsInstitucional($es_institucional) {
         $this->es_institucional = $es_institucional;
+    }
+
+    function getCuatrimestre() {
+        $val = strtoupper(trim((string) ($this->cuatrimestre ?? '1')));
+        return in_array($val, ['1', '2', 'A'], true) ? $val : '1';
+    }
+
+    function setCuatrimestre($cuatrimestre) {
+        $val = strtoupper(trim((string) $cuatrimestre));
+        $this->cuatrimestre = in_array($val, ['1', '2', 'A'], true) ? $val : '1';
     }
     
     function getIdDepartamento() {

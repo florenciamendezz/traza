@@ -3,6 +3,7 @@ include_once '../../ControlAcceso.Class.php';
 ControlAcceso::verificaLogin();
 ControlAcceso::requierePermiso(PermisosSistema::PERMISO_GENERAR_INFORME_GERENCIAL);
 include_once '../../../modeloSistema/BDConexionSistema.Class.php';
+include_once '../../../lib/PlazoHelper.Class.php';
 
 $print = ''; // valor a devolver
 if (isset($_POST['idProfesor']) && isset($_POST['anio'])){
@@ -11,7 +12,8 @@ if (isset($_POST['idProfesor']) && isset($_POST['anio'])){
     
     $conexion = BDConexionSistema::getInstancia();
     
-    // Consulta optimizada para traer las asignaturas del profesor y el estado en el circuito
+    // Consulta optimizada para traer las asignaturas de planes actuales del profesor y el estado en el circuito
+    $condPlanVigente = PlazoHelper::sqlCondicionAsignaturaPlanVigente('a');
     $sqlAsignaturas = "
         SELECT DISTINCT ca.idCarrera, a.id as idAsignatura, a.nombre as nombreAsignatura,
                ppd.id as idProgramaPDF, ppd.ruta_archivo, ppd.en_revision, ppd.aprobado_escuela,
@@ -20,9 +22,10 @@ if (isset($_POST['idProfesor']) && isset($_POST['anio'])){
         FROM profesor p 
         INNER JOIN asignatura_responsable ar ON p.id = ar.idProfesor
         INNER JOIN asignatura a ON ar.idAsignatura = a.id
-        INNER JOIN carrera_asignatura ca ON a.id = ca.idAsignatura
+        INNER JOIN carrera_asignatura ca ON a.id = ca.idAsignatura AND ca.activo = 1
         LEFT JOIN programa_pdf_detalle ppd ON a.id = ppd.id_asignatura AND ppd.anio = {$anio}
-        WHERE p.id = '{$idProfesor}' 
+        WHERE p.id = '{$idProfesor}'
+          AND {$condPlanVigente}
         ORDER BY a.nombre ASC
     ";
     

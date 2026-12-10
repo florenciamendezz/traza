@@ -171,13 +171,14 @@ class Profesor {
     }
     
     function obtenerAsignaturasDePlanVigente(){
-        // Importamos la clase Asignatura
+        // Importamos las clases necesarias
         include_once __DIR__.'/Asignatura.Class.php';
+        include_once __DIR__.'/../lib/PlazoHelper.Class.php';
 
-        // Los planes de estudio NO influyen ni restringen el circuito de aprobación de programas.
-        // Se obtienen todas las asignaturas activas asignadas al profesor (sin filtrar por vigencia del plan),
-        // garantizando que ninguna materia quede oculta por vencimiento o ausencia de plan de estudio.
+        // Solo se muestran asignaturas que pertenezcan a planes de estudio actuales (vigentes: plan.anio_fin IS NULL),
+        // excluyendo asignaturas exclusivas de planes viejos / finalizados (ADR-032).
         $idProfesorInt = intval($this->id);
+        $condPlanVigente = PlazoHelper::sqlCondicionAsignaturaPlanVigente('a');
         $this->query = "SELECT DISTINCT a.*
                         FROM profesor p
                         INNER JOIN asignatura_responsable ar
@@ -188,6 +189,7 @@ class Profesor {
                             ON a.id = ca.idAsignatura
                         WHERE p.id = {$idProfesorInt}
                           AND (ca.activo = 1 OR ca.idAsignatura IS NULL OR a.es_institucional = 1)
+                          AND {$condPlanVigente}
                         ORDER BY a.nombre ASC";
 
         $this->datos = BDConexionSistema::getInstancia()->query($this->query);

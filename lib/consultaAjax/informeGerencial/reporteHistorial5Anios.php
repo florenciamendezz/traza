@@ -5,6 +5,7 @@ ControlAcceso::requierePermiso(PermisosSistema::PERMISO_GENERAR_INFORME_GERENCIA
 include_once '../../../modeloSistema/BDConexionSistema.Class.php';
 include_once '../../../modeloSistema/Carrera.Class.php';
 include_once '../../../modeloSistema/Asignatura.Class.php';
+include_once '../../../lib/PlazoHelper.Class.php';
 
 if (isset($_POST['codCarrera']) && isset($_POST['idProfesor'])) {
     $codCarrera = $_POST['codCarrera'];
@@ -37,8 +38,10 @@ if (isset($_POST['codCarrera']) && isset($_POST['idProfesor'])) {
     $codPlan = $_POST['codPlan'] ?? 'todos';
     if (!empty($codPlan) && $codPlan !== 'todos' && $codPlan !== '-1') {
         $codPlanEscaped = $conexion->real_escape_string($codPlan);
-        $joinPlan = " INNER JOIN plan_asignatura pa ON a.id = pa.idAsignatura ";
-        $where .= " AND pa.idPlan = '{$codPlanEscaped}' ";
+        $joinPlan = " INNER JOIN plan_asignatura pa ON a.id = pa.idAsignatura INNER JOIN plan pl ON pa.idPlan = pl.id ";
+        $where .= " AND pa.idPlan = '{$codPlanEscaped}' AND pl.anio_fin IS NULL ";
+    } else {
+        $where .= " AND " . PlazoHelper::sqlCondicionAsignaturaPlanVigente('a') . " ";
     }
     
     if ($idProfesor !== 'todos') {

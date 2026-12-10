@@ -1,6 +1,7 @@
 <?php
  
  include_once '../lib/ControlAcceso.Class.php';
+ include_once '../lib/PlazoHelper.Class.php';
  require_once '../modeloSistema/Profesor.Class.php';
  require_once '../modeloSistema/BDConexionSistema.Class.php';
  require_once '../modeloSistema/Programa.Class.php';
@@ -87,8 +88,9 @@ if (!$mostrarError){
         });
     }
     
-    // Obtener todas las asignaturas para el modal de asociar nueva materia
-    $resTodasAsignaturas = BDConexionSistema::getInstancia()->query("SELECT id, nombre FROM asignatura ORDER BY nombre ASC");
+    // Obtener todas las asignaturas de planes actuales para el modal de asociar nueva materia
+    $condPlanVigenteModal = PlazoHelper::sqlCondicionAsignaturaPlanVigente('a');
+    $resTodasAsignaturas = BDConexionSistema::getInstancia()->query("SELECT a.id, a.nombre FROM asignatura a WHERE {$condPlanVigenteModal} ORDER BY a.nombre ASC");
     $todasAsignaturasModal = [];
     if ($resTodasAsignaturas) {
         while ($row = $resTodasAsignaturas->fetch_assoc()) {
@@ -126,6 +128,19 @@ if (!$mostrarError){
                     <h3>Mis Asignaturas</h3>
                 </div>
                 <div class="card-body">
+                    <?php
+                    $v1c = PlazoHelper::obtenerVentanaParaCuatrimestre('1');
+                    $v2c = PlazoHelper::obtenerVentanaParaCuatrimestre('2');
+                    ?>
+                    <div class="alert alert-light border d-flex flex-wrap justify-content-between align-items-center mb-3" style="border-left: 4px solid #9ab300 !important;">
+                        <div>
+                            <strong class="text-dark"><span class="oi oi-calendar mr-1"></span> Plazos de presentación de programas (Planes actuales):</strong>
+                            <span class="ml-2"><strong>1.° Cuatrimestre / Anual:</strong> <?= htmlspecialchars($v1c['rango_largo']); ?></span>
+                            <span class="mx-2 text-muted">|</span>
+                            <span><strong>2.° Cuatrimestre:</strong> <?= htmlspecialchars($v2c['rango_largo']); ?></span>
+                        </div>
+                        <small class="text-muted mt-1 mt-md-0">Las correcciones de programas devueltos o con reentrega habilitada por VA siempre permanecen activas.</small>
+                    </div>
                     <div class="row mb-3 align-items-end">
                         <div class="col-md-6">
                             <label for="filtroCarrera">Filtrar por Carrera:</label>
@@ -162,6 +177,7 @@ if (!$mostrarError){
                                             <th>C&oacute;digo de Asignatura</th>
                                             <th>Nombre</th>
                                             <th>Carreras</th>
+                                            <th>Cuatrimestre / Plazo</th>
                                             <th>Estado del programa</th>
                                             <th>Vigencia</th>
                                             <th>Gestionar Programa</th>
@@ -218,6 +234,16 @@ if (!$mostrarError){
                                 }
                                 ?>
                             </td>
+                            <td>
+                                <?php
+                                $evalPlazo = PlazoHelper::evaluarPlazoAsignatura($Asignatura->getId(), $programaDetalle, $Asignatura->getCuatrimestre());
+                                ?>
+                                <div><strong><?= htmlspecialchars($evalPlazo['etiqueta_cuatrimestre']); ?></strong></div>
+                                <small class="text-muted d-block"><?= htmlspecialchars($evalPlazo['rango_corto']); ?></small>
+                                <span class="badge <?= htmlspecialchars($evalPlazo['badge_class']); ?> mt-1" title="<?= htmlspecialchars($evalPlazo['motivo']); ?>">
+                                    <?= htmlspecialchars($evalPlazo['estado_badge']); ?>
+                                </span>
+                            </td>
                             <td><?php 
                                  $vigencia = '-';
                                  $estado = 'No Cargado';
@@ -225,7 +251,7 @@ if (!$mostrarError){
                                  
                                  // Botones base
                                  $btnNuevoHabilitado = '<a title="Subir Programa" class="btn btn-outline-success btn-sm" href="programa.crear.php?id='.$Asignatura->getId().'" role="button"><span class="oi oi-plus"></span></a>&nbsp;';
-                                 $btnNuevoDeshabilitado = '<button type="button" title="Subir Programa" class="btn btn-outline-success btn-sm" disabled><span class="oi oi-plus"></span></button>&nbsp;';
+                                 $btnNuevoDeshabilitado = '<button type="button" title="'.htmlspecialchars($evalPlazo['motivo'], ENT_QUOTES, 'UTF-8').'" class="btn btn-outline-success btn-sm" disabled><span class="oi oi-plus"></span></button>&nbsp;';
                                  
                                  $btnModificarHabilitado = '<a title="Reemplazar PDF" class="btn btn-outline-warning btn-sm" href="programa.crear.php?id='.$Asignatura->getId().'" role="button"><span class="oi oi-pencil"></span></a>&nbsp;';
                                  $btnModificarDeshabilitado = '<button type="button" title="Reemplazar PDF" class="btn btn-outline-warning btn-sm" disabled><span class="oi oi-pencil"></span></button>&nbsp;';
@@ -238,7 +264,8 @@ if (!$mostrarError){
                                      $estado = 'No Cargado';
                                      $claseEstado = 'badge-secondary';
                                      $btnEnviarDeshabilitado = '<button type="button" title="Enviar a Revisión" class="btn btn-outline-purple btn-sm" disabled><span class="oi oi-share"></span></button>&nbsp;';
-                                     $botones = $btnNuevoHabilitado
+                                     $btnSubirFinal = $evalPlazo['permitido'] ? $btnNuevoHabilitado : $btnNuevoDeshabilitado;
+                                     $botones = $btnSubirFinal
                                                 . $btnModificarDeshabilitado
                                                 . $btnEnviarDeshabilitado
                                                 . $btnVerDeshabilitado

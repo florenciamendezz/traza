@@ -15,6 +15,9 @@ $opciones = '';
 
 if (!empty($planes)){
     foreach ($planes as $plan) {
+        if (!is_null($plan->getAnio_fin()) && $plan->getAnio_fin() !== '') {
+            continue;
+        }
         $opciones .= '<option value="panelSA3.php?codCarrera='.$codCarrera.'&codPlan='.$plan->getId().'">'.$plan->getId().'</option>';
     }
 }

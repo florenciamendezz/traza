@@ -14,8 +14,9 @@ if (empty($_GET['id'])) {
 }
 else {
     $plan = new Plan($_GET['id'], NULL);
-    if (is_null($plan->getId())){
+    if (is_null($plan->getId()) || (!is_null($plan->getAnio_fin()) && $plan->getAnio_fin() !== '')){
         header("location: planes.php");
+        exit();
     }
     $asignaturas = $plan->getAsignaturas();
 

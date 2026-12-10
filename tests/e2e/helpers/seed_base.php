@@ -17,4 +17,9 @@ if (!$q3) echo "Err 016P5: " . $db->error . "\n";
 $q4 = $db->query("INSERT IGNORE INTO plan (id, anio_inicio, idCarrera, anio_fin) VALUES ('016P9', 2024, '016', NULL)");
 if (!$q4) echo "Err 016P9: " . $db->error . "\n";
 
+// Asegurar asociación de 0174 y 1108 al plan vigente 016P9 (ADR-032: solo planes actuales)
+$db->query("INSERT IGNORE INTO plan_asignatura (idPlan, idAsignatura, tieneCorrelativa) VALUES ('016P9', '0174', b'0')");
+$db->query("INSERT IGNORE INTO plan_asignatura (idPlan, idAsignatura, tieneCorrelativa) VALUES ('016P9', '1108', b'0')");
+$db->query("INSERT IGNORE INTO carrera_asignatura (idCarrera, idAsignatura, activo) VALUES ('016', '0174', b'1')");
+
 echo "OK_SEED_BASE\n";

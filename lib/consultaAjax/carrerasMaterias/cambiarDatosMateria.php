@@ -1,6 +1,7 @@
 <?php
 include_once '../../../modeloSistema/BDConexionSistema.Class.php';
 include_once '../../../lib/ControlAcceso.Class.php';
+include_once '../../../lib/PlazoHelper.Class.php';
 
 if (!ControlAcceso::verificaPermiso(PermisosSistema::PERMISO_CARRERAS)) {
     echo json_encode(['success' => false, 'error' => 'Permiso denegado.']);
@@ -10,6 +11,7 @@ if (!ControlAcceso::verificaPermiso(PermisosSistema::PERMISO_CARRERAS)) {
 if (isset($_POST['idAsignatura'])) {
     $idAsignatura = $_POST['idAsignatura'];
     $idDepartamento = isset($_POST['idDepartamento']) ? $_POST['idDepartamento'] : null;
+    $cuatrimestre = isset($_POST['cuatrimestre']) ? PlazoHelper::normalizarCuatrimestre($_POST['cuatrimestre']) : null;
     $responsables = isset($_POST['responsables']) ? $_POST['responsables'] : [];
 
     $db = BDConexionSistema::getInstancia();
@@ -24,6 +26,17 @@ if (isset($_POST['idAsignatura'])) {
             if (!$stmt->execute()) {
                 throw new Exception("Error al actualizar departamento: " . $stmt->error);
             }
+            $stmt->close();
+        }
+
+        // 1b. Actualizar cuatrimestre si fue enviado y existe la columna
+        if ($cuatrimestre !== null && PlazoHelper::existeColumnaCuatrimestre()) {
+            $stmtCuat = $db->prepare("UPDATE asignatura SET cuatrimestre = ? WHERE id = ?");
+            $stmtCuat->bind_param("ss", $cuatrimestre, $idAsignatura);
+            if (!$stmtCuat->execute()) {
+                throw new Exception("Error al actualizar cuatrimestre: " . $stmtCuat->error);
+            }
+            $stmtCuat->close();
         }
 
         // 2. Limpiar profesores responsables actuales

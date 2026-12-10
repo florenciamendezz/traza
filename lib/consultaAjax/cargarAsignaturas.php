@@ -17,10 +17,10 @@ function getAsignaturas() {
     //$consulta = "SELECT nombre, id FROM plan_asignatura JOIN asignatura 
     //WHERE PLAN_ASIGNATURA.codAsignatura = id AND codPlan LIKE '$codPlan'";
     
-    $consulta = "SELECT asignatura.nombre, asignatura.id FROM carrera JOIN plan JOIN plan_asignatura JOIN asignatura".
+    $consulta = "SELECT DISTINCT asignatura.nombre, asignatura.id FROM carrera JOIN plan JOIN plan_asignatura JOIN asignatura".
             " WHERE carrera.id = idCarrera AND plan.id = plan_asignatura.idPlan "
             ."AND asignatura.id = idAsignatura AND carrera.id LIKE '$codCarrera' AND anio_inicio <= $anio"
-            ." AND (anio_fin >= $anio OR anio_fin is NULL)";
+            ." AND anio_fin IS NULL ORDER BY asignatura.nombre ASC";
     
     $result = BDConexionSistema::getInstancia()->query($consulta);
     //$listas = '<option value="0">Seleccione una Asignatura</option>';

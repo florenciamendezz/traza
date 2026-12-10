@@ -2,6 +2,7 @@
 header('Content-Type: text/html; charset=UTF-8');
 include_once '../lib/ControlAcceso.Class.php';
 require_once '../modeloSistema/BDConexionSistema.Class.php';
+include_once '../lib/PlazoHelper.Class.php';
 
 // Validar que el usuario tenga rol de Administrador o Vinculación Académica
 $usuario = $_SESSION['usuario'];
@@ -40,6 +41,7 @@ $resAsignaturas = $db->query("
     LEFT JOIN asignatura_responsable ar ON a.id = ar.idAsignatura
     LEFT JOIN carrera_asignatura ca ON a.id = ca.idAsignatura
     LEFT JOIN carrera c ON ca.idCarrera = c.id
+    WHERE " . PlazoHelper::sqlCondicionAsignaturaPlanVigente('a') . "
     GROUP BY a.id, a.nombre
     ORDER BY a.nombre ASC
 ");

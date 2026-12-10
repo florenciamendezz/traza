@@ -9,7 +9,7 @@ $html = '<option value="todos">Todos los planes</option>';
 
 if ($idCarrera !== '') {
     $db = BDConexionSistema::getInstancia();
-    $stmt = $db->prepare("SELECT id, anio_inicio, anio_fin FROM plan WHERE idCarrera = ? ORDER BY anio_inicio DESC, id DESC");
+    $stmt = $db->prepare("SELECT id, anio_inicio, anio_fin FROM plan WHERE idCarrera = ? AND anio_fin IS NULL ORDER BY anio_inicio DESC, id DESC");
     if ($stmt) {
         $stmt->bind_param("s", $idCarrera);
         $stmt->execute();

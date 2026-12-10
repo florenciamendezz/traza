@@ -1,6 +1,7 @@
 <?php
 include_once '../../../modeloSistema/BDConexionSistema.Class.php';
 include_once '../../../lib/ControlAcceso.Class.php';
+include_once '../../../lib/PlazoHelper.Class.php';
 
 if (!ControlAcceso::verificaPermiso(PermisosSistema::PERMISO_CARRERAS)) {
     echo json_encode([]);
@@ -10,12 +11,15 @@ if (!ControlAcceso::verificaPermiso(PermisosSistema::PERMISO_CARRERAS)) {
 if (isset($_POST['codCarrera'])) {
     $codCarrera = $_POST['codCarrera'];
     $db = BDConexionSistema::getInstancia();
+    $codCarreraEsc = $db->real_escape_string($codCarrera);
+    $condPlanVigente = PlazoHelper::sqlCondicionAsignaturaPlanVigente('a');
 
-    $query = "SELECT id, nombre FROM asignatura 
-              WHERE id NOT IN (
-                  SELECT idAsignatura FROM carrera_asignatura WHERE idCarrera = '{$codCarrera}'
+    $query = "SELECT a.id, a.nombre FROM asignatura a
+              WHERE a.id NOT IN (
+                  SELECT idAsignatura FROM carrera_asignatura WHERE idCarrera = '{$codCarreraEsc}'
               )
-              ORDER BY nombre ASC";
+              AND {$condPlanVigente}
+              ORDER BY a.nombre ASC";
     $res = $db->query($query);
     $materias = [];
     if ($res && $res->num_rows > 0) {

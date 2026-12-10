@@ -126,6 +126,7 @@ jobs:
           mysql -h 127.0.0.1 -u root -proot_ci_password < scriptBD/02_datos_base_bdgef_traza.sql
           mysql -h 127.0.0.1 -u root -proot_ci_password bdgef_traza < scriptBD/03_migracion_circuito_traza.sql
           mysql -h 127.0.0.1 -u root -proot_ci_password bdgef_traza < scriptBD/04_migracion_jurisdiccion_y_doble_rol.sql
+          mysql -h 127.0.0.1 -u root -proot_ci_password bdgef_traza < scriptBD/06_migracion_planes_actuales_y_plazos.sql
 
       - name: Generar archivo .env para el entorno de integración continua
         run: |

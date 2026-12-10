@@ -9,9 +9,7 @@ $idProfesor = $_GET['id'];
 
 $profesor = new Profesor($idProfesor);
 
-$ManejadorAsignatura = new ManejadorAsignatura();
-
-$asignaturas = $ManejadorAsignatura->getAsignaturasSegunProfesor($idProfesor);
+$asignaturas = $profesor->obtenerAsignaturasDePlanVigente();
 
 ?>
 
