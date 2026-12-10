@@ -17,9 +17,9 @@ include_once __DIR__ . '/../lib/ControlAcceso.Class.php';
         <script src="../lib/bootstrap-select/bootstrap-select.min.js"></script>
         <link rel="stylesheet" href="../lib/open-iconic-master/font/css/open-iconic-bootstrap.css" />
         <link href="../lib/bootstrap-4.1.1-dist/css/uargflow_footer.css" type="text/css" rel="stylesheet" />
-        <meta name="google-signin-client_id" content="356408280239-7airslbg59lt2nped9l4dtqm2rf25aii.apps.googleusercontent.com" />
+        <meta name="google-signin-client_id" content="<?php echo htmlspecialchars(ControlAcceso::obtenerGoogleClientId(), ENT_QUOTES, 'UTF-8'); ?>" />
         <script type="text/javascript" src="https://apis.google.com/js/platform.js" async defer></script>
-        <script type="text/javascript" src="../lib/login.js?v=20261201"></script>
+        <script type="text/javascript" src="../lib/login.js?v=20261209"></script>
         <script type="text/javascript" src="../lib/quicksearch/jquery.quicksearch.js"></script>
 
         <title><?php echo Constantes::NOMBRE_SISTEMA; ?> - Bienvenida</title>

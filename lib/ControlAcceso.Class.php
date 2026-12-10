@@ -373,6 +373,101 @@ class ControlAcceso {
         return Env::esLocal();
     }
 
+    /**
+     * Retorna el Client ID de Google OAuth 2.0 configurado en .env (GOOGLE_CLIENT_ID).
+     */
+    public static function obtenerGoogleClientId(): string {
+        Env::cargar();
+        $cid = trim((string) Env::get('GOOGLE_CLIENT_ID', ''));
+        if ($cid !== '') {
+            return $cid;
+        }
+        return '356408280239-7airslbg59lt2nped9l4dtqm2rf25aii.apps.googleusercontent.com';
+    }
+
+    /**
+     * Valida en servidor un id_token JWT emitido por Google Sign-In contra el endpoint
+     * oficial tokeninfo de Google, verificando audiencia (aud), vigencia (exp),
+     * correo verificado (email_verified) y dominio institucional (@uarg.unpa.edu.ar).
+     *
+     * @param string $idToken
+     * @return array{email: string, nombre: string}|null
+     */
+    public static function validarGoogleIdToken(string $idToken): ?array {
+        $idToken = trim($idToken);
+        if ($idToken === '' || substr_count($idToken, '.') !== 2) {
+            return null;
+        }
+
+        $url = 'https://oauth2.googleapis.com/tokeninfo?id_token=' . rawurlencode($idToken);
+        $rawBody = false;
+        $httpCode = 0;
+
+        if (function_exists('curl_init')) {
+            $ch = curl_init($url);
+            curl_setopt_array($ch, [
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_TIMEOUT => 8,
+                CURLOPT_CONNECTTIMEOUT => 5,
+                CURLOPT_SSL_VERIFYPEER => true,
+                CURLOPT_SSL_VERIFYHOST => 2,
+                CURLOPT_FOLLOWLOCATION => false,
+            ]);
+            $rawBody = curl_exec($ch);
+            $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+        } else {
+            $ctx = stream_context_create([
+                'http' => ['timeout' => 8, 'ignore_errors' => true],
+                'ssl'  => ['verify_peer' => true, 'verify_peer_name' => true],
+            ]);
+            $rawBody = @file_get_contents($url, false, $ctx);
+            if ($rawBody !== false && isset($http_response_header[0]) && preg_match('/\s(\d{3})\s/', $http_response_header[0], $m)) {
+                $httpCode = (int) $m[1];
+            }
+        }
+
+        if ($rawBody === false || $httpCode !== 200) {
+            return null;
+        }
+
+        $data = json_decode((string) $rawBody, true);
+        if (!is_array($data)) {
+            return null;
+        }
+
+        $expectedAud = self::obtenerGoogleClientId();
+        $aud = (string) ($data['aud'] ?? '');
+        if ($aud === '' || !hash_equals($expectedAud, $aud)) {
+            return null;
+        }
+
+        $exp = (int) ($data['exp'] ?? 0);
+        if ($exp <= 0 || $exp < time()) {
+            return null;
+        }
+
+        $emailVerified = $data['email_verified'] ?? false;
+        $verificado = ($emailVerified === true || $emailVerified === 'true' || $emailVerified === 1 || $emailVerified === '1');
+        if (!$verificado) {
+            return null;
+        }
+
+        $email = strtolower(trim((string) ($data['email'] ?? '')));
+        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return null;
+        }
+        if (!str_ends_with($email, '@uarg.unpa.edu.ar')) {
+            return null;
+        }
+
+        $nombre = trim((string) ($data['name'] ?? ''));
+        return [
+            'email' => $email,
+            'nombre' => $nombre,
+        ];
+    }
+
     public static function tieneRol(string $nombreRol, $usuario = null): bool {
         $usr = $usuario ?? ($_SESSION['usuario'] ?? null);
         if (!$usr || empty($usr->roles) || !is_array($usr->roles)) {
@@ -430,19 +525,34 @@ class ControlAcceso {
         /**
          * Crea la sesión del Usuario caso la página de origen de los datos pasados por formulario sea el index.
          */
-        if (isset($_SESSION["HTTP_REFERER"]) && $_SESSION["HTTP_REFERER"] == Constantes::HOMEURL && isset($_POST['email'])) {
-            if (!self::esEntornoPruebas()) {
-                // En producción se bloquea de forma tajante el bypass por POST directo
-                error_log("[SEGURIDAD][SEC-002] Intento no autorizado de login de pruebas bloqueado en entorno no local. IP: " . ($_SERVER['REMOTE_ADDR'] ?? 'desconocida'));
-                http_response_code(403);
-                $_SESSION['auth_error'] = true;
-                unset($_SESSION['usuario']);
-                header("Location: " . Constantes::HOMEURL);
-                exit;
-            }
+        if (isset($_SESSION["HTTP_REFERER"]) && $_SESSION["HTTP_REFERER"] == Constantes::HOMEURL && (isset($_POST['id_token']) || isset($_POST['email']))) {
+            $idToken = isset($_POST['id_token']) ? trim((string) $_POST['id_token']) : '';
 
-            $email = filter_input(INPUT_POST, 'email', FILTER_SANITIZE_EMAIL);
-            $nombre = filter_input(INPUT_POST, 'nombre', FILTER_DEFAULT) ?? '';
+            if ($idToken !== '') {
+                $perfilVerificado = self::validarGoogleIdToken($idToken);
+                if ($perfilVerificado === null) {
+                    error_log("[SEGURIDAD][OAUTH] Token de Google inválido, expirado o fuera de dominio @uarg.unpa.edu.ar. IP: " . ($_SERVER['REMOTE_ADDR'] ?? 'desconocida'));
+                    http_response_code(403);
+                    $_SESSION['auth_error'] = true;
+                    unset($_SESSION['usuario']);
+                    header("Location: " . Constantes::HOMEURL);
+                    exit;
+                }
+                $email = $perfilVerificado['email'];
+                $nombre = $perfilVerificado['nombre'];
+            } else {
+                if (!self::esEntornoPruebas()) {
+                    // En producción se bloquea de forma tajante el bypass por POST directo sin id_token de Google
+                    error_log("[SEGURIDAD][SEC-002] Intento no autorizado de login sin id_token bloqueado en entorno no local. IP: " . ($_SERVER['REMOTE_ADDR'] ?? 'desconocida'));
+                    http_response_code(403);
+                    $_SESSION['auth_error'] = true;
+                    unset($_SESSION['usuario']);
+                    header("Location: " . Constantes::HOMEURL);
+                    exit;
+                }
+                $email = filter_input(INPUT_POST, 'email', FILTER_SANITIZE_EMAIL);
+                $nombre = filter_input(INPUT_POST, 'nombre', FILTER_DEFAULT) ?? '';
+            }
 
             try {
                 $this->creaSesion($email, $nombre);

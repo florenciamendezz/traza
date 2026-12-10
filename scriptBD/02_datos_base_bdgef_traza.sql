@@ -30,7 +30,7 @@ SET FOREIGN_KEY_CHECKS = 0;
 
 LOCK TABLES `asignatura` WRITE;
 /*!40000 ALTER TABLE `asignatura` DISABLE KEYS */;
-INSERT INTO `asignatura` VALUES ('0174','Programación I',1,8,_binary '\0'),('1108','Ciencia, Universidad y Sociedad',2,4,_binary '');
+INSERT INTO `asignatura` (`id`, `nombre`, `idDepartamento`, `idEscuela`, `es_institucional`) VALUES ('0174','Programación I',1,8,_binary '\0'),('1108','Ciencia, Universidad y Sociedad',2,4,_binary '');
 /*!40000 ALTER TABLE `asignatura` ENABLE KEYS */;
 UNLOCK TABLES;
 
